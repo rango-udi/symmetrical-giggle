@@ -6,6 +6,7 @@ Starts local backend infrastructure and the Spring Boot application.
 param()
 
 $ErrorActionPreference = "Stop"
+$pidFile = $null
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module (Join-Path $ScriptDir "WinDevHelper.psm1") -Force -ErrorAction Stop
 
