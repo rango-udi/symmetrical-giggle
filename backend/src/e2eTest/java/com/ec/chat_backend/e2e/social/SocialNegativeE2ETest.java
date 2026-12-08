@@ -40,8 +40,7 @@ public class SocialNegativeE2ETest extends ApiTestBase {
         // Send friend request from B to A
         var send1 = given().auth().oauth2(tokenB).contentType(ContentType.JSON).body(Map.of("receiverId", userId, "message", "Hi")).when().post("/api/v1/social/friend-requests");
         send1.then().statusCode(201);
-        // Duplicate friend request should be rejected (409)
-        send1.then().statusCode(201);
+        // A second request for the same pair should be rejected.
         var send2 = given().auth().oauth2(tokenB).contentType(ContentType.JSON).body(Map.of("receiverId", userId, "message", "Hi again")).when().post("/api/v1/social/friend-requests");
         send2.then().statusCode(org.hamcrest.Matchers.anyOf(org.hamcrest.Matchers.equalTo(409), org.hamcrest.Matchers.equalTo(400)));
     }
