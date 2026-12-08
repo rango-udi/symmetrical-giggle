@@ -46,6 +46,8 @@ try {
     }
     if ([string]::IsNullOrWhiteSpace($env:BACKEND_PORT)) { $env:BACKEND_PORT = "8081" }
 
+    $pidFile = Join-Path $repoRoot "logs\\pids\\backend.pid"
+    $logFile = Join-Path $repoRoot "logs\\backend.log"
     $backendGradle = Join-Path $backendDir "gradlew.bat"
     if (-not (Test-Path $backendGradle)) { throw "Gradle wrapper not found: $backendGradle" }
     Start-DockerCompose -ComposeFile (Join-Path $backendDir "docker-compose.yml")
@@ -62,6 +64,9 @@ try {
     Write-Host "Backend is healthy: http://localhost:$($env:BACKEND_PORT)" -ForegroundColor Green
 }
 catch {
+    if ($pidFile -and (Test-Path $pidFile)) {
+        Stop-ProcessByPidFile -PidFile $pidFile
+    }
     Write-Error "Development startup failed: $_"
     exit 1
 }
