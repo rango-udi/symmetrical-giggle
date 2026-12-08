@@ -205,7 +205,9 @@ start_backend() {
   if wait_for_http "http://localhost:${BACKEND_PORT:-8081}/actuator/health" 120; then
     echo "Backend is healthy"
   else
-    echo "Backend did not become healthy within timeout. Check $logfile"
+    echo "Backend did not become healthy within timeout. Check $logfile" >&2
+    stop_pidfile_process "$pidfile"
+    return 1
   fi
 }
 
