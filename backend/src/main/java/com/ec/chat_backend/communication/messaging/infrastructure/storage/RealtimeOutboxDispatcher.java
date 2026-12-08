@@ -7,6 +7,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -22,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  * cause a duplicate, so consumers must use the stable event ID for deduplication.
  */
 @Component
+@ConditionalOnProperty(prefix = "app.realtime.broker", name = "enabled", havingValue = "true")
 public class RealtimeOutboxDispatcher {
 
     /** Maximum number of pending events claimed in one transaction. */
