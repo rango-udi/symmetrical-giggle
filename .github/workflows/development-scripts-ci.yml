@@ -27,6 +27,16 @@ jobs:
           for script in scripts/*.sh; do
             bash -n "$script"
           done
+      - name: Smoke-test script argument handling
+        run: |
+          bash scripts/run-e2e.sh --help
+          bash scripts/reset-dev.sh --help
+          if bash scripts/run-e2e.sh --invalid-option; then
+            echo "Unknown E2E option unexpectedly succeeded."
+            exit 1
+          else
+            test "$?" -eq 2
+          fi
       - name: Install ShellCheck
         run: |
           sudo apt-get update
