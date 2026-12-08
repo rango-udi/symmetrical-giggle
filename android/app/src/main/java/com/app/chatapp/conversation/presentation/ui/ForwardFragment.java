@@ -53,14 +53,14 @@ public class ForwardFragment extends Fragment {
      * Loading indicator for the fragment.
      */
     private View stateLoading;
+    /**
+     * /**
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
     @SuppressWarnings("unchecked")
-    /**
-     * Initializes fragment arguments and presentation dependencies.
-     *
-     * @param savedInstanceState operation argument
-     */
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
@@ -69,30 +69,32 @@ public class ForwardFragment extends Fragment {
             attachments = (List<com.app.chatapp.conversation.domain.model.Attachment>) getArguments().getSerializable("attachments");
         }
     }
+    /**
+     * /**
+     *
+     * @param inflater layout inflater used to create the view
+     *
+     * @param container layout container receiving the action
+     *
+     * @param savedInstanceState previously saved fragment state
+     *
+     * @return resulting view, value, or state
+     */
 
     @Nullable
     @Override
-    /**
-     * Inflates the fragment layout.
-     *
-     * @param inflater operation argument
-     *
-     * @param container operation argument
-     *
-     * @param savedInstanceState operation argument
-     */
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_forward, container, false);
     }
+    /**
+     * /**
+     *
+     * @param view root view created for the fragment
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
-    /**
-     * Binds views, observers, and user interactions after inflation.
-     *
-     * @param view operation argument
-     *
-     * @param savedInstanceState operation argument
-     */
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
@@ -173,50 +175,50 @@ public class ForwardFragment extends Fragment {
          * Media item URLs currently displayed.
          */
         private List<Object> items = new ArrayList<>();
-
         /**
-         * Replaces the list of conversations available as forwarding destinations.
+         * /**
          *
-         * @param chats operation argument
+         * @param chats conversation destinations to display
          */
+
         public void setChats(List<Conversation> chats) {
             this.items = new ArrayList<>(chats);
             notifyDataSetChanged();
         }
-
         /**
-         * Replaces the list of friends available as forwarding destinations.
+         * /**
          *
-         * @param friends operation argument
+         * @param friends friend destinations to display
          */
+
         public void setFriends(List<Friend> friends) {
             this.items = new ArrayList<>(friends);
             notifyDataSetChanged();
         }
+        /**
+         * /**
+         *
+         * @param parent RecyclerView parent container
+         *
+         * @param viewType row type requested by RecyclerView
+         *
+         * @return resulting view, value, or state
+         */
 
         @NonNull
         @Override
-        /**
-         * Creates a RecyclerView row view holder.
-         *
-         * @param parent operation argument
-         *
-         * @param viewType operation argument
-         *
-         * @return adapter item count or created view holder
-         */
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_user_new_chat, parent, false));
         }
+        /**
+         * /**
+         *
+         * @param holder row view holder to bind
+         *
+         * @param position adapter position to bind
+         */
 
         @Override
-        /**
-         * Binds destination data to the row view holder.
-         *
-         * @param holder operation argument
-         *
-         * @param position operation argument
-         */
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             Object item = items.get(position);
             holder.btnAction.setText("Forward");
@@ -241,15 +243,13 @@ public class ForwardFragment extends Fragment {
                 holder.btnAction.setOnClickListener(v -> viewModel.forwardToFriend(f, content, attachments, messageId));
             }
         }
+        /**
+         * /**
+         *
+         * @return resulting view, value, or state
+         */
 
         @Override
-        /**
-         * Returns the number of rows in the adapter.
-         *
-         * @param items.size( operation argument
-         *
-         * @return adapter item count or created view holder
-         */
         public int getItemCount() { return items.size(); }
 
         class ViewHolder extends RecyclerView.ViewHolder {
