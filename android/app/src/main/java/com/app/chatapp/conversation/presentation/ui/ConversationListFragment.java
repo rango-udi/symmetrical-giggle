@@ -20,20 +20,54 @@ import com.app.chatapp.R;
 import com.app.chatapp.conversation.presentation.viewmodel.ConversationListViewModel;
 import com.google.android.material.tabs.TabLayout;
 
+/**
+ * Coordinates the conversation list fragment presentation workflow.
+ */
 public class ConversationListFragment extends Fragment {
+    /**
+     * ViewModel providing conversation state and operations.
+     */
     private ConversationListViewModel viewModel;
+    /**
+     * RecyclerView adapter rendering the current conversation.
+     */
     private ConversationListAdapter adapter;
+    /**
+     * swipeRefresh view state or UI dependency.
+     */
     private SwipeRefreshLayout swipeRefresh;
+    /**
+     * stateEmpty view state or UI dependency.
+     */
     private View stateEmpty;
+    /**
+     * stateLoading view state or UI dependency.
+     */
     private View stateLoading;
 
     @Nullable
     @Override
+    /**
+     * Inflates the conversation screen layout.
+     *
+     * @param inflater operation argument
+     *
+     * @param container operation argument
+     *
+     * @param savedInstanceState operation argument
+     */
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_conversation_list, container, false);
     }
 
     @Override
+    /**
+     * Binds the conversation UI, observers, listeners, and initial data.
+     *
+     * @param view operation argument
+     *
+     * @param savedInstanceState operation argument
+     */
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
@@ -105,6 +139,9 @@ public class ConversationListFragment extends Fragment {
         viewModel.loadConversations(null);
     }
 
+    /**
+     * Updates the empty and loading states for the conversation list.
+     */
     private void updateEmptyState() {
         TextView tvEmptyTitle = stateEmpty.findViewById(R.id.tvEmptyTitle);
         TextView tvEmptySubtitle = stateEmpty.findViewById(R.id.tvEmptySubtitle);
