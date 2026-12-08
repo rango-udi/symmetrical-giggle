@@ -42,7 +42,7 @@ public class IdempotencyE2ETest extends ApiTestBase {
 
         // Retrieve messages and ensure only one message with that clientMessageId exists
         Thread.sleep(500);
-        var messages = given().auth().oauth2(tokenA).when().get("/api/v1/communication/conversations/"+convId+"/messages").then().statusCode(200).extract().as(Map.class);
+        var messages = TestUtils.getJson("/api/v1/communication/conversations/" + convId + "/messages", tokenA);
         List items = (List) messages.get("items");
         long count = items.stream().filter(i -> clientMessageId.equals(((Map)i).get("clientMessageId"))).count();
         Assertions.assertEquals(1, count);
