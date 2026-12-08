@@ -6,6 +6,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Bổ sung kiểm thử HTTP E2E cho Backend CI](1.0.0.6_08122026_backend-e2e-ci.md): thêm workflow Docker Compose chạy REST Assured E2E và lưu báo cáo Gradle.
 - [Rà soát tài liệu hướng dẫn và sai lệch kiến trúc](1.0.0.5_08122026_onboarding-and-architecture-docs.md): đồng bộ cấu trúc repository, tài liệu Windows, công nghệ, biến môi trường và hướng dẫn bắt đầu.
 - [Sửa lỗi tập lệnh phát triển và vòng đời E2E](1.0.0.4_08122026_dev-scripts-e2e-lifecycle.md): đồng bộ Bash/PowerShell, bảo vệ Docker volume, sửa quản lý PID và bổ sung CI kiểm tra script.
 - [Chuẩn hóa quy trình quản lý và kiểm soát tài liệu](1.0.0.1_08122026_documentation-governance-lifecycle.md): chuẩn hóa hồ sơ 1.0.0.3, bổ sung quy trình vòng đời, checklist và Documentation CI.
