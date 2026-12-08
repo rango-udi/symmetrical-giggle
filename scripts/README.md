@@ -39,7 +39,7 @@ Hai tập lệnh khởi chạy đọc cấu hình từ `backend/.env` và kiểm
 
 ## Chạy kiểm thử đầu cuối
 
-Trên Linux hoặc macOS, chạy `./scripts/run-e2e.sh`; trên Windows, chạy `./scripts/run-e2e.ps1`. Hai tập lệnh tạo `backend/.env` từ mẫu khi tệp chưa có, kiểm tra các giá trị bắt buộc, xác thực cấu hình Docker Compose, khởi chạy hạ tầng và Backend, chờ health endpoint rồi chạy `e2eTest`. Nếu kiểm thử thất bại hoặc bị ngắt, phần dọn dẹp vẫn được thực hiện. Mặc định, Docker volume được giữ lại. Dùng `--remove-volumes` hoặc `-RemoveVolumes` để xóa dữ liệu sau khi chạy. Có thể thay đổi thời gian chờ bằng `--timeout` hoặc `-TimeoutSeconds`, và địa chỉ Backend bằng `--base-url` hoặc `-BaseUrl`.
+Trên Linux hoặc macOS, chạy `./scripts/run-e2e.sh`; trên Windows, chạy `./scripts/run-e2e.ps1`. Hai tập lệnh tạo `backend/.env` từ mẫu khi tệp chưa có, kiểm tra các giá trị bắt buộc, xác thực cấu hình Docker Compose, khởi chạy hạ tầng và Backend, chờ health endpoint rồi chạy `e2eTest`. Khi chưa chỉ định profile, tập lệnh dùng profile `test`, trong đó email được xử lý bằng bộ gửi giả lập và broker realtime được tắt để bộ E2E tập trung kiểm tra REST API. Có thể chỉ định profile khác trong `backend/.env` khi cần kiểm tra tích hợp tương ứng. Nếu kiểm thử thất bại hoặc bị ngắt, phần dọn dẹp vẫn được thực hiện. Mặc định, Docker volume được giữ lại. Dùng `--remove-volumes` hoặc `-RemoveVolumes` để xóa dữ liệu sau khi chạy. Có thể thay đổi thời gian chờ bằng `--timeout` hoặc `-TimeoutSeconds`, và địa chỉ Backend bằng `--base-url` hoặc `-BaseUrl`.
 
 ## Kết nối Android với Backend
 
