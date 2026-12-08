@@ -54,7 +54,7 @@ public class ForwardFragment extends Fragment {
      */
     private View stateLoading;
     /**
-     * /**
+     * Initializes fragment state and registers required launchers.
      *
      * @param savedInstanceState previously saved fragment state
      */
@@ -70,11 +70,11 @@ public class ForwardFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Inflates the fragment layout.
      *
      * @param inflater layout inflater used to create the view
      *
-     * @param container layout container receiving the action
+     * @param container optional parent view container
      *
      * @param savedInstanceState previously saved fragment state
      *
@@ -87,7 +87,7 @@ public class ForwardFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_forward, container, false);
     }
     /**
-     * /**
+     * Binds views, observers, listeners, and initial data.
      *
      * @param view root view created for the fragment
      *
@@ -176,7 +176,7 @@ public class ForwardFragment extends Fragment {
          */
         private List<Object> items = new ArrayList<>();
         /**
-         * /**
+         * Replaces the list of conversations available as forwarding destinations.
          *
          * @param chats conversation destinations to display
          */
@@ -186,7 +186,7 @@ public class ForwardFragment extends Fragment {
             notifyDataSetChanged();
         }
         /**
-         * /**
+         * Replaces the list of friends available as forwarding destinations.
          *
          * @param friends friend destinations to display
          */
@@ -196,7 +196,7 @@ public class ForwardFragment extends Fragment {
             notifyDataSetChanged();
         }
         /**
-         * /**
+         * Creates a RecyclerView row view holder.
          *
          * @param parent RecyclerView parent container
          *
@@ -211,7 +211,7 @@ public class ForwardFragment extends Fragment {
             return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_user_new_chat, parent, false));
         }
         /**
-         * /**
+         * Binds data to the RecyclerView row view holder.
          *
          * @param holder row view holder to bind
          *
@@ -244,7 +244,7 @@ public class ForwardFragment extends Fragment {
             }
         }
         /**
-         * /**
+         * Returns the number of rows in the adapter.
          *
          * @return resulting view, value, or state
          */
