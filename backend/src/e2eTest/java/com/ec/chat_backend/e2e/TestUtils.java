@@ -129,9 +129,6 @@ public class TestUtils {
             Thread.currentThread().interrupt();
             throw new AssertionError("GET " + path + " was interrupted", exception);
         } catch (Exception exception) {
-            if (exception instanceof AssertionError assertionError) {
-                throw assertionError;
-            }
             throw new AssertionError("GET " + path + " failed", exception);
         }
     }
