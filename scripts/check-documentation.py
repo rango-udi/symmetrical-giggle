@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 RECORD_ROOT = Path("docs/records")
 RECORD_NAME = re.compile(r"^\d+\.\d+\.\d+\.\d+_\d{8}_[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
-TIMESTAMP = re.compile(r"^\*\*Thời điểm cập nhật:\*\* \d{2}:\d{2}:\d{2} \d{2}:\d{2}:\d{4} \(UTC[+-]\d{2}:\d{2}\)$", re.MULTILINE)
+TIMESTAMP = re.compile(r"^\*\*Thời điểm cập nhật:\*\* \d{2}:\d{2}:\d{2} \d{2}:\d{2}:\d{4} \(UTC[+-]\d{2}:\d{2}\)[ \t]*$", re.MULTILINE)
 REQUIRED_HEADINGS = (
     "Mục tiêu cập nhật", "Nguyên nhân và lý do", "Mô tả nội dung",
     "Phạm vi thực hiện", "Chẩn đoán và đánh giá", "Kết quả",
