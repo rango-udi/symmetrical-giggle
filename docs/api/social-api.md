@@ -42,7 +42,7 @@ Danh sách bạn bè hỗ trợ phân trang. API bạn chung trả về số lư
 | POST | `/api/v1/social/blocks` | Chặn một tài khoản |
 | DELETE | `/api/v1/social/blocks/{blockedId}` | Gỡ chặn tài khoản |
 
-Yêu cầu chặn chứa mã tài khoản bị chặn và lý do tùy chọn. Quan hệ chặn có hướng từ tài khoản thực hiện đến tài khoản đích. Khi gỡ chặn, đường dẫn nhận mã tài khoản đã bị chặn.
+Yêu cầu chặn chứa mã tài khoản bị chặn và lý do tùy chọn. Quan hệ chặn có hướng từ tài khoản thực hiện đến tài khoản đích. Khi gỡ chặn, đường dẫn nhận mã tài khoản đã bị chặn. Khi một trong hai tài khoản chặn tài khoản còn lại, Backend từ chối việc tạo lời mời kết bạn mới và chấp nhận lời mời đang chờ giữa hai bên bằng phản hồi xung đột HTTP 409. Gỡ chặn chỉ xóa quan hệ do tài khoản hiện tại tạo.
 
 ## Tắt tiếng người dùng
 
