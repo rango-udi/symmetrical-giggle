@@ -24,8 +24,8 @@ class RealtimeBrokerFanoutIntegrationTest {
     @Container
     private static final RabbitMQContainer RABBITMQ =
             new RabbitMQContainer(DockerImageName.parse("rabbitmq:3.13-management"))
-                    .withEnv("RABBITMQ_DEFAULT_USER", "test-user")
-                    .withEnv("RABBITMQ_DEFAULT_PASS", "test-password");
+                    .withAdminUser("test-user")
+                    .withAdminPassword("test-password");
 
     /**
      * Broadcasts one event to two independently declared instance queues.
