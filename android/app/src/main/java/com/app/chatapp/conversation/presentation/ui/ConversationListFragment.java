@@ -45,11 +45,11 @@ public class ConversationListFragment extends Fragment {
      */
     private View stateLoading;
     /**
-     * /**
+     * Inflates the fragment layout.
      *
      * @param inflater layout inflater used to create the view
      *
-     * @param container layout container receiving the action
+     * @param container optional parent view container
      *
      * @param savedInstanceState previously saved fragment state
      *
@@ -62,7 +62,7 @@ public class ConversationListFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_conversation_list, container, false);
     }
     /**
-     * /**
+     * Binds views, observers, listeners, and initial data.
      *
      * @param view root view created for the fragment
      *
@@ -141,7 +141,7 @@ public class ConversationListFragment extends Fragment {
         viewModel.loadConversations(null);
     }
     /**
-     * /**
+     * Updates the empty and loading states for the conversation list.
      */
 
     private void updateEmptyState() {
