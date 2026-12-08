@@ -141,12 +141,9 @@ public class ConversationWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * Delivers a message event only after its originating transaction commits.
+     * Receives a serialized event from this Backend instance's RabbitMQ queue.
      *
-     * <p>Membership is revalidated immediately before delivery. A participant who has
-     * lost access is removed from the conversation subscription.
-     *
-     * @param event committed message lifecycle event
+     * @param serializedEvent JSON representation of the versioned message event
      */
     @RabbitListener(queues = "#{@realtimeEventsQueue.name}")
     public void onRealtimeEvent(String serializedEvent) {
