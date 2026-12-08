@@ -66,7 +66,7 @@ try {
     if ([string]::IsNullOrWhiteSpace($env:SPRING_DATASOURCE_USERNAME)) {
         $env:SPRING_DATASOURCE_USERNAME = if ($env:POSTGRES_USER) { $env:POSTGRES_USER } else { "appuser" }
     }
-    if ([string]::IsNullOrWhiteSpace($env:SPRING_PROFILES_ACTIVE)) { $env:SPRING_PROFILES_ACTIVE = "local" }
+    if ([string]::IsNullOrWhiteSpace($env:SPRING_PROFILES_ACTIVE)) { $env:SPRING_PROFILES_ACTIVE = "test" }
 
     $uri = [Uri]$BaseUrl
     if (-not $uri.IsAbsoluteUri -or $uri.Scheme -notin @("http", "https")) { throw "BaseUrl must be an absolute HTTP or HTTPS URL." }
