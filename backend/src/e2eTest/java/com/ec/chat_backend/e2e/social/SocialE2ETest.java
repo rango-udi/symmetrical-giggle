@@ -29,12 +29,7 @@ public class SocialE2ETest extends ApiTestBase {
         String tokenB = (String) loginB.get("accessToken");
 
         // User A searches for User B
-        var searchResp = given()
-                .auth().oauth2(tokenA)
-                .queryParam("q", "Social B")
-                .when().get("/api/v1/social/users/search")
-                .then().statusCode(200)
-                .extract().as(Map.class);
+        var searchResp = TestUtils.searchUsers(tokenA, "Social B");
 
         List items = (List) searchResp.get("items");
         Assertions.assertFalse(items.isEmpty());
