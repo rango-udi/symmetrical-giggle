@@ -27,13 +27,13 @@ public class BlockingE2ETest extends ApiTestBase {
         String tokenB = (String) loginB.get("accessToken");
 
         // B blocks A
-        var searchB = given().auth().oauth2(tokenB).queryParam("q","Block A").when().get("/api/v1/social/users/search").then().statusCode(200).extract().as(Map.class);
+        var searchB = TestUtils.searchUsers(tokenB, "Block A");
         String aId = (String)((Map)((java.util.List)searchB.get("items")).get(0)).get("id");
 
         given().auth().oauth2(tokenB).contentType(ContentType.JSON).body(Map.of("blockedId", aId, "reason", "Nope")).when().post("/api/v1/social/blocks").then().statusCode(200);
 
         // A attempts to send friend request to B -> should be rejected (403/409/400)
-        var searchA = given().auth().oauth2(tokenA).queryParam("q","Block B").when().get("/api/v1/social/users/search").then().statusCode(200).extract().as(Map.class);
+        var searchA = TestUtils.searchUsers(tokenA, "Block B");
         String bId = (String)((Map)((java.util.List)searchA.get("items")).get(0)).get("id");
 
         given().auth().oauth2(tokenA).contentType(ContentType.JSON).body(Map.of("receiverId", bId, "message", "Please"))
