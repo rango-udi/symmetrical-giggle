@@ -25,18 +25,46 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Presents the new conversation fragment workflow.
+ */
 public class NewConversationFragment extends Fragment {
+    /**
+     * ViewModel supplying fragment data and actions.
+     */
     private NewConversationViewModel viewModel;
+    /**
+     * RecyclerView adapter displaying selectable destinations.
+     */
     private UserAdapter adapter;
+    /**
+     * stateEmpty presentation state or UI dependency.
+     */
     private View stateLoading, stateEmpty;
 
     @Nullable
     @Override
+    /**
+     * Inflates the fragment layout.
+     *
+     * @param inflater operation argument
+     *
+     * @param container operation argument
+     *
+     * @param savedInstanceState operation argument
+     */
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_new_conversation, container, false);
     }
 
     @Override
+    /**
+     * Binds views, observers, and user interactions after inflation.
+     *
+     * @param view operation argument
+     *
+     * @param savedInstanceState operation argument
+     */
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
@@ -94,15 +122,36 @@ public class NewConversationFragment extends Fragment {
         viewModel.loadFriends();
     }
 
+    /**
+     * RecyclerView adapter for selecting or displaying conversation media and destinations.
+     */
     private class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
+        /**
+         * Friends displayed in the destination picker.
+         */
         private List<Friend> users = new ArrayList<>();
+        /**
+         * Existing direct conversations indexed by account identifier.
+         */
         private Map<String, Conversation> existingConversations;
 
+        /**
+         * Replaces the list of friends shown in the new-conversation picker.
+         *
+         * @param users Friends displayed in the destination picker.
+         */
         public void setUsers(List<Friend> users) {
             this.users = users;
             notifyDataSetChanged();
         }
 
+        /**
+         * Updates the existing direct-conversation lookup used by the friend list.
+         *
+         * @param Map<String operation argument
+         *
+         * @param map operation argument
+         */
         public void setExistingConversations(Map<String, Conversation> map) {
             this.existingConversations = map;
             notifyDataSetChanged();
@@ -110,11 +159,27 @@ public class NewConversationFragment extends Fragment {
 
         @NonNull
         @Override
+        /**
+         * Creates a RecyclerView row view holder.
+         *
+         * @param parent operation argument
+         *
+         * @param viewType operation argument
+         *
+         * @return adapter item count or created view holder
+         */
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_user_new_chat, parent, false));
         }
 
         @Override
+        /**
+         * Binds destination data to the row view holder.
+         *
+         * @param holder operation argument
+         *
+         * @param position operation argument
+         */
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             Friend friend = users.get(position);
             holder.tvName.setText(friend.getDisplayName());
@@ -142,6 +207,13 @@ public class NewConversationFragment extends Fragment {
         }
 
         @Override
+        /**
+         * Returns the number of rows in the adapter.
+         *
+         * @param users.size( operation argument
+         *
+         * @return adapter item count or created view holder
+         */
         public int getItemCount() { return users.size(); }
 
         class ViewHolder extends RecyclerView.ViewHolder {
