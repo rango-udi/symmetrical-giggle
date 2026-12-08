@@ -42,11 +42,11 @@ public class NewConversationFragment extends Fragment {
      */
     private View stateLoading, stateEmpty;
     /**
-     * /**
+     * Inflates the fragment layout.
      *
      * @param inflater layout inflater used to create the view
      *
-     * @param container layout container receiving the action
+     * @param container optional parent view container
      *
      * @param savedInstanceState previously saved fragment state
      *
@@ -59,7 +59,7 @@ public class NewConversationFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_new_conversation, container, false);
     }
     /**
-     * /**
+     * Binds views, observers, listeners, and initial data.
      *
      * @param view root view created for the fragment
      *
@@ -137,7 +137,7 @@ public class NewConversationFragment extends Fragment {
          */
         private Map<String, Conversation> existingConversations;
         /**
-         * /**
+         * Replaces the friends shown in the new-conversation picker.
          *
          * @param users friends displayed by the adapter
          */
@@ -147,7 +147,7 @@ public class NewConversationFragment extends Fragment {
             notifyDataSetChanged();
         }
         /**
-         * /**
+         * Updates existing direct conversations indexed by account identifier.
          *
          * @param map existing direct conversations keyed by user identifier
          */
@@ -157,7 +157,7 @@ public class NewConversationFragment extends Fragment {
             notifyDataSetChanged();
         }
         /**
-         * /**
+         * Creates a RecyclerView row view holder.
          *
          * @param parent RecyclerView parent container
          *
@@ -172,7 +172,7 @@ public class NewConversationFragment extends Fragment {
             return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_user_new_chat, parent, false));
         }
         /**
-         * /**
+         * Binds data to the RecyclerView row view holder.
          *
          * @param holder row view holder to bind
          *
@@ -206,7 +206,7 @@ public class NewConversationFragment extends Fragment {
             }
         }
         /**
-         * /**
+         * Returns the number of rows in the adapter.
          *
          * @return resulting view, value, or state
          */
