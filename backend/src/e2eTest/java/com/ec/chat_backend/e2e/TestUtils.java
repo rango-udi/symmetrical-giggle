@@ -90,8 +90,9 @@ public class TestUtils {
             return false;
         }
         for (JsonNode recipient : recipients) {
-            String address = recipient.path("Address").asText(
-                    recipient.path("address").asText(""));
+            String address = recipient.path("Email").asText(
+                    recipient.path("Address").asText(
+                            recipient.path("email").asText(recipient.path("address").asText(""))));
             if (email.equalsIgnoreCase(address)) {
                 return true;
             }
