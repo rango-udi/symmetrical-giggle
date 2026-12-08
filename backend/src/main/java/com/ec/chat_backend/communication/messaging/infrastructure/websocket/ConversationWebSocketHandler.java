@@ -9,9 +9,6 @@ import java.security.Principal;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -29,9 +26,6 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
  */
 @Component
 public class ConversationWebSocketHandler extends TextWebSocketHandler {
-
-    /** Logger for malformed broker messages and delivery diagnostics. */
-    private static final Logger log = LoggerFactory.getLogger(ConversationWebSocketHandler.class);
 
     /** Attribute key for the session's subscribed conversation identifiers. */
     private static final String SUBSCRIPTIONS_ATTRIBUTE = "conversationSubscriptions";
@@ -138,20 +132,6 @@ public class ConversationWebSocketHandler extends TextWebSocketHandler {
             removeSubscriber(conversationId, session);
         }
         subscriptions.clear();
-    }
-
-    /**
-     * Receives a serialized event from this Backend instance's RabbitMQ queue.
-     *
-     * @param serializedEvent JSON representation of the versioned message event
-     */
-    @RabbitListener(queues = "#{@realtimeEventsQueue.name}")
-    public void onRealtimeEvent(String serializedEvent) {
-        try {
-            onMessageEvent(objectMapper.readValue(serializedEvent, MessageRealtimeEvent.class));
-        } catch (RuntimeException exception) {
-            log.error("Discarding an invalid real-time broker event", exception);
-        }
     }
 
     /**
