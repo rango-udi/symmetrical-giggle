@@ -37,4 +37,11 @@ public interface RealtimeOutboxJpaRepository
     List<RealtimeOutboxEventEntity> claimPending(
             @Param("now") Instant now,
             @Param("batchSize") int batchSize);
+    /**
+     * Deletes successfully published events older than the configured retention period.
+     *
+     * @param cutoff exclusive upper bound for publication timestamps
+     * @return number of removed outbox records
+     */
+    long deleteByPublishedAtBefore(Instant cutoff);
 }
