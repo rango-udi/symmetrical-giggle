@@ -7,6 +7,8 @@ import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.AnonymousQueue;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+
 import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 
 /**
@@ -18,6 +20,7 @@ import org.springframework.amqp.rabbit.annotation.EnableRabbit;
  * instance, leaving WebSocket sessions connected to other instances uninformed.
  */
 @Configuration
+@ConditionalOnProperty(prefix = "app.realtime.broker", name = "enabled", havingValue = "true")
 @EnableRabbit
 public class RealtimeBrokerConfig {
 
