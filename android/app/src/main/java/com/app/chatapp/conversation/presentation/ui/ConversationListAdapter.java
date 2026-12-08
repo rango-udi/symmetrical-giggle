@@ -42,7 +42,7 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
         void onConversationClick(Conversation conversation);
     }
     /**
-     * /**
+     * Handles the ConversationListAdapter presentation operation.
      *
      * @param listener callback invoked when the action is selected
      */
@@ -66,7 +66,7 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
         this.listener = listener;
     }
     /**
-     * /**
+     * Creates a RecyclerView row view holder.
      *
      * @param parent RecyclerView parent container
      *
@@ -81,7 +81,7 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
         return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_conversation, parent, false));
     }
     /**
-     * /**
+     * Binds data to the RecyclerView row view holder.
      *
      * @param holder row view holder to bind
      *
@@ -123,7 +123,7 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
          */
         private final ImageView imgStatusTick;
         /**
-         * /**
+         * Handles the ViewHolder presentation operation.
          *
          * @param itemView operation argument
          */
@@ -139,7 +139,7 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
             imgStatusTick = itemView.findViewById(R.id.imgStatusTick);
         }
         /**
-         * /**
+         * Binds message or destination data and listeners to the row views.
          *
          * @param conversation conversation whose metadata is being displayed
          *
@@ -243,7 +243,7 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
             itemView.setOnClickListener(v -> listener.onConversationClick(conversation));
         }
         /**
-         * /**
+         * Determines whether two timestamps fall on the same calendar day.
          *
          * @param t1 first timestamp
          *
@@ -257,7 +257,7 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
             return dayFormat.format(new Date(t1)).equals(dayFormat.format(new Date(t2)));
         }
         /**
-         * /**
+         * Determines whether a timestamp falls on the previous calendar day.
          *
          * @param now current timestamp
          *
