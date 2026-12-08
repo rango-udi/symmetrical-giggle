@@ -71,6 +71,8 @@ Các thao tác thay đổi trạng thái tài khoản yêu cầu xác thực, ng
 | GET | `/api/v1/users/me` | Xem hồ sơ của tài khoản hiện tại |
 | GET | `/api/v1/users/{userId}` | Xem hồ sơ theo mã người dùng |
 | PUT | `/api/v1/users/me` | Cập nhật hồ sơ của tài khoản hiện tại |
+| POST | `/api/v1/users/me/avatar` | Tải ảnh đại diện lên |
+| GET | `/api/v1/users/avatars/{fileName}` | Tải ảnh đại diện theo tên do máy chủ cấp |
 
 Thông tin hồ sơ được trả về theo DTO công khai của API. Dữ liệu nhạy cảm phục vụ xác thực, chẳng hạn mật khẩu đã băm hoặc bí mật phiên, thuộc phạm vi xử lý nội bộ của Backend.
 
