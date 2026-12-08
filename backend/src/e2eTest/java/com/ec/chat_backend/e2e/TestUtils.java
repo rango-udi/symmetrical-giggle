@@ -6,6 +6,8 @@ import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.net.URI;
 import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.util.Locale;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -53,7 +55,7 @@ public class TestUtils {
         long deadline = System.nanoTime() + Duration.ofSeconds(45).toNanos();
         while (System.nanoTime() < deadline) {
             HttpRequest messagesRequest = HttpRequest.newBuilder()
-                    .uri(URI.create(MAILPIT_API_URL + "/api/v1/messages"))
+                    .uri(URI.create(MAILPIT_API_URL + "/api/v1/search?query=" + URLEncoder.encode("to:" + email.toLowerCase(Locale.ROOT), StandardCharsets.UTF_8)))
                     .timeout(Duration.ofSeconds(5))
                     .GET()
                     .build();
@@ -62,9 +64,6 @@ public class TestUtils {
             if (messagesResponse.statusCode() == 200) {
                 JsonNode messages = OBJECT_MAPPER.readTree(messagesResponse.body()).path("messages");
                 for (JsonNode message : messages) {
-                    if (!isRecipient(message.path("To"), email)) {
-                        continue;
-                    }
                     String messageId = message.path("ID").asText(message.path("Id").asText(""));
                     if (messageId.isBlank()) {
                         continue;
@@ -83,21 +82,6 @@ public class TestUtils {
             Thread.sleep(250);
         }
         throw new AssertionError("No verification email arrived in Mailpit for " + email);
-    }
-
-    private static boolean isRecipient(JsonNode recipients, String email) {
-        if (!recipients.isArray()) {
-            return false;
-        }
-        for (JsonNode recipient : recipients) {
-            String address = recipient.path("Email").asText(
-                    recipient.path("Address").asText(
-                            recipient.path("email").asText(recipient.path("address").asText(""))));
-            if (email.equalsIgnoreCase(address)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private static String readVerificationToken(String messageId) throws Exception {
