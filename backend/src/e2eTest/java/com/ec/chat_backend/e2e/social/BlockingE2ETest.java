@@ -34,6 +34,6 @@ public class BlockingE2ETest extends ApiTestBase {
         String bId = (String) regB.get("userAccountId");
         given().auth().oauth2(tokenA).contentType(ContentType.JSON).body(Map.of("receiverId", bId, "message", "Please"))
                 .when().post("/api/v1/social/friend-requests")
-                .then().statusCode(org.hamcrest.Matchers.anyOf(org.hamcrest.Matchers.equalTo(403), org.hamcrest.Matchers.equalTo(409), org.hamcrest.Matchers.equalTo(400)));
+                .then().statusCode(409);
     }
 }
