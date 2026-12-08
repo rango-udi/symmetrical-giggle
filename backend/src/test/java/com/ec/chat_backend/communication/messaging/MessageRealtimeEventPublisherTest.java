@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 
 import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEvent;
@@ -37,7 +38,8 @@ class MessageRealtimeEventPublisherTest {
     @BeforeEach
     void setUp() {
         outboxRepository = mock(RealtimeOutboxJpaRepository.class);
-        objectMapper = new ObjectMapper();
+        objectMapper = mock(ObjectMapper.class);
+        when(objectMapper.writeValueAsString(any())).thenReturn("{\\\"eventId\\\":\\\"event-1\\\"}");
         publisher = new MessageRealtimeEventPublisher(objectMapper, outboxRepository);
     }
 
@@ -67,11 +69,14 @@ class MessageRealtimeEventPublisherTest {
         assertEquals(0, stored.getAttempts());
         assertNull(stored.getPublishedAt());
 
-        MessageRealtimeEvent event =
-                objectMapper.readValue(stored.getPayload(), MessageRealtimeEvent.class);
+        ArgumentCaptor<MessageRealtimeEvent> eventCaptor =
+                ArgumentCaptor.forClass(MessageRealtimeEvent.class);
+        verify(objectMapper).writeValueAsString(eventCaptor.capture());
+        MessageRealtimeEvent event = eventCaptor.getValue();
         assertEquals(stored.getEventId(), event.eventId());
         assertEquals("MESSAGE_CREATED", event.eventType());
         assertEquals("conversation-1", event.conversationId());
         assertNotNull(event.payload().id());
+        assertEquals("{\\\"eventId\\\":\\\"event-1\\\"}", stored.getPayload());
     }
 }
