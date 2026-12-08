@@ -38,6 +38,8 @@ Hai tập lệnh khởi chạy đọc cấu hình từ `backend/.env` và kiểm
 | Elasticsearch | `http://localhost:9200` |
 | Mailpit SMTP | `localhost:1025` |
 | Mailpit Web/API | `http://localhost:8025` |
+| Mailpit SMTP | `localhost:1025` |
+| Mailpit Web/API | `http://localhost:8025` |
 
 ## Chạy kiểm thử đầu cuối
 
