@@ -37,7 +37,7 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
 
   mailpit:
-    image: axllent/mailpit:v1.27.8
+    image: axllent/mailpit:v1.34.1
     container_name: mailpit
     restart: unless-stopped
     ports:
