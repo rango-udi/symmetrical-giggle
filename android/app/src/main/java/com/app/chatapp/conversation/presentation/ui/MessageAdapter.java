@@ -80,42 +80,40 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
      * Display-name lookup used by quoted-message rows.
      */
     private java.util.Map<String, String> userNames = new java.util.HashMap<>();
-
     /**
-     * Updates display names used when rendering quoted messages.
+     * /**
      *
-     * @param java.util.Map<String operation argument
-     *
-     * @param userNames Display-name lookup used by quoted-message rows.
+     * @param userNames lookup of participant display names
      */
+
     public void setUserNames(java.util.Map<String, String> userNames) {
         this.userNames = userNames;
         notifyDataSetChanged();
     }
-
     /**
-     * Registers the listener for quoted-message navigation.
+     * /**
      *
-     * @param listener Callback for conversation row selection.
+     * @param listener callback invoked when the action is selected
      */
+
     public void setOnReplyClickListener(OnReplyClickListener listener) {
         this.replyClickListener = listener;
     }
-
     /**
-     * Registers the listener for attachment actions.
+     * /**
      *
-     * @param listener Callback for conversation row selection.
+     * @param listener callback invoked when the action is selected
      */
+
     public void setOnAttachmentClickListener(OnAttachmentClickListener listener) {
         this.attachmentClickListener = listener;
     }
-
     /**
-     * Creates the MessageAdapter UI component.
+     * /**
      *
-     * @param currentUserId Identifier of the current account.
+     * @param currentUserId identifier of the current account
      */
+
     protected MessageAdapter(String currentUserId) {
         super(new DiffUtil.ItemCallback<Message>() {
             @Override
@@ -162,24 +160,24 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
         });
         this.currentUserId = currentUserId;
     }
-
     /**
-     * Registers the listener for long-press message actions.
+     * /**
      *
-     * @param listener Callback for conversation row selection.
+     * @param listener callback invoked when the action is selected
      */
+
     public void setOnMessageLongClickListener(OnMessageLongClickListener listener) {
         this.longClickListener = listener;
     }
+    /**
+     * /**
+     *
+     * @param position adapter position to bind
+     *
+     * @return resulting view, value, or state
+     */
 
     @Override
-    /**
-     * Returns the row layout type for the message at the requested position.
-     *
-     * @param position operation argument
-     *
-     * @return computed value or view result
-     */
     public int getItemViewType(int position) {
         if (getItem(position).getSenderId().equals(currentUserId)) {
             return VIEW_TYPE_SENT;
@@ -187,31 +185,31 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
             return VIEW_TYPE_RECEIVED;
         }
     }
+    /**
+     * /**
+     *
+     * @param parent RecyclerView parent container
+     *
+     * @param viewType row type requested by RecyclerView
+     *
+     * @return resulting view, value, or state
+     */
 
     @NonNull
     @Override
-    /**
-     * Creates a message row view holder.
-     *
-     * @param parent operation argument
-     *
-     * @param viewType operation argument
-     *
-     * @return computed value or view result
-     */
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         int layout = viewType == VIEW_TYPE_SENT ? R.layout.item_message_sent : R.layout.item_message_received;
         return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
+    /**
+     * /**
+     *
+     * @param holder row view holder to bind
+     *
+     * @param position adapter position to bind
+     */
 
     @Override
-    /**
-     * Binds a message to its row view holder.
-     *
-     * @param holder operation argument
-     *
-     * @param position operation argument
-     */
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Message message = getItem(position);
         holder.bind(message, timeFormat, currentUserId, userNames, attachmentClickListener, longClickListener, replyClickListener);
@@ -290,12 +288,12 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
          * replyTextContainer view state or UI dependency.
          */
         private final View replyTextContainer;
-
         /**
-         * Creates a row view holder.
+         * /**
          *
-         * @param itemView constructor argument
+         * @param itemView operation argument
          */
+
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             tvContent = itemView.findViewById(R.id.tvContent);
@@ -315,26 +313,24 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
             ivReplyPlayIcon = itemView.findViewById(R.id.ivReplyPlayIcon);
             replyTextContainer = itemView.findViewById(R.id.replyTextContainer);
         }
-
         /**
-         * Binds message data and listeners to the row views.
+         * /**
          *
-         * @param message operation argument
+         * @param message message associated with the action
          *
-         * @param timeFormat Formatter for message timestamps.
+         * @param timeFormat formatter used for message times
          *
-         * @param currentUserId Identifier of the current account.
+         * @param currentUserId identifier of the current account
          *
-         * @param java.util.Map<String operation argument
+         * @param userNames lookup of participant display names
          *
-         * @param userNames Display-name lookup used by quoted-message rows.
+         * @param attachmentClickListener callback for attachment actions
          *
-         * @param attachmentClickListener Callback for attachment selection.
+         * @param longClickListener callback for long-press actions
          *
-         * @param longClickListener Callback for long-press message actions.
-         *
-         * @param replyClickListener Callback for quoted-message navigation.
+         * @param replyClickListener callback for quoted-message navigation
          */
+
         public void bind(Message message, SimpleDateFormat timeFormat, String currentUserId, java.util.Map<String, String> userNames, OnAttachmentClickListener attachmentClickListener, OnMessageLongClickListener longClickListener, OnReplyClickListener replyClickListener) {
             if (message.isDeleted()) {
                 tvContent.setText(R.string.chat_message_deleted);
@@ -404,20 +400,18 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
                 imgError.setVisibility(message.getUploadError() != null ? View.VISIBLE : View.GONE);
             }
         }
-
         /**
-         * Binds the quoted-message preview.
+         * /**
          *
-         * @param message operation argument
+         * @param message message associated with the action
          *
-         * @param currentUserId Identifier of the current account.
+         * @param currentUserId identifier of the current account
          *
-         * @param java.util.Map<String operation argument
+         * @param userNames lookup of participant display names
          *
-         * @param userNames Display-name lookup used by quoted-message rows.
-         *
-         * @param replyClickListener Callback for quoted-message navigation.
+         * @param replyClickListener callback for quoted-message navigation
          */
+
         private void bindReply(Message message, String currentUserId, java.util.Map<String, String> userNames, OnReplyClickListener replyClickListener) {
             if (llReplyPreview == null) return;
             
@@ -515,14 +509,14 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
                 replyTextContainer.setVisibility((preview != null && !preview.isEmpty()) ? View.VISIBLE : View.GONE);
             }
         }
-
         /**
-         * Binds message reactions and current-user state.
+         * /**
          *
-         * @param message operation argument
+         * @param message message associated with the action
          *
-         * @param currentUserId Identifier of the current account.
+         * @param currentUserId identifier of the current account
          */
+
         private void bindReactions(Message message, String currentUserId) {
             if (reactionBadgeContainer == null) return;
             List<com.app.chatapp.conversation.domain.model.Reaction> reactions = message.getReactions();
@@ -569,18 +563,18 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
                 }
             }
         }
-
         /**
-         * Binds attachment previews and click handlers.
+         * /**
          *
-         * @param message operation argument
+         * @param message message associated with the action
          *
-         * @param currentUserId Identifier of the current account.
+         * @param currentUserId identifier of the current account
          *
-         * @param attachmentClickListener Callback for attachment selection.
+         * @param attachmentClickListener callback for attachment actions
          *
-         * @param longClickListener Callback for long-press message actions.
+         * @param longClickListener callback for long-press actions
          */
+
         private void bindAttachments(Message message, String currentUserId, OnAttachmentClickListener attachmentClickListener, OnMessageLongClickListener longClickListener) {
             if (attachmentContainer == null) return;
             attachmentContainer.removeAllViews();
@@ -718,18 +712,18 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
                 attachmentContainer.addView(attachmentView);
             }
         }
-
         /**
-         * Configures audio playback controls for an attachment.
+         * /**
          *
-         * @param view operation argument
+         * @param view root view created for the fragment
          *
-         * @param a operation argument
+         * @param a attachment to download or display
          *
          * @param textColor operation argument
          *
-         * @param message operation argument
+         * @param message message associated with the action
          */
+
         private void setupAudioPlayer(View view, com.app.chatapp.conversation.domain.model.Attachment a, int textColor, Message message) {
             android.widget.ImageButton btnPlayPause = view.findViewById(R.id.btnPlayPause);
             TextView tvDuration = view.findViewById(R.id.tvDuration);
@@ -753,14 +747,14 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
                 }
             }
         }
-
         /**
-         * Formats a byte count for display.
+         * /**
          *
-         * @param size operation argument
+         * @param size file size in bytes
          *
-         * @return computed value or view result
+         * @return resulting view, value, or state
          */
+
         private String formatFileSize(long size) {
             if (size <= 0) return "0 B";
             final String[] units = new String[]{"B", "KB", "MB", "GB", "TB"};
