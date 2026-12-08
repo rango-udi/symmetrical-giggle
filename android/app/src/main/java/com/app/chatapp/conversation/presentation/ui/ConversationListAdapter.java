@@ -41,12 +41,12 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
     public interface OnConversationClickListener {
         void onConversationClick(Conversation conversation);
     }
-
     /**
-     * Creates the ConversationListAdapter UI component.
+     * /**
      *
-     * @param listener Callback for conversation row selection.
+     * @param listener callback invoked when the action is selected
      */
+
     protected ConversationListAdapter(OnConversationClickListener listener) {
         super(new DiffUtil.ItemCallback<Conversation>() {
             @Override
@@ -65,30 +65,30 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
         });
         this.listener = listener;
     }
+    /**
+     * /**
+     *
+     * @param parent RecyclerView parent container
+     *
+     * @param viewType row type requested by RecyclerView
+     *
+     * @return resulting view, value, or state
+     */
 
     @NonNull
     @Override
-    /**
-     * Creates a message row view holder.
-     *
-     * @param parent operation argument
-     *
-     * @param viewType operation argument
-     *
-     * @return computed value or view result
-     */
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_conversation, parent, false));
     }
+    /**
+     * /**
+     *
+     * @param holder row view holder to bind
+     *
+     * @param position adapter position to bind
+     */
 
     @Override
-    /**
-     * Binds a message to its row view holder.
-     *
-     * @param holder operation argument
-     *
-     * @param position operation argument
-     */
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         holder.bind(getItem(position), listener, timeFormat, dateFormat);
     }
@@ -122,12 +122,12 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
          * imgStatusTick view state or UI dependency.
          */
         private final ImageView imgStatusTick;
-
         /**
-         * Creates a row view holder.
+         * /**
          *
-         * @param itemView constructor argument
+         * @param itemView operation argument
          */
+
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             imgAvatar = itemView.findViewById(R.id.imgAvatar);
@@ -138,18 +138,18 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
             tvUnreadCount = itemView.findViewById(R.id.tvUnreadCount);
             imgStatusTick = itemView.findViewById(R.id.imgStatusTick);
         }
-
         /**
-         * Binds message data and listeners to the row views.
+         * /**
          *
-         * @param conversation operation argument
+         * @param conversation conversation whose metadata is being displayed
          *
-         * @param listener Callback for conversation row selection.
+         * @param listener callback invoked when the action is selected
          *
-         * @param timeFormat Formatter for message timestamps.
+         * @param timeFormat formatter used for message times
          *
-         * @param dateFormat Formatter for conversation dates.
+         * @param dateFormat formatter used for conversation dates
          */
+
         public void bind(Conversation conversation, OnConversationClickListener listener, SimpleDateFormat timeFormat, SimpleDateFormat dateFormat) {
             String title = conversation.getTitle();
             if (title == null || title.isEmpty()) {
@@ -242,30 +242,30 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
 
             itemView.setOnClickListener(v -> listener.onConversationClick(conversation));
         }
-
         /**
-         * Determines whether two timestamps fall on the same calendar day.
+         * /**
          *
-         * @param t1 operation argument
+         * @param t1 first timestamp
          *
-         * @param t2 operation argument
+         * @param t2 second timestamp
          *
-         * @return computed value or view result
+         * @return resulting view, value, or state
          */
+
         private boolean isSameDay(long t1, long t2) {
             SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd", Locale.getDefault());
             return dayFormat.format(new Date(t1)).equals(dayFormat.format(new Date(t2)));
         }
-
         /**
-         * Determines whether a timestamp falls on the previous calendar day.
+         * /**
          *
-         * @param now operation argument
+         * @param now current timestamp
          *
-         * @param then operation argument
+         * @param then timestamp being compared
          *
-         * @return computed value or view result
+         * @return resulting view, value, or state
          */
+
         private boolean isYesterday(long now, long then) {
             return isSameDay(now - 24 * 60 * 60 * 1000L, then);
         }
