@@ -49,9 +49,6 @@ try {
 
     Stop-ProcessByPidFile -PidFile (Join-Path $repoRoot "scripts\pids\backend.pid")
 
-    # Extra safety: ensure ports are actually free
-    Free-Port -Port 8081
-
     Stop-DockerCompose -ComposeFile (Join-Path $repoRoot "backend\docker-compose.yml")
 
     Write-Host "" 
