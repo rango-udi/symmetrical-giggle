@@ -41,30 +41,32 @@ public class NewConversationFragment extends Fragment {
      * stateEmpty presentation state or UI dependency.
      */
     private View stateLoading, stateEmpty;
+    /**
+     * /**
+     *
+     * @param inflater layout inflater used to create the view
+     *
+     * @param container layout container receiving the action
+     *
+     * @param savedInstanceState previously saved fragment state
+     *
+     * @return resulting view, value, or state
+     */
 
     @Nullable
     @Override
-    /**
-     * Inflates the fragment layout.
-     *
-     * @param inflater operation argument
-     *
-     * @param container operation argument
-     *
-     * @param savedInstanceState operation argument
-     */
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_new_conversation, container, false);
     }
+    /**
+     * /**
+     *
+     * @param view root view created for the fragment
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
-    /**
-     * Binds views, observers, and user interactions after inflation.
-     *
-     * @param view operation argument
-     *
-     * @param savedInstanceState operation argument
-     */
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
@@ -134,52 +136,50 @@ public class NewConversationFragment extends Fragment {
          * Existing direct conversations indexed by account identifier.
          */
         private Map<String, Conversation> existingConversations;
-
         /**
-         * Replaces the list of friends shown in the new-conversation picker.
+         * /**
          *
-         * @param users Friends displayed in the destination picker.
+         * @param users friends displayed by the adapter
          */
+
         public void setUsers(List<Friend> users) {
             this.users = users;
             notifyDataSetChanged();
         }
-
         /**
-         * Updates the existing direct-conversation lookup used by the friend list.
+         * /**
          *
-         * @param Map<String operation argument
-         *
-         * @param map operation argument
+         * @param map existing direct conversations keyed by user identifier
          */
+
         public void setExistingConversations(Map<String, Conversation> map) {
             this.existingConversations = map;
             notifyDataSetChanged();
         }
+        /**
+         * /**
+         *
+         * @param parent RecyclerView parent container
+         *
+         * @param viewType row type requested by RecyclerView
+         *
+         * @return resulting view, value, or state
+         */
 
         @NonNull
         @Override
-        /**
-         * Creates a RecyclerView row view holder.
-         *
-         * @param parent operation argument
-         *
-         * @param viewType operation argument
-         *
-         * @return adapter item count or created view holder
-         */
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_user_new_chat, parent, false));
         }
+        /**
+         * /**
+         *
+         * @param holder row view holder to bind
+         *
+         * @param position adapter position to bind
+         */
 
         @Override
-        /**
-         * Binds destination data to the row view holder.
-         *
-         * @param holder operation argument
-         *
-         * @param position operation argument
-         */
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             Friend friend = users.get(position);
             holder.tvName.setText(friend.getDisplayName());
@@ -205,15 +205,13 @@ public class NewConversationFragment extends Fragment {
                 holder.btnAction.setOnClickListener(v -> viewModel.createChat(friend.getUserId()));
             }
         }
+        /**
+         * /**
+         *
+         * @return resulting view, value, or state
+         */
 
         @Override
-        /**
-         * Returns the number of rows in the adapter.
-         *
-         * @param users.size( operation argument
-         *
-         * @return adapter item count or created view holder
-         */
         public int getItemCount() { return users.size(); }
 
         class ViewHolder extends RecyclerView.ViewHolder {
