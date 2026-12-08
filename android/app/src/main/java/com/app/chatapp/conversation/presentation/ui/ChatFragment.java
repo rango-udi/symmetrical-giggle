@@ -123,7 +123,7 @@ public class ChatFragment extends Fragment {
      */
     private TextView tvReplyMessage;
     /**
-     * /**
+     * Initializes fragment state and registers required launchers.
      *
      * @param savedInstanceState previously saved fragment state
      */
@@ -155,11 +155,11 @@ public class ChatFragment extends Fragment {
         });
     }
     /**
-     * /**
+     * Inflates the fragment layout.
      *
      * @param inflater layout inflater used to create the view
      *
-     * @param container layout container receiving the action
+     * @param container optional parent view container
      *
      * @param savedInstanceState previously saved fragment state
      *
@@ -172,7 +172,7 @@ public class ChatFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_chat, container, false);
     }
     /**
-     * /**
+     * Binds views, observers, listeners, and initial data.
      *
      * @param view root view created for the fragment
      *
@@ -354,7 +354,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Updates the quoted-message preview in the composer.
      *
      * @param message message associated with the action
      */
@@ -442,7 +442,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Loads supported reaction choices from application configuration.
      */
 
     private void loadReactionsConfig() {
@@ -464,7 +464,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Displays contextual actions for the selected message.
      *
      * @param message message associated with the action
      *
@@ -640,9 +640,9 @@ public class ChatFragment extends Fragment {
         });
     }
     /**
-     * /**
+     * Adds an action icon to the contextual message toolbar.
      *
-     * @param container layout container receiving the action
+     * @param container optional parent view container
      *
      * @param iconRes drawable resource for the action icon
      *
@@ -661,14 +661,14 @@ public class ChatFragment extends Fragment {
         container.addView(iv);
     }
     /**
-     * /**
+     * Dismisses the contextual message action toolbar.
      */
 
     private void hideActionOverlay() {
         actionOverlay.animate().alpha(0f).setDuration(200).withEndAction(() -> actionOverlay.setVisibility(View.GONE)).start();
     }
     /**
-     * /**
+     * Routes an attachment click to the appropriate viewer or downloader.
      *
      * @param attachment attachment selected by the user
      */
@@ -698,7 +698,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Downloads an attachment and opens it with the appropriate viewer.
      *
      * @param a attachment to download or display
      *
@@ -757,7 +757,7 @@ public class ChatFragment extends Fragment {
         });
     }
     /**
-     * /**
+     * Displays an image in the full-screen image viewer.
      *
      * @param url resource URL to open
      */
@@ -773,7 +773,7 @@ public class ChatFragment extends Fragment {
         dialog.show();
     }
     /**
-     * /**
+     * Opens a resource URL using the platform intent handler.
      *
      * @param url resource URL to open
      */
@@ -820,7 +820,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Downloads attachments associated with a message.
      *
      * @param message message associated with the action
      */
@@ -884,7 +884,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Enters edit mode for the selected message.
      *
      * @param message message associated with the action
      */
@@ -903,7 +903,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Leaves message edit mode without saving changes.
      */
 
     private void cancelEditing() {
@@ -913,7 +913,7 @@ public class ChatFragment extends Fragment {
         btnSend.setImageResource(R.drawable.ic_send);
     }
     /**
-     * /**
+     * Requests confirmation before deleting a message.
      *
      * @param message message associated with the action
      */
@@ -928,7 +928,7 @@ public class ChatFragment extends Fragment {
                 .show();
     }
     /**
-     * /**
+     * Copies text to the Android clipboard.
      *
      * @param text text to copy to the clipboard
      */
@@ -940,7 +940,7 @@ public class ChatFragment extends Fragment {
         Toast.makeText(getContext(), "Copied to clipboard", Toast.LENGTH_SHORT).show();
     }
     /**
-     * /**
+     * Restarts realtime updates while the screen is visible.
      */
 
     @Override
@@ -951,7 +951,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Stops realtime updates while the screen is not visible.
      */
 
     @Override
@@ -960,7 +960,7 @@ public class ChatFragment extends Fragment {
         viewModel.stopRealtime();
     }
     /**
-     * /**
+     * Uploads a selected image as the conversation wallpaper.
      *
      * @param uri content URI selected by the user
      */
@@ -977,7 +977,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Applies the supplied wallpaper URL to the conversation screen.
      *
      * @param url resource URL to open
      */
@@ -1004,7 +1004,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Opens the sticker selection interface.
      */
 
     private void showStickerPicker() {
@@ -1027,7 +1027,7 @@ public class ChatFragment extends Fragment {
         picker.show(getChildFragmentManager(), "sticker_picker");
     }
     /**
-     * /**
+     * Uploads a selected attachment and sends it with the current draft.
      *
      * @param uri content URI selected by the user
      *
@@ -1056,7 +1056,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Compresses an image file before upload when appropriate.
      *
      * @param file local file to process
      *
@@ -1079,7 +1079,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Applies participant and conversation metadata to the screen.
      *
      * @param conversation conversation whose metadata is being displayed
      */
@@ -1158,7 +1158,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Displays the lightweight reaction picker for a message.
      *
      * @param message message associated with the action
      */
@@ -1175,7 +1175,7 @@ public class ChatFragment extends Fragment {
                 .show();
     }
     /**
-     * /**
+     * Scrolls the message list to the requested message.
      *
      * @param messageId message identifier to locate
      */
@@ -1215,7 +1215,7 @@ public class ChatFragment extends Fragment {
         }
     }
     /**
-     * /**
+     * Navigates to the forwarding flow for the selected message.
      *
      * @param message message associated with the action
      */
