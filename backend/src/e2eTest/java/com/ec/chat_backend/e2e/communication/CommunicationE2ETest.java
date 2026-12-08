@@ -59,7 +59,7 @@ public class CommunicationE2ETest extends ApiTestBase {
 
         // Wait briefly and retrieve messages as B
         Thread.sleep(500);
-        var messages = given().auth().oauth2(tokenB).when().get("/api/v1/communication/conversations/"+convId+"/messages").then().statusCode(200).extract().as(Map.class);
+        var messages = TestUtils.getJson("/api/v1/communication/conversations/" + convId + "/messages", tokenB);
         List msgs = (List) messages.get("items");
         Assertions.assertFalse(msgs.isEmpty());
     }
