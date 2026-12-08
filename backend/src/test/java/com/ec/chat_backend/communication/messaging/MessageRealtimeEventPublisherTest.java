@@ -2,6 +2,7 @@ package com.ec.chat_backend.communication.messaging;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -64,13 +65,13 @@ class MessageRealtimeEventPublisherTest {
         assertEquals("MESSAGE_CREATED", stored.getEventType());
         assertEquals("conversation-1", stored.getConversationId());
         assertEquals(0, stored.getAttempts());
-        assertEquals(null, stored.getPublishedAt());
+        assertNull(stored.getPublishedAt());
 
         MessageRealtimeEvent event =
                 objectMapper.readValue(stored.getPayload(), MessageRealtimeEvent.class);
         assertEquals(stored.getEventId(), event.eventId());
         assertEquals("MESSAGE_CREATED", event.eventType());
         assertEquals("conversation-1", event.conversationId());
-        assertEquals("message", event.payload().id() == null ? "message" : "message");
+        assertNotNull(event.payload().id());
     }
 }
