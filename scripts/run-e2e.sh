@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-SCRIPT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
 COMPOSE_FILE="$BACKEND_DIR/docker-compose.yml"
 ENV_FILE="$BACKEND_DIR/.env"
-TIMEOUT_SECONDS="\${E2E_TIMEOUT_SECONDS:-120}"
+TIMEOUT_SECONDS="${E2E_TIMEOUT_SECONDS:-120}"
 REMOVE_VOLUMES=false
-BASE_URL="\${BASE_URL:-}"
+BASE_URL="${BASE_URL:-}"
 
 usage() {
   cat <<'EOF'
@@ -45,24 +45,38 @@ set -a
 source "$ENV_FILE"
 set +a
 
-if [[ -z "\${POSTGRES_PASSWORD:-}" || "$POSTGRES_PASSWORD" == CHANGE_ME_* ]]; then
+if [[ -z "${POSTGRES_PASSWORD:-}" || "$POSTGRES_PASSWORD" == CHANGE_ME_* ]]; then
   echo "Set POSTGRES_PASSWORD in backend/.env." >&2; exit 1
 fi
-if [[ -z "\${JWT_SECRET:-}" || "$(printf %s "$JWT_SECRET" | wc -c)" -lt 32 ]]; then
+if [[ -z "${JWT_SECRET:-}" || "$(printf %s "$JWT_SECRET" | wc -c)" -lt 32 ]]; then
   echo "JWT_SECRET must contain at least 32 bytes. Generate one with: openssl rand -hex 32" >&2; exit 1
 fi
-if [[ -z "\${SPRING_DATASOURCE_PASSWORD:-}" ]]; then SPRING_DATASOURCE_PASSWORD="$POSTGRES_PASSWORD"; fi
+if [[ -z "${SPRING_DATASOURCE_PASSWORD:-}" ]]; then SPRING_DATASOURCE_PASSWORD="$POSTGRES_PASSWORD"; fi
 if [[ "$SPRING_DATASOURCE_PASSWORD" != "$POSTGRES_PASSWORD" ]]; then
   echo "SPRING_DATASOURCE_PASSWORD must match POSTGRES_PASSWORD." >&2; exit 1
 fi
 export SPRING_DATASOURCE_PASSWORD
-export SPRING_DATASOURCE_URL="\${SPRING_DATASOURCE_URL:-jdbc:postgresql://localhost:\${POSTGRES_PORT:-5432}/\${POSTGRES_DB:-myapp}}"
-export SPRING_DATASOURCE_USERNAME="\${SPRING_DATASOURCE_USERNAME:-\${POSTGRES_USER:-appuser}}"
-export SPRING_PROFILES_ACTIVE="\${SPRING_PROFILES_ACTIVE:-local}"
-export BACKEND_PORT="\${BACKEND_PORT:-8081}"
-if [[ -z "$BASE_URL" ]]; then BASE_URL="http://localhost:$BACKEND_PORT"; fi
-BASE_URL="\${BASE_URL%/}"
-export BASE_URL
+export SPRING_DATASOURCE_URL="${SPRING_DATASOURCE_URL:-jdbc:postgresql://localhost:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-myapp}}"
+export SPRING_DATASOURCE_USERNAME="${SPRING_DATASOURCE_USERNAME:-${POSTGRES_USER:-appuser}}"
+export SPRING_PROFILES_ACTIVE="${SPRING_PROFILES_ACTIVE:-local}"
+if [[ -z "$BASE_URL" ]]; then
+  BACKEND_PORT="${BACKEND_PORT:-8081}"
+  BASE_URL="http://localhost:$BACKEND_PORT"
+else
+  BASE_URL="${BASE_URL%/}"
+  if [[ -z "${BACKEND_PORT:-}" ]]; then
+    authority="${BASE_URL#*://}"
+    authority="${authority%%/*}"
+    if [[ "$authority" == *:* ]]; then
+      BACKEND_PORT="${authority##*:}"
+    elif [[ "$BASE_URL" == https://* ]]; then
+      BACKEND_PORT=443
+    else
+      BACKEND_PORT=80
+    fi
+  fi
+fi
+export BACKEND_PORT BASE_URL
 
 BOOT_RUN_PID=""
 COMPOSE_STARTED=false
@@ -112,7 +126,7 @@ BOOT_RUN_PID="$(cat "$BACKEND_DIR/build/bootRun.launcher")"
 rm -f "$BACKEND_DIR/build/bootRun.launcher"
 
 HEALTH_URL="$BASE_URL/actuator/health"
-echo "Waiting for Backend health at $HEALTH_URL (timeout \${TIMEOUT_SECONDS}s)..."
+echo "Waiting for Backend health at $HEALTH_URL (timeout ${TIMEOUT_SECONDS}s)..."
 healthy=false
 for ((elapsed=0; elapsed<TIMEOUT_SECONDS; elapsed+=2)); do
   if curl --silent --show-error --fail "$HEALTH_URL" 2>/dev/null | grep -q '"status"[[:space:]]*:[[:space:]]*"UP"'; then
