@@ -27,7 +27,7 @@ public class IdempotencyE2ETest extends ApiTestBase {
         String tokenA = (String) loginA.get("accessToken");
         String tokenB = (String) loginB.get("accessToken");
 
-        var search = given().auth().oauth2(tokenA).queryParam("q","Idem B").when().get("/api/v1/social/users/search").then().statusCode(200).extract().as(Map.class);
+        var search = TestUtils.searchUsers(tokenA, "Idem B");
         String userBId = (String)((Map)((List)search.get("items")).get(0)).get("id");
 
         var conv = given().auth().oauth2(tokenA).when().post("/api/v1/communication/conversations/direct?with="+userBId).then().statusCode(200).extract().as(Map.class);
