@@ -44,30 +44,32 @@ public class ConversationListFragment extends Fragment {
      * stateLoading view state or UI dependency.
      */
     private View stateLoading;
+    /**
+     * /**
+     *
+     * @param inflater layout inflater used to create the view
+     *
+     * @param container layout container receiving the action
+     *
+     * @param savedInstanceState previously saved fragment state
+     *
+     * @return resulting view, value, or state
+     */
 
     @Nullable
     @Override
-    /**
-     * Inflates the conversation screen layout.
-     *
-     * @param inflater operation argument
-     *
-     * @param container operation argument
-     *
-     * @param savedInstanceState operation argument
-     */
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_conversation_list, container, false);
     }
+    /**
+     * /**
+     *
+     * @param view root view created for the fragment
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
-    /**
-     * Binds the conversation UI, observers, listeners, and initial data.
-     *
-     * @param view operation argument
-     *
-     * @param savedInstanceState operation argument
-     */
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
@@ -138,10 +140,10 @@ public class ConversationListFragment extends Fragment {
 
         viewModel.loadConversations(null);
     }
-
     /**
-     * Updates the empty and loading states for the conversation list.
+     * /**
      */
+
     private void updateEmptyState() {
         TextView tvEmptyTitle = stateEmpty.findViewById(R.id.tvEmptyTitle);
         TextView tvEmptySubtitle = stateEmpty.findViewById(R.id.tvEmptySubtitle);
