@@ -107,15 +107,38 @@ public class TestUtils {
         return URLDecoder.decode(matcher.group(1), StandardCharsets.UTF_8);
     }
 
+    public static Map<String, Object> getJson(String path, String accessToken) {
+        String url = path.startsWith("http://") || path.startsWith("https://")
+                ? path
+                : ApiTestBase.baseUrl + path;
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(10))
+                .header("Authorization", "Bearer " + accessToken)
+                .GET()
+                .build();
+        try {
+            HttpResponse<String> response = HTTP_CLIENT.send(
+                    request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                throw new AssertionError("GET " + path + " returned HTTP "
+                        + response.statusCode() + ": " + response.body());
+            }
+            return OBJECT_MAPPER.readValue(response.body(), Map.class);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("GET " + path + " was interrupted", exception);
+        } catch (Exception exception) {
+            if (exception instanceof AssertionError assertionError) {
+                throw assertionError;
+            }
+            throw new AssertionError("GET " + path + " failed", exception);
+        }
+    }
+
     public static Map<String, Object> searchUsers(String accessToken, String query) {
         String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
-        String url = ApiTestBase.baseUrl + "/api/v1/social/users/search?q=" + encodedQuery;
-        Response response = given()
-                .header("Authorization", "Bearer " + accessToken)
-                .when().get(url)
-                .then().statusCode(200)
-                .extract().response();
-        return response.as(Map.class);
+        return getJson("/api/v1/social/users/search?q=" + encodedQuery, accessToken);
     }
 
     public static Map<String, Object> loginUser(String email, String password) {
