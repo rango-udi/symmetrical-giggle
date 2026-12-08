@@ -83,7 +83,7 @@ start_background() {
   fi
 
   echo "Starting: $cmd"
-  nohup bash -c "$cmd" >>"$logfile" 2>&1 &
+  nohup bash -c "exec $cmd" >>"$logfile" 2>&1 &
   echo $! >"$pidfile"
   sleep 1
 }
@@ -190,8 +190,13 @@ start_backend() {
   local logfile=${3:-$LOG_DIR/backend.log}
 
   if is_running_pidfile "$pidfile"; then
-    echo "Backend already running according to $pidfile"
-    return 0
+    echo "Backend process is already running according to $pidfile"
+    if wait_for_http "http://localhost:${BACKEND_PORT:-8081}/actuator/health" 10; then
+      echo "Backend is healthy"
+      return 0
+    fi
+    echo "Backend process exists but its health endpoint is unavailable." >&2
+    return 1
   fi
 
   if [ -x "$dir/gradlew" ]; then
