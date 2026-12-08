@@ -35,7 +35,7 @@ public class CommunicationE2ETest extends ApiTestBase {
                 .then().statusCode(400).extract().as(Map.class);
 
         // Instead create direct conv with known user id via search
-        var searchResp = given().auth().oauth2(tokenA).queryParam("q","Comm B").when().get("/api/v1/social/users/search").then().statusCode(200).extract().as(Map.class);
+        var searchResp = TestUtils.searchUsers(tokenA, "Comm B");
         List items = (List) searchResp.get("items");
         Map userB = (Map) items.get(0);
         String userBId = (String) userB.get("id");
