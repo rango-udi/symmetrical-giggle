@@ -7,6 +7,7 @@ import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.AnonymousQueue;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 
 /**
  * Declares the fan-out broker topology used to distribute committed events to
@@ -17,6 +18,7 @@ import org.springframework.context.annotation.Configuration;
  * instance, leaving WebSocket sessions connected to other instances uninformed.
  */
 @Configuration
+@EnableRabbit
 public class RealtimeBrokerConfig {
 
     /** Durable exchange receiving events published by the outbox dispatcher. */
