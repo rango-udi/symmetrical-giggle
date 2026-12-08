@@ -199,10 +199,15 @@ start_backend() {
     return 1
   fi
 
+  local gradle_cmd
   if [ -x "$dir/gradlew" ]; then
-    local gradle_cmd="SPRING_PROFILES_ACTIVE=local $dir/gradlew bootRun"
+    local wrapper_path
+    printf -v wrapper_path '%q' "$dir/gradlew"
+    gradle_cmd="SPRING_PROFILES_ACTIVE=local $wrapper_path bootRun"
   else
-    local gradle_cmd="SPRING_PROFILES_ACTIVE=local gradle -p $dir bootRun"
+    local backend_path
+    printf -v backend_path '%q' "$dir"
+    gradle_cmd="SPRING_PROFILES_ACTIVE=local gradle -p $backend_path bootRun"
   fi
 
   start_background "$gradle_cmd" "$pidfile" "$logfile"
