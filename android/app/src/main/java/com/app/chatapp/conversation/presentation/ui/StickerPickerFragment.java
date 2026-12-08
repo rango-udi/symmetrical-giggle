@@ -80,13 +80,25 @@ public class StickerPickerFragment extends BottomSheetDialogFragment {
      */
     private Runnable searchRunnable;
     /**
-     * Media-provider error state container.
+     * Loading panel shown while media results are requested.
      */
-    private View loadingState, emptyState, errorState;
+    private View loadingState;
     /**
-     * tvEmptySubtitle presentation state or UI dependency.
+     * Empty-result panel shown when no media items match.
      */
-    private TextView tvEmptyTitle, tvEmptySubtitle;
+    private View emptyState;
+    /**
+     * Error panel shown when the media provider request fails.
+     */
+    private View errorState;
+    /**
+     * Title displayed in the empty-result panel.
+     */
+    private TextView tvEmptyTitle;
+    /**
+     * Supporting text displayed in the empty-result panel.
+     */
+    private TextView tvEmptySubtitle;
     /**
      * Registers the callback for a selected sticker.
      *
