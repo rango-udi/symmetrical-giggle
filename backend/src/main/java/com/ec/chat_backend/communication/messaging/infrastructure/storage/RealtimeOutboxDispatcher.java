@@ -83,4 +83,15 @@ public class RealtimeOutboxDispatcher {
             }
         }
     }
+    /**
+     * Removes published event records after the operational retention window.
+     *
+     * <p>Pending and failed events are never deleted by this maintenance task.
+     */
+    @Scheduled(cron = "${app.realtime.outbox.cleanup-cron:0 30 3 * * *}")
+    @Transactional
+    public void cleanupPublishedEvents() {
+        outboxRepository.deleteByPublishedAtBefore(Instant.now().minus(Duration.ofDays(7)));
+    }
+
 }
