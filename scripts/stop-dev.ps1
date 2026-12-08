@@ -47,7 +47,7 @@ try {
     $repoRoot = Get-RepoRoot
     Write-Host "Stopping development stack..." -ForegroundColor Green
 
-    Stop-ProcessByPidFile -PidFile (Join-Path $repoRoot "scripts\pids\backend.pid")
+    Stop-ProcessByPidFile -PidFile (Join-Path $repoRoot "logs\pids\backend.pid")
 
     Stop-DockerCompose -ComposeFile (Join-Path $repoRoot "backend\docker-compose.yml")
 
