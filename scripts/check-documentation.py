@@ -35,7 +35,7 @@ def remove_fenced_code(content: str) -> str:
 
 def validate_links(paths: list[Path]) -> list[str]:
     errors: list[str] = []
-    link_pattern = re.compile(r"(?<!!)\\[[^\\]]*\\]\\(([^)]+)\\)")
+    link_pattern = re.compile(r"(?<!)\[[^\]]*\]\(([^)]+)\)")
     for relative in paths:
         source = ROOT / relative
         content = remove_fenced_code(source.read_text(encoding="utf-8"))
