@@ -33,10 +33,6 @@ public class SocialNegativeE2ETest extends ApiTestBase {
         TestUtils.registerUser(emailB, password, "Neg B");
         Map loginB = TestUtils.loginUser(emailB, password);
         String tokenB = (String) loginB.get("accessToken");
-        // Find userB id via search
-        var search = TestUtils.searchUsers(tokenB, "Neg B");
-        String userBId = (String)((Map)((java.util.List)search.get("items")).get(0)).get("id");
-
         // Send friend request from B to A
         var send1 = given().auth().oauth2(tokenB).contentType(ContentType.JSON).body(Map.of("receiverId", userId, "message", "Hi")).when().post("/api/v1/social/friend-requests");
         send1.then().statusCode(201);
