@@ -81,7 +81,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
      */
     private java.util.Map<String, String> userNames = new java.util.HashMap<>();
     /**
-     * /**
+     * Updates display names used when rendering quoted messages.
      *
      * @param userNames lookup of participant display names
      */
@@ -91,7 +91,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
         notifyDataSetChanged();
     }
     /**
-     * /**
+     * Registers the listener for quoted-message navigation.
      *
      * @param listener callback invoked when the action is selected
      */
@@ -100,7 +100,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
         this.replyClickListener = listener;
     }
     /**
-     * /**
+     * Registers the listener for attachment actions.
      *
      * @param listener callback invoked when the action is selected
      */
@@ -109,7 +109,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
         this.attachmentClickListener = listener;
     }
     /**
-     * /**
+     * Handles the MessageAdapter presentation operation.
      *
      * @param currentUserId identifier of the current account
      */
@@ -161,7 +161,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
         this.currentUserId = currentUserId;
     }
     /**
-     * /**
+     * Registers the listener for long-press message actions.
      *
      * @param listener callback invoked when the action is selected
      */
@@ -170,7 +170,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
         this.longClickListener = listener;
     }
     /**
-     * /**
+     * Returns the row layout type for the requested adapter position.
      *
      * @param position adapter position to bind
      *
@@ -186,7 +186,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
         }
     }
     /**
-     * /**
+     * Creates a RecyclerView row view holder.
      *
      * @param parent RecyclerView parent container
      *
@@ -202,7 +202,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
         return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
     /**
-     * /**
+     * Binds data to the RecyclerView row view holder.
      *
      * @param holder row view holder to bind
      *
@@ -289,7 +289,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
          */
         private final View replyTextContainer;
         /**
-         * /**
+         * Handles the ViewHolder presentation operation.
          *
          * @param itemView operation argument
          */
@@ -314,7 +314,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
             replyTextContainer = itemView.findViewById(R.id.replyTextContainer);
         }
         /**
-         * /**
+         * Binds message or destination data and listeners to the row views.
          *
          * @param message message associated with the action
          *
@@ -401,7 +401,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
             }
         }
         /**
-         * /**
+         * Binds the quoted-message preview.
          *
          * @param message message associated with the action
          *
@@ -510,7 +510,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
             }
         }
         /**
-         * /**
+         * Binds message reactions and current-user state.
          *
          * @param message message associated with the action
          *
@@ -564,7 +564,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
             }
         }
         /**
-         * /**
+         * Binds attachment previews and click handlers.
          *
          * @param message message associated with the action
          *
@@ -713,7 +713,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
             }
         }
         /**
-         * /**
+         * Configures audio playback controls for an attachment.
          *
          * @param view root view created for the fragment
          *
@@ -748,7 +748,7 @@ public class MessageAdapter extends ListAdapter<Message, MessageAdapter.ViewHold
             }
         }
         /**
-         * /**
+         * Formats a byte count for display.
          *
          * @param size file size in bytes
          *
