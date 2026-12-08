@@ -80,6 +80,10 @@ try {
     $gradleWrapper = Join-Path $backendDir "gradlew.bat"
     if (Test-Path $gradleWrapper) {
         Execute-Process -FilePath $gradleWrapper -Arguments @("clean") -WorkingDirectory $backendDir
+    } elseif (Get-Command gradle -ErrorAction SilentlyContinue) {
+        Execute-Process -FilePath "gradle" -Arguments @("-p", $backendDir, "clean") -WorkingDirectory $backendDir
+    } else {
+        throw "Gradle wrapper and Gradle installation are both unavailable."
     }
 
     Write-Host "Reset complete. Recreate backend/.env from template if needed." -ForegroundColor Green
