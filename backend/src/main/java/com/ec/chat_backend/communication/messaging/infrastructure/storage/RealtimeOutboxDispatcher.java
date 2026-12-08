@@ -71,7 +71,7 @@ public class RealtimeOutboxDispatcher {
                             RealtimeBrokerConfig.EXCHANGE_NAME,
                             routingKey,
                             event.getPayload());
-                    ((RabbitTemplate) operations).waitForConfirmsOrDie(5_000);
+                    operations.waitForConfirmsOrDie(5_000);
                     return null;
                 });
                 event.markPublished();
