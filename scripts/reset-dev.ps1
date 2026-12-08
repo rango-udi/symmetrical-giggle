@@ -65,6 +65,7 @@ try {
     Write-Host "Resetting development environment" -ForegroundColor Green
 
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $ScriptDir "stop-dev.ps1") -Verbose:$Verbose
+    if ($LASTEXITCODE -ne 0) { throw "Could not stop the development stack (exit code $LASTEXITCODE)." }
 
     if ($KeepDatabase) {
         Write-Host "Preserving database volumes (--keep-database)" -ForegroundColor Yellow
