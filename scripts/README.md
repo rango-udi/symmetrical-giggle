@@ -36,6 +36,8 @@ Hai tập lệnh khởi chạy đọc cấu hình từ `backend/.env` và kiểm
 | RabbitMQ | `localhost:5672` |
 | RabbitMQ Management | `http://localhost:15672` |
 | Elasticsearch | `http://localhost:9200` |
+| Mailpit SMTP | `localhost:1025` |
+| Mailpit Web/API | `http://localhost:8025` |
 
 ## Chạy kiểm thử đầu cuối
 
