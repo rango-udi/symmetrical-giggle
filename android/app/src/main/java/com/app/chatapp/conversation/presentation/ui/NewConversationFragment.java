@@ -38,9 +38,13 @@ public class NewConversationFragment extends Fragment {
      */
     private UserAdapter adapter;
     /**
-     * stateEmpty presentation state or UI dependency.
+     * Loading indicator shown while friends are being loaded.
      */
-    private View stateLoading, stateEmpty;
+    private View stateLoading;
+    /**
+     * Empty-state view shown when no friend destinations are available.
+     */
+    private View stateEmpty;
     /**
      * Inflates the fragment layout.
      *
