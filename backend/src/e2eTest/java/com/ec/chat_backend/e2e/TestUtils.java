@@ -43,6 +43,9 @@ public class TestUtils {
                 .then().statusCode(201)
                 .extract().response();
         Map<String, Object> account = response.as(Map.class);
+        if (account.get("userAccountId") == null) {
+            throw new AssertionError("Registration response did not include userAccountId for " + email);
+        }
         try {
             verifyRegisteredEmail(email);
         } catch (Exception exception) {
@@ -104,6 +107,17 @@ public class TestUtils {
         return URLDecoder.decode(matcher.group(1), StandardCharsets.UTF_8);
     }
 
+    public static Map<String, Object> searchUsers(String accessToken, String query) {
+        String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
+        String url = ApiTestBase.baseUrl + "/api/v1/social/users/search?q=" + encodedQuery;
+        Response response = given()
+                .header("Authorization", "Bearer " + accessToken)
+                .when().get(url)
+                .then().statusCode(200)
+                .extract().response();
+        return response.as(Map.class);
+    }
+
     public static Map<String, Object> loginUser(String email, String password) {
         Response response = given()
                 .contentType(ContentType.JSON)
@@ -111,7 +125,11 @@ public class TestUtils {
                 .when().post("/api/v1/auth/login")
                 .then().statusCode(200)
                 .extract().response();
-        return response.as(Map.class);
+        Map<String, Object> authentication = response.as(Map.class);
+        if (authentication.get("accessToken") == null || authentication.get("refreshToken") == null) {
+            throw new AssertionError("Login response did not include authentication tokens for " + email);
+        }
+        return authentication;
     }
 
     public static Map<String, Object> refreshToken(String refreshToken) {
