@@ -20,15 +20,14 @@ public class IdempotencyE2ETest extends ApiTestBase {
         String password = "P@ssw0rd!23";
 
         TestUtils.registerUser(emailA, password, "Idem A");
-        TestUtils.registerUser(emailB, password, "Idem B");
+        Map<String, Object> regB = TestUtils.registerUser(emailB, password, "Idem B");
 
         Map<String,Object> loginA = TestUtils.loginUser(emailA, password);
         Map<String,Object> loginB = TestUtils.loginUser(emailB, password);
         String tokenA = (String) loginA.get("accessToken");
         String tokenB = (String) loginB.get("accessToken");
 
-        var search = TestUtils.searchUsers(tokenA, "Idem B");
-        String userBId = (String)((Map)((List)search.get("items")).get(0)).get("id");
+        String userBId = (String) regB.get("userAccountId");
 
         var conv = given().auth().oauth2(tokenA).when().post("/api/v1/communication/conversations/direct?with="+userBId).then().statusCode(200).extract().as(Map.class);
         String convId = (String) conv.get("id");
