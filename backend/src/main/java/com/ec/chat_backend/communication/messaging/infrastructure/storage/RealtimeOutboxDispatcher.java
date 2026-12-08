@@ -6,7 +6,6 @@ import com.ec.chat_backend.communication.messaging.infrastructure.websocket.Real
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -73,7 +72,7 @@ public class RealtimeOutboxDispatcher {
                     return null;
                 });
                 event.markPublished();
-            } catch (AmqpException | RuntimeException exception) {
+            } catch (RuntimeException exception) {
                 long delay = Math.min(
                         MAX_RETRY_DELAY_SECONDS,
                         1L << Math.min(event.getAttempts(), 8));
