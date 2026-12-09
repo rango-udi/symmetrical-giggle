@@ -16,6 +16,10 @@ on:
     paths:
       - "**/*.md"
       - "scripts/check-documentation.py"
+      - "scripts/check-easter-egg.py"
+      - ".github/documentation/easter-egg-integrity.json"
+      - "maintenance/easter-egg/**"
+      - "scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/**"
       - ".github/workflows/documentation-ci.yml"
 
 permissions:

@@ -71,7 +71,7 @@ def record_files() -> list[Path]:
 
 def git_blob_sha(path: Path) -> str:
     result = subprocess.run(
-        ["git", "hash-object", "--stdin"],
+        ["git", "hash-object", f"--path={path.as_posix()}", "--stdin"],
         cwd=ROOT,
         input=(ROOT / path).read_bytes(),
         check=True,
