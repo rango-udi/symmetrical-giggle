@@ -31,6 +31,14 @@ import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.FanoutExchange;
 import org.springframework.amqp.core.Queue;
+import static org.mockito.Mockito.doAnswer;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
+import org.springframework.amqp.support.converter.SimpleMessageConverter;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.core.env.MapPropertySource;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ConfirmType;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
@@ -112,91 +120,118 @@ class RealtimeBrokerFanoutIntegrationTest {
      */
     @Test
     void fanoutEventReachesIndependentBackendInstanceListeners() throws Exception {
-        CachingConnectionFactory firstConnectionFactory = createConnectionFactory();
-        CachingConnectionFactory secondConnectionFactory = createConnectionFactory();
+        CountDownLatch firstInstanceReceived = new CountDownLatch(1);
+        CountDownLatch secondInstanceReceived = new CountDownLatch(1);
+        MessageRealtimePayload payload = new MessageRealtimePayload(
+                "message-1",
+                "conversation-1",
+                "sender-1",
+                "Hello from the fan-out exchange",
+                "client-message-1",
+                "SENT",
+                Instant.parse("2026-12-09T04:00:00Z"),
+                null,
+                null,
+                null,
+                null,
+                null,
+                0,
+                List.of());
+        MessageRealtimeEvent event = new MessageRealtimeEvent(
+                "event-1",
+                "MESSAGE_CREATED",
+                Instant.parse("2026-12-09T04:00:01Z"),
+                "conversation-1",
+                1,
+                payload);
+
+        AnnotationConfigApplicationContext firstInstance =
+                createBackendInstanceContext(
+                        "backend-instance-a", event, firstInstanceReceived);
+        AnnotationConfigApplicationContext secondInstance =
+                createBackendInstanceContext(
+                        "backend-instance-b", event, secondInstanceReceived);
 
         try {
-            RealtimeBrokerConfig brokerConfig = new RealtimeBrokerConfig();
-            RabbitAdmin firstAdmin = new RabbitAdmin(firstConnectionFactory);
-            RabbitAdmin secondAdmin = new RabbitAdmin(secondConnectionFactory);
-            FanoutExchange exchange = brokerConfig.realtimeEventsExchange();
-            Queue firstInstanceQueue = brokerConfig.createInstanceQueue("backend-instance-a");
-            Queue secondInstanceQueue = brokerConfig.createInstanceQueue("backend-instance-b");
-
-            firstAdmin.declareExchange(exchange);
-            secondAdmin.declareExchange(exchange);
-            firstAdmin.declareQueue(firstInstanceQueue);
-            secondAdmin.declareQueue(secondInstanceQueue);
-            firstAdmin.declareBinding(
-                    brokerConfig.realtimeEventsBinding(firstInstanceQueue, exchange));
-            secondAdmin.declareBinding(
-                    brokerConfig.realtimeEventsBinding(secondInstanceQueue, exchange));
-
-            MessageRealtimePayload payload = new MessageRealtimePayload(
-                    "message-1",
-                    "conversation-1",
-                    "sender-1",
-                    "Hello from the fan-out exchange",
-                    "client-message-1",
-                    "SENT",
-                    Instant.parse("2026-12-09T04:00:00Z"),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    0,
-                    List.of());
-            MessageRealtimeEvent event = new MessageRealtimeEvent(
-                    "event-1",
-                    "MESSAGE_CREATED",
-                    Instant.parse("2026-12-09T04:00:01Z"),
-                    "conversation-1",
-                    1,
-                    payload);
-
-            ObjectMapper firstMapper = mock(ObjectMapper.class);
-            ObjectMapper secondMapper = mock(ObjectMapper.class);
-            when(firstMapper.readValue(any(String.class), eq(MessageRealtimeEvent.class)))
-                    .thenReturn(event);
-            when(secondMapper.readValue(any(String.class), eq(MessageRealtimeEvent.class)))
-                    .thenReturn(event);
-            ConversationWebSocketHandler firstHandler = mock(ConversationWebSocketHandler.class);
-            ConversationWebSocketHandler secondHandler = mock(ConversationWebSocketHandler.class);
-            RealtimeBrokerEventListener firstListener =
-                    new RealtimeBrokerEventListener(firstMapper, firstHandler);
-            RealtimeBrokerEventListener secondListener =
-                    new RealtimeBrokerEventListener(secondMapper, secondHandler);
-
-            RabbitTemplate publisher = new RabbitTemplate(firstConnectionFactory);
-            RabbitTemplate firstInstanceConsumer = new RabbitTemplate(firstConnectionFactory);
-            RabbitTemplate secondInstanceConsumer = new RabbitTemplate(secondConnectionFactory);
-            String serializedEvent = "{\\"eventId\\":\\"event-1\\"}";
-            publisher.convertAndSend(exchange.getName(), "", serializedEvent);
-
-            Object firstDelivery = firstInstanceConsumer.receiveAndConvert(
-                    firstInstanceQueue.getName(), 5_000);
-            Object secondDelivery = secondInstanceConsumer.receiveAndConvert(
-                    secondInstanceQueue.getName(), 5_000);
-            assertNotNull(firstDelivery);
-            assertNotNull(secondDelivery);
-
-            firstListener.onRealtimeEvent(firstDelivery.toString());
-            secondListener.onRealtimeEvent(secondDelivery.toString());
-
-            verify(firstHandler).onMessageEvent(event);
-            verify(secondHandler).onMessageEvent(event);
+            Queue firstQueue = firstInstance.getBean("realtimeEventsQueue", Queue.class);
+            Queue secondQueue = secondInstance.getBean("realtimeEventsQueue", Queue.class);
             assertEquals(
                     "chat.realtime.events.instance.backend-instance-a",
-                    firstInstanceQueue.getName());
+                    firstQueue.getName());
             assertEquals(
                     "chat.realtime.events.instance.backend-instance-b",
-                    secondInstanceQueue.getName());
-            assertNotEquals(firstInstanceQueue.getName(), secondInstanceQueue.getName());
+                    secondQueue.getName());
+            assertNotEquals(firstQueue.getName(), secondQueue.getName());
+
+            RabbitTemplate publisher = new RabbitTemplate(
+                    firstInstance.getBean(CachingConnectionFactory.class));
+            publisher.convertAndSend(RealtimeBrokerConfig.EXCHANGE_NAME, "", "{\\"eventId\\":\\"event-1\\"}");
+
+            assertTrue(
+                    "The first Backend instance did not receive the fan-out event",
+                    firstInstanceReceived.await(5, TimeUnit.SECONDS));
+            assertTrue(
+                    "The second Backend instance did not receive the fan-out event",
+                    secondInstanceReceived.await(5, TimeUnit.SECONDS));
         } finally {
-            firstConnectionFactory.destroy();
-            secondConnectionFactory.destroy();
+            secondInstance.close();
+            firstInstance.close();
         }
+    }
+
+    /**
+     * Creates an isolated Spring application context with its own RabbitMQ connection.
+     *
+     * @param instanceId stable queue identity for this Backend instance
+     * @param event parsed event returned by the test mapper
+     * @param delivered latch completed by the local WebSocket handler
+     * @return running context with an active RabbitMQ listener container
+     */
+    private AnnotationConfigApplicationContext createBackendInstanceContext(
+            String instanceId,
+            MessageRealtimeEvent event,
+            CountDownLatch delivered) {
+        CachingConnectionFactory connectionFactory = createConnectionFactory();
+        ObjectMapper objectMapper = mock(ObjectMapper.class);
+        when(objectMapper.readValue(any(String.class), eq(MessageRealtimeEvent.class)))
+                .thenReturn(event);
+        ConversationWebSocketHandler webSocketHandler =
+                mock(ConversationWebSocketHandler.class);
+        doAnswer(invocation -> {
+            delivered.countDown();
+            return null;
+        }).when(webSocketHandler).onMessageEvent(any(MessageRealtimeEvent.class));
+
+        AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
+        context.getEnvironment().getPropertySources().addFirst(
+                new MapPropertySource(
+                        "backend-instance-properties",
+                        Map.of(
+                                "app.realtime.broker.enabled", "true",
+                                "app.realtime.broker.instance-id", instanceId)));
+        context.registerBean(
+                "connectionFactory",
+                CachingConnectionFactory.class,
+                () -> connectionFactory);
+        context.registerBean(
+                "rabbitAdmin",
+                RabbitAdmin.class,
+                () -> new RabbitAdmin(connectionFactory));
+        context.registerBean(
+                "rabbitListenerContainerFactory",
+                SimpleRabbitListenerContainerFactory.class,
+                () -> {
+                    SimpleRabbitListenerContainerFactory factory =
+                            new SimpleRabbitListenerContainerFactory();
+                    factory.setConnectionFactory(connectionFactory);
+                    factory.setMessageConverter(new SimpleMessageConverter());
+                    return factory;
+                });
+        context.registerBean(ObjectMapper.class, () -> objectMapper);
+        context.registerBean(ConversationWebSocketHandler.class, () -> webSocketHandler);
+        context.register(RealtimeBrokerConfig.class, RealtimeBrokerEventListener.class);
+        context.refresh();
+        return context;
     }
 
     /**
