@@ -1,36 +1,33 @@
 package com.ec.chat_backend.communication.messaging;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-
-import com.rabbitmq.client.GetResponse;
 import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEvent;
 import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimePayload;
+import com.ec.chat_backend.communication.messaging.infrastructure.persistence.RealtimeOutboxEventEntity;
+import com.ec.chat_backend.communication.messaging.infrastructure.repository.RealtimeOutboxJpaRepository;
+import com.ec.chat_backend.communication.messaging.infrastructure.storage.RealtimeOutboxDispatcher;
 import com.ec.chat_backend.communication.messaging.infrastructure.websocket.ConversationWebSocketHandler;
+import com.ec.chat_backend.communication.messaging.infrastructure.websocket.RealtimeBrokerConfig;
 import com.ec.chat_backend.communication.messaging.infrastructure.websocket.RealtimeBrokerEventListener;
+import com.rabbitmq.client.GetResponse;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import tools.jackson.databind.ObjectMapper;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.AnonymousQueue;
 import org.springframework.amqp.core.BindingBuilder;
-import org.springframework.amqp.core.FanoutExchange;
 import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.FanoutExchange;
 import org.springframework.amqp.core.Queue;
-import com.ec.chat_backend.communication.messaging.infrastructure.websocket.RealtimeBrokerConfig;
-import com.ec.chat_backend.communication.messaging.infrastructure.storage.RealtimeOutboxDispatcher;
-import com.ec.chat_backend.communication.messaging.infrastructure.persistence.RealtimeOutboxEventEntity;
-import com.ec.chat_backend.communication.messaging.infrastructure.repository.RealtimeOutboxJpaRepository;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ConfirmType;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
@@ -39,6 +36,7 @@ import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Verifies that the fan-out topology delivers each event to every Backend instance queue.
