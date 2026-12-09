@@ -74,6 +74,11 @@ set +a
 : "${SPRING_PROFILES_ACTIVE:=local}"
 
 export SPRING_DATASOURCE_PASSWORD SPRING_DATASOURCE_USERNAME SPRING_DATASOURCE_URL
+export SPRING_MAIL_HOST="${SPRING_MAIL_HOST:-localhost}"
+export SPRING_MAIL_PORT="${SPRING_MAIL_PORT:-1025}"
+export SPRING_MAIL_AUTH="${SPRING_MAIL_AUTH:-false}"
+export SPRING_MAIL_STARTTLS_ENABLE="${SPRING_MAIL_STARTTLS_ENABLE:-false}"
+export SPRING_MAIL_STARTTLS_REQUIRED="${SPRING_MAIL_STARTTLS_REQUIRED:-false}"
 export SPRING_RABBITMQ_HOST SPRING_RABBITMQ_PORT SPRING_RABBITMQ_USERNAME SPRING_RABBITMQ_PASSWORD
 export APP_REALTIME_BROKER_ENABLED SPRING_PROFILES_ACTIVE
 
@@ -114,13 +119,18 @@ echo "Building Backend application..."
 
 shopt -s nullglob
 jars=("$BACKEND_DIR"/build/libs/*.jar)
+boot_jars=()
+for jar in "${jars[@]}"; do
+  [[ "$jar" == *-plain.jar ]] || boot_jars+=("$jar")
+done
 shopt -u nullglob
-if (("${#jars[@]}" != 1)); then
-  echo "Expected exactly one executable Backend JAR; found ${#jars[@]}." >&2
+if (("${#boot_jars[@]}" != 1)); then
+  echo "Expected exactly one executable Backend JAR; found ${#boot_jars[@]}." >&2
   exit 1
 fi
-BACKEND_JAR="${jars[0]}"
+BACKEND_JAR="${boot_jars[0]}"
 
+FIRST_BACKEND_PORT="$BACKEND_PORT"
 export APP_REALTIME_BROKER_INSTANCE_ID="$REALTIME_FIRST_INSTANCE_ID"
 export BACKEND_PORT
 echo "Starting first Backend process on port $BACKEND_PORT..."
@@ -152,10 +162,10 @@ wait_for_backend() {
   echo "$label Backend is healthy on port $port."
 }
 
-wait_for_backend "$BACKEND_PORT" "$FIRST_PID" "First"
+wait_for_backend "$FIRST_BACKEND_PORT" "$FIRST_PID" "First"
 wait_for_backend "$REALTIME_SECOND_BACKEND_PORT" "$SECOND_PID" "Second"
 
-export BASE_URL="http://localhost:$BACKEND_PORT"
+export BASE_URL="http://localhost:$FIRST_BACKEND_PORT"
 export REALTIME_SECOND_BASE_URL="http://localhost:$REALTIME_SECOND_BACKEND_PORT"
 export MAILPIT_API_URL="${MAILPIT_API_URL:-http://localhost:8025}"
 
