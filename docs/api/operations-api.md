@@ -6,7 +6,7 @@ Tài liệu này mô tả các endpoint hỗ trợ theo dõi và xử lý sự k
 
 Mỗi yêu cầu cần có JWT access token trong tiêu đề `Authorization: Bearer <access-token>` và khóa vận hành riêng trong tiêu đề `X-Operations-Token`. Khóa được cấu hình bằng biến `APP_REALTIME_DLQ_OPERATIONS_TOKEN`, có độ dài tối thiểu 32 byte UTF-8 và cần được tạo ngẫu nhiên riêng cho từng môi trường.
 
-Để bật API, đặt `APP_REALTIME_DLQ_OPERATIONS_ENABLED=true` và bảo đảm `APP_REALTIME_BROKER_ENABLED=true`. Giá trị cấu hình trong tệp `application.yaml` giữ API vận hành ở trạng thái tắt. Khóa vận hành cần được lưu trong hệ thống quản lý bí mật và chỉ cấp cho người có trách nhiệm vận hành.
+Để bật API, đặt `APP_REALTIME_DLQ_OPERATIONS_ENABLED=true` và bảo đảm `APP_REALTIME_BROKER_ENABLED=true`. Giá trị cấu hình trong tệp `application.yaml` giữ API vận hành ở trạng thái tắt. Khóa vận hành cần được lưu trong hệ thống quản lý bí mật và chỉ cấp cho người có trách nhiệm vận hành. Mỗi Backend instance cần có `APP_REALTIME_BROKER_INSTANCE_ID` riêng biệt; cùng instance cần dùng lại giá trị này sau khi khởi động lại. Khi biến chưa được khai báo, Backend sử dụng `HOSTNAME` hoặc giá trị `local` nếu hostname chưa có.
 
 Đường dẫn cơ sở của API là `/api/v1/operations/realtime/dead-letter`. Các endpoint tiếp tục chịu sự kiểm soát JWT của Backend. Khóa vận hành là lớp kiểm tra bổ sung cho những thao tác có thể tác động đến DLQ.
 
