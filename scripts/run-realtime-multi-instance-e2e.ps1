@@ -14,9 +14,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$bash = Get-Command -Name "bash.exe" -CommandType Application -ErrorAction SilentlyContinue
+$bash = Get-Command -Name "bash.exe" -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($null -eq $bash) {
-    $bash = Get-Command -Name "bash" -CommandType Application -ErrorAction SilentlyContinue
+    $bash = Get-Command -Name "bash" -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 }
 if ($null -eq $bash) {
     Write-Error "Git for Windows Bash is required. Install Git for Windows and make sure bash.exe is on PATH."
