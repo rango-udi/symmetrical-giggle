@@ -38,7 +38,6 @@ android/local.properties
 
 # Flutter / Dart
 flutter/.dart_tool/
-flutter/.packages
 flutter/.flutter-plugins
 flutter/.flutter-plugins-dependencies
 flutter/.packages
