@@ -130,7 +130,7 @@ public class RealtimeDeadLetterOperationsController {
             if (hasOperationRejection(exception)) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
-                        exception.getMostSpecificCause().getMessage(),
+                        operationRejectionMessage(exception),
                         exception);
             }
             throw brokerUnavailable(exception);
@@ -181,6 +181,23 @@ public class RealtimeDeadLetterOperationsController {
             current = current.getCause();
         }
         return false;
+    }
+
+    /**
+     * Extracts the message from the first validation failure in the broker exception chain.
+     *
+     * @param exception translated broker exception
+     * @return safe validation message for the operator response
+     */
+    private String operationRejectionMessage(Throwable exception) {
+        Throwable current = exception;
+        while (current != null) {
+            if (current instanceof IllegalArgumentException || current instanceof IllegalStateException) {
+                return current.getMessage();
+            }
+            current = current.getCause();
+        }
+        return "The requested replay operation was rejected";
     }
 
     /** Request body for an explicitly confirmed replay operation. */
