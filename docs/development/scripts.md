@@ -40,12 +40,20 @@ Sau khi chạy E2E, Docker container được dừng và Docker volume được 
 
 ## Kiểm thử Realtime nhiều tiến trình
 
-Tập lệnh `scripts/run-realtime-multi-instance-e2e.sh` hiện hỗ trợ Linux, macOS và WSL; repository chưa có phiên bản PowerShell tương ứng. Tập lệnh khởi chạy hai Backend JVM riêng biệt để kiểm tra RabbitMQ fan-out và WebSocket session registry ở ranh giới tiến trình. Hai ứng dụng dùng chung các dịch vụ Docker Compose, chạy trên hai cổng HTTP và sử dụng hai giá trị `APP_REALTIME_BROKER_INSTANCE_ID` khác nhau.
+Tập lệnh `scripts/run-realtime-multi-instance-e2e.sh` khởi chạy hai Backend JVM riêng biệt để kiểm tra RabbitMQ fan-out và WebSocket session registry ở ranh giới tiến trình. Trên Windows, có thể gọi cùng kịch bản qua `scripts/run-realtime-multi-instance-e2e.ps1`; tập lệnh PowerShell chuyển tiếp tham số đến Bash của Git for Windows. Hai ứng dụng dùng chung các dịch vụ Docker Compose, chạy trên hai cổng HTTP và sử dụng hai giá trị `APP_REALTIME_BROKER_INSTANCE_ID` khác nhau.
 
-Chạy từ thư mục gốc repository:
+Chạy từ thư mục gốc repository. Trên Linux, macOS hoặc WSL:
 
 ```bash
 bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300
 ```
+
+Trên Windows PowerShell:
+
+```powershell
+.\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300
+```
+
+Windows cần Git for Windows và `bash.exe` trên PATH.
 
 Tập lệnh sử dụng profile `local` để bật tích hợp RabbitMQ, cấu hình Mailpit cho email xác minh, chờ PostgreSQL, RabbitMQ, Redis, Elasticsearch và Mailpit sẵn sàng trước khi chạy Backend. Tập lệnh dừng hai JVM do nó khởi chạy và chỉ dừng các dịch vụ Docker Compose được khởi động trong lần chạy hiện tại. Docker volume tiếp tục được giữ lại. Nhật ký hai tiến trình và báo cáo kiểm thử nằm trong `backend/build/multi-instance-e2e/` và `backend/build/reports/tests/e2eTest/`.
