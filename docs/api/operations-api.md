@@ -56,9 +56,9 @@ Yêu cầu `POST /api/v1/operations/realtime/dead-letter/replay` phát lại b�
 }
 ```
 
-Backend xác minh event ID, phiên bản envelope, loại sự kiện, queue nguồn, số lần phát lại và trạng thái tin nhắn hiện tại. API hiện hỗ trợ `schemaVersion = 1` cùng ba loại `MESSAGE_CREATED`, `MESSAGE_UPDATED` và `MESSAGE_DELETED`. Payload cần có mã tin nhắn, mã hội thoại trùng với envelope và phiên bản tin nhắn là số không âm; toàn bộ payload cần khớp với biểu diễn tin nhắn hiện tại trong cơ sở dữ liệu. Backend chỉ gửi lại đến queue gốc của instance đang hoạt động, sử dụng publisher confirm và chỉ xác nhận bản tin khỏi DLQ sau khi broker xác nhận việc gửi.
+Backend xác minh event ID, phiên bản envelope, loại sự kiện, queue nguồn, số lần phát lại và trạng thái tin nhắn hiện tại. API hiện hỗ trợ `schemaVersion = 1` cùng ba loại `MESSAGE_CREATED`, `MESSAGE_UPDATED` và `MESSAGE_DELETED`. Payload cần có mã tin nhắn, mã hội thoại trùng với envelope và phiên bản tin nhắn là số không âm; toàn bộ payload cần khớp với biểu diễn tin nhắn hiện tại trong cơ sở dữ liệu. Backend chỉ gửi lại đến queue gốc của instance, sử dụng publisher confirm và chỉ xác nhận bản tin khỏi DLQ sau khi broker xác nhận việc gửi. Tên queue được tạo từ `APP_REALTIME_BROKER_INSTANCE_ID`, vì vậy cùng instance có thể khởi động lại với định danh cũ để tạo lại queue và tiếp nhận bản tin đang lưu trong DLQ.
 
-Mỗi bản tin có tối đa ba lần phát lại thủ công. Nếu queue gốc thuộc instance khác, queue đã dừng, payload đã thay đổi, tin nhắn đã bị xóa hoặc giới hạn phát lại đã đạt, Backend từ chối thao tác và giữ bản tin trong DLQ. Khi đó, người vận hành cần đối chiếu dữ liệu qua REST và xử lý trường hợp tương ứng theo quy trình vận hành.
+Mỗi bản tin có tối đa ba lần phát lại thủ công. Nếu queue gốc thuộc instance khác, instance đó đã bị loại bỏ, payload đã thay đổi, tin nhắn đã bị xóa hoặc giới hạn phát lại đã đạt, Backend từ chối thao tác và giữ bản tin trong DLQ. Khi đó, người vận hành cần đối chiếu dữ liệu qua REST và xử lý trường hợp tương ứng theo quy trình vận hành.
 
 Phản hồi HTTP 200 có các trường `eventId`, `messageId`, `targetQueue`, `replayCount` và `replayedAt`. Phản hồi chỉ xác nhận broker đã nhận bản tin vào queue đích; việc xử lý tiếp theo của listener vẫn tuân theo chính sách retry và dead-letter hiện hành.
 
@@ -76,7 +76,7 @@ Phản hồi HTTP 200 có các trường `eventId`, `messageId`, `targetQueue`, 
 
 ## Giới hạn vận hành
 
-Queue của từng Backend instance là exclusive và tự xóa khi kết nối sở hữu kết thúc. Do đó, sự kiện có queue nguồn đã dừng vẫn được giữ trong DLQ nhưng không thể phát lại qua API này. REST reconciliation giúp Android khôi phục trạng thái tin nhắn sau khi kết nối lại; thao tác xử lý bản ghi DLQ còn lại cần được thực hiện theo quy trình quản trị RabbitMQ của môi trường.
+Queue của từng Backend instance là exclusive và tự xóa khi kết nối sở hữu kết thúc. Tên queue được giữ ổn định theo `APP_REALTIME_BROKER_INSTANCE_ID`; khi cùng instance khởi động lại với định danh cũ, queue được tạo lại và có thể nhận sự kiện đang lưu trong DLQ. Các instance chạy đồng thời cần có định danh riêng. Khi instance đã bị loại bỏ hoặc định danh cũ không còn được sử dụng, sự kiện vẫn được giữ trong DLQ nhưng không thể phát lại đến một queue instance khác; REST reconciliation giúp Android khôi phục trạng thái tin nhắn sau khi kết nối lại, còn bản ghi DLQ cần được xử lý theo quy trình quản trị RabbitMQ của môi trường.
 
 API hiện chỉ xem và phát lại bản tin đầu hàng đợi. API chưa cung cấp danh sách phân trang, thao tác xóa, chuyển vùng lưu trữ hoặc dashboard. Các chức năng này cần được thiết kế cùng chính sách lưu giữ và kiểm toán riêng trước khi triển khai.
 
