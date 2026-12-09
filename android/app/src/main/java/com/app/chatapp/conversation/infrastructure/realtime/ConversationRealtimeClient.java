@@ -157,9 +157,9 @@ public final class ConversationRealtimeClient {
             return;
         }
 
-        String scheme = "https".equalsIgnoreCase(baseUrl.scheme()) ? "wss" : "ws";
+        // OkHttp represents WebSocket upgrade requests with their HTTP(S) URL.
+        // newWebSocket performs the protocol upgrade after the HTTP request is built.
         HttpUrl socketUrl = baseUrl.newBuilder()
-                .scheme(scheme)
                 .encodedPath("/ws/conversations")
                 .query(null)
                 .fragment(null)
