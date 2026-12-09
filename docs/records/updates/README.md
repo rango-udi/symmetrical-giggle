@@ -6,6 +6,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Hoàn thiện kiểm chứng WebSocket handshake và phục hồi kết nối Android](1.0.1.4_09122026_realtime-websocket-handshake-and-android-reconnect.md): xác minh JWT handshake, sửa lỗi tạo request OkHttp, kiểm thử kết nối lại Android và phục hồi outbox khi broker không khả dụng.
 - [Kiểm chứng độ tin cậy transactional outbox Realtime](1.0.1.3_09122026_realtime-outbox-reliability.md): kiểm thử rollback, publisher failure, confirmation timeout và backoff 300 giây.
 - [Chuẩn hóa kiểm tra envelope sự kiện Realtime](1.0.1.2_09122026_realtime-event-envelope-validation.md): đồng bộ schema và event type giữa Backend, Android; bổ sung kiểm thử listener và RabbitMQ.
 - [Hoàn thiện và kiểm chứng công cụ vận hành dead-letter queue Realtime](1.0.1.1_09122026_realtime-dlq-operations-validation.md): hoàn tất API vận hành, kiểm thử RabbitMQ thực tế và ba workflow CI.
