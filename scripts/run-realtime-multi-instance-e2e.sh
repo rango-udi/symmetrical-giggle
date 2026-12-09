@@ -111,7 +111,7 @@ fi
 : "${SPRING_RABBITMQ_PORT:=5672}"
 : "${SPRING_RABBITMQ_USERNAME:=$RABBITMQ_DEFAULT_USER}"
 : "${SPRING_RABBITMQ_PASSWORD:=$RABBITMQ_DEFAULT_PASS}"
-if [[ "$SPRING_RABBITMQ_USERNAME" != "$RABBITMQ_DEFAULT_USER"     || "$SPRING_RABBITMQ_PASSWORD" != "$RABBITMQ_DEFAULT_PASS" ]]; then
+if [[ "$SPRING_RABBITMQ_USERNAME" != "$RABBITMQ_DEFAULT_USER" || "$SPRING_RABBITMQ_PASSWORD" != "$RABBITMQ_DEFAULT_PASS" ]]; then
   echo "SPRING_RABBITMQ_USERNAME/PASSWORD must match the RabbitMQ credentials used by Docker Compose." >&2
   exit 1
 fi
@@ -224,11 +224,11 @@ COMPOSE_STARTED=true
 echo "Starting shared PostgreSQL, RabbitMQ, Redis, Elasticsearch and Mailpit services..."
 docker compose -f "$COMPOSE_FILE" up -d
 
-wait_for_service "PostgreSQL" docker compose -f "$COMPOSE_FILE" exec -T postgres   pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
-wait_for_service "RabbitMQ" docker compose -f "$COMPOSE_FILE" exec -T rabbitmq   rabbitmq-diagnostics -q ping
+wait_for_service "PostgreSQL" docker compose -f "$COMPOSE_FILE" exec -T postgres pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+wait_for_service "RabbitMQ" docker compose -f "$COMPOSE_FILE" exec -T rabbitmq rabbitmq-diagnostics -q ping
 wait_for_service "Redis" docker compose -f "$COMPOSE_FILE" exec -T redis redis-cli ping
-wait_for_service "Elasticsearch" curl --silent --show-error --fail   "http://localhost:$ELASTICSEARCH_HTTP_PORT"
-wait_for_service "Mailpit" curl --silent --show-error --fail   "http://localhost:$MAILPIT_HTTP_PORT/api/v1/info"
+wait_for_service "Elasticsearch" curl --silent --show-error --fail "http://localhost:$ELASTICSEARCH_HTTP_PORT"
+wait_for_service "Mailpit" curl --silent --show-error --fail "http://localhost:$MAILPIT_HTTP_PORT/api/v1/info"
 
 echo "Building Backend application..."
 (
@@ -268,7 +268,7 @@ wait_for_backend() {
   local label="$3"
   local log_file="$4"
   local deadline=$((SECONDS + TIMEOUT_SECONDS))
-  until curl --silent --show-error --fail "http://localhost:$port/actuator/health"       | grep -q '"status"[[:space:]]*:[[:space:]]*"UP"'; do
+  until curl --silent --show-error --fail "http://localhost:$port/actuator/health" | grep -q '"status"[[:space:]]*:[[:space:]]*"UP"'; do
     if ! kill -0 "$pid" 2>/dev/null; then
       echo "$label Backend process exited before becoming healthy." >&2
       tail -n 100 "$log_file" >&2 || true
@@ -276,7 +276,7 @@ wait_for_backend() {
     fi
     if ((SECONDS >= deadline)); then
       echo "$label Backend did not become healthy within $TIMEOUT_SECONDS seconds." >&2
-      tail -n 100 "$LOG_DIR/backend-${label,,}.log" >&2 || true
+      tail -n 100 "$log_file" >&2 || true
       return 1
     fi
     sleep 2
