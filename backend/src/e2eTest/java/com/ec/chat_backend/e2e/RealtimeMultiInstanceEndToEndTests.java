@@ -367,11 +367,15 @@ class RealtimeMultiInstanceEndToEndTests extends ApiTestBase {
                 }
 
                 @Override
-                public void onClose(WebSocket socket, int statusCode, String reason) {
+                public java.util.concurrent.CompletionStage<?> onClose(
+                        WebSocket socket,
+                        int statusCode,
+                        String reason) {
                     connectionFailure.compareAndSet(
                             null,
                             new IllegalStateException(
                                     "WebSocket closed before the test completed: " + statusCode + " " + reason));
+                    return null;
                 }
 
                 @Override
