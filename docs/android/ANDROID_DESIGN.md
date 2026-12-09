@@ -11,7 +11,7 @@
 
 Android Native là ứng dụng di động kết nối với Backend để người dùng quản lý tài khoản, tìm kiếm bạn bè, tham gia hội thoại và trao đổi tin nhắn. Ứng dụng sử dụng REST cho các thao tác cần phản hồi trực tiếp và tải dữ liệu lịch sử. Kết nối WebSocket có xác thực được dùng để nhận sự kiện tin nhắn trong hội thoại đang mở.
 
-Tài liệu này mô tả ứng dụng Android Native trong thư mục gốc \`android/\`. Ứng dụng Flutter được quản lý trong \`flutter/\` và có [tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) độc lập. Mục tiêu chức năng, hành trình sử dụng và quy tắc nghiệp vụ được duy trì trong [Tài liệu chức năng và nghiệp vụ](../business/README.md).
+Tài liệu này mô tả ứng dụng Android Native trong thư mục gốc \`android/\`. Ứng dụng Flutter được quản lý trong \`flutter/\` và có [tài liệu kỹ thuật Flutter](../flutter/FLUTTER_ANDROID_DESIGN.md) độc lập. Mục tiêu chức năng, hành trình sử dụng và quy tắc nghiệp vụ được duy trì trong [Tài liệu chức năng và nghiệp vụ](../business/README.md).
 
 ## Công nghệ và thành phần
 
@@ -79,4 +79,4 @@ API base URL, Google Web Client ID và khóa dịch vụ bên ngoài được c�
 
 ## Tài liệu liên quan
 
-[Tài liệu chức năng và nghiệp vụ](../business/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [Danh mục API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) trình bày ứng dụng di động Flutter. [Hướng dẫn kiểm thử](../development/TESTING.md) trình bày các lệnh kiểm thử cho Backend và hai ứng dụng di động.
+[Tài liệu chức năng và nghiệp vụ](../business/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [Danh mục API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_ANDROID_DESIGN.md) trình bày ứng dụng di động Flutter. [Hướng dẫn kiểm thử](../development/TESTING.md) trình bày các lệnh kiểm thử cho Backend và hai ứng dụng di động.

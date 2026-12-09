@@ -12,7 +12,7 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Ứng dụng di động
 
-[Tài liệu kỹ thuật Android Native](../android/ANDROID_DESIGN.md) mô tả cấu trúc ứng dụng Java, thư viện, điều hướng, cấu hình môi trường và kết nối Backend. [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) mô tả cấu trúc Dart, Android host, cấu hình SDK, build và kiểm thử. [Hướng dẫn thiết lập Android](../development/ANDROID_SETUP.md) trình bày môi trường Android Studio và Android SDK.
+[Tài liệu kỹ thuật Android Native](../android/ANDROID_ANDROID_DESIGN.md) mô tả cấu trúc ứng dụng Java, thư viện, điều hướng, cấu hình môi trường và kết nối Backend. [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_ANDROID_DESIGN.md) mô tả cấu trúc Dart, Android host, cấu hình SDK, build và kiểm thử. [Hướng dẫn thiết lập Android](../development/ANDROID_SETUP.md) trình bày môi trường Android Studio và Android SDK.
 
 ## Phát triển và kiểm thử
 

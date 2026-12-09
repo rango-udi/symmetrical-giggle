@@ -22,7 +22,7 @@ Backend được chia thành miền Danh tính, Quan hệ xã hội, Giao tiếp
 
 Mã nguồn Backend được tổ chức theo miền nghiệp vụ và lớp trách nhiệm. Các lớp trình bày, ứng dụng, miền nghiệp vụ và hạ tầng đảm nhiệm các phần việc xác định trong quá trình xử lý yêu cầu. Chi tiết về trách nhiệm của từng lớp được trình bày trong [Kiến trúc phân lớp Backend](LAYERED_ARCHITECTURE.md).
 
-Android Native được tổ chức theo các nhóm chức năng và thành phần giao diện, trạng thái, điều hướng cùng giao tiếp dữ liệu. Flutter tổ chức mã nguồn trong \`flutter/lib/\`, phân tách lớp ứng dụng và các tính năng giao diện. Cấu trúc thư mục được mô tả trong [Cấu trúc repository](PROJECT_STRUCTURE.md), [Tài liệu kỹ thuật Android](../android/ANDROID_DESIGN.md) và [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md).
+Android Native được tổ chức theo các nhóm chức năng và thành phần giao diện, trạng thái, điều hướng cùng giao tiếp dữ liệu. Flutter tổ chức mã nguồn trong \`flutter/lib/\`, phân tách lớp ứng dụng và các tính năng giao diện. Cấu trúc thư mục được mô tả trong [Cấu trúc repository](PROJECT_STRUCTURE.md), [Tài liệu kỹ thuật Android](../android/ANDROID_ANDROID_DESIGN.md) và [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_ANDROID_DESIGN.md).
 
 ## Giao tiếp giữa ứng dụng di động và Backend
 

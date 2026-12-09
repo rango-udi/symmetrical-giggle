@@ -42,7 +42,7 @@ API sử dụng địa chỉ \`http://localhost:8081\`. Swagger UI nằm tại \
 
 Mở thư mục \`android/\` bằng Android Studio. Cấu hình \`chatappApiBaseUrl\`, \`google.web_client_id\` và các khóa dịch vụ qua Gradle properties, biến môi trường hoặc tệp \`android/local.properties\`. Khi ứng dụng chạy trên Android Emulator và Backend chạy trên máy tính, địa chỉ \`10.0.2.2\` được dùng để truy cập dịch vụ.
 
-Hướng dẫn chi tiết nằm trong [Tài liệu kỹ thuật Android Native](docs/android/ANDROID_DESIGN.md).
+Hướng dẫn chi tiết nằm trong [Tài liệu kỹ thuật Android Native](docs/android/ANDROID_ANDROID_DESIGN.md).
 
 ## Chạy ứng dụng Flutter
 
@@ -56,7 +56,7 @@ flutter test
 flutter run
 \`\`\`
 
-Ứng dụng Flutter có Android host trong \`flutter/android/\`. Khi Android Emulator đã khởi chạy, \`flutter run\` cài đặt và mở ứng dụng trên thiết bị được chọn. Hướng dẫn cấu trúc và cấu hình nằm trong [Tài liệu kỹ thuật Flutter](docs/flutter/FLUTTER_DESIGN.md).
+Ứng dụng Flutter có Android host trong \`flutter/android/\`. Khi Android Emulator đã khởi chạy, \`flutter run\` cài đặt và mở ứng dụng trên thiết bị được chọn. Hướng dẫn cấu trúc và cấu hình nằm trong [Tài liệu kỹ thuật Flutter](docs/flutter/FLUTTER_ANDROID_DESIGN.md).
 
 ## Chạy kiểm thử đầu cuối Backend
 

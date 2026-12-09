@@ -13,7 +13,7 @@ Tài liệu này giúp người mới tham gia làm quen với repository, chu�
 | \`scripts/\` | Tập lệnh phát triển Backend và hạ tầng |
 | \`maintenance/\` | Quy trình và hướng dẫn bảo trì repository |
 
-Nên bắt đầu từ [Tổng quan kiến trúc](../architecture/ARCHITECTURE_OVERVIEW.md), [Các miền nghiệp vụ](../architecture/BOUNDED_CONTEXTS.md) và [Cấu trúc repository](../architecture/PROJECT_STRUCTURE.md). Tài liệu kỹ thuật của hai ứng dụng di động nằm tại [Android Native](../android/ANDROID_DESIGN.md) và [Flutter](../flutter/FLUTTER_DESIGN.md).
+Nên bắt đầu từ [Tổng quan kiến trúc](../architecture/ARCHITECTURE_OVERVIEW.md), [Các miền nghiệp vụ](../architecture/BOUNDED_CONTEXTS.md) và [Cấu trúc repository](../architecture/PROJECT_STRUCTURE.md). Tài liệu kỹ thuật của hai ứng dụng di động nằm tại [Android Native](../android/ANDROID_ANDROID_DESIGN.md) và [Flutter](../flutter/FLUTTER_ANDROID_DESIGN.md).
 
 ## Chuẩn bị môi trường
 
@@ -46,7 +46,7 @@ API được cung cấp tại \`http://localhost:8081\`. Swagger UI nằm tại 
 
 Mở thư mục \`android/\` trong Android Studio. Cấu hình API base URL và Google Web Client ID bằng Gradle properties, biến môi trường hoặc tệp \`android/local.properties\`. Khi Android Emulator kết nối đến Backend chạy trên máy tính, sử dụng địa chỉ \`10.0.2.2\`.
 
-Chi tiết cấu trúc và cấu hình nằm trong [Tài liệu kỹ thuật Android Native](../android/ANDROID_DESIGN.md).
+Chi tiết cấu trúc và cấu hình nằm trong [Tài liệu kỹ thuật Android Native](../android/ANDROID_ANDROID_DESIGN.md).
 
 ## Chạy Flutter
 
@@ -60,7 +60,7 @@ flutter test
 flutter run
 \`\`\`
 
-Flutter sử dụng Android host trong \`flutter/android/\`. Chi tiết cấu trúc và cấu hình nằm trong [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md).
+Flutter sử dụng Android host trong \`flutter/android/\`. Chi tiết cấu trúc và cấu hình nằm trong [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_ANDROID_DESIGN.md).
 
 ## Chạy kiểm thử
 
