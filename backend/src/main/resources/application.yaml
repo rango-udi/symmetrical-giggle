@@ -72,6 +72,9 @@ app:
     outbox:
       poll-interval: ${APP_REALTIME_OUTBOX_POLL_INTERVAL:PT1S}
       routing-key: ${APP_REALTIME_OUTBOX_ROUTING_KEY:message.lifecycle}
+    dlq:
+      operations-enabled: ${APP_REALTIME_DLQ_OPERATIONS_ENABLED:false}
+      operations-token: ${APP_REALTIME_DLQ_OPERATIONS_TOKEN:}
   security:
     jwt:
       secret-key: ${JWT_SECRET}
