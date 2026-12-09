@@ -1,6 +1,7 @@
 package com.ec.chat_backend.communication.messaging.infrastructure.websocket;
 
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
@@ -57,7 +58,7 @@ public class RealtimeBrokerConfig {
     @Bean
     public Queue realtimeEventsQueue() {
         return new Queue(
-                "",
+                "chat.realtime.events.instance." + UUID.randomUUID(),
                 false,
                 true,
                 true,
