@@ -301,7 +301,7 @@ class RealtimeDeadLetterOperationsServiceTest {
      * Rejects a request without an event identifier before reading the queue.
      */
     @Test
-    void replayRequiresAnEventIdentifier() {
+    void replayRequiresAnEventIdentifier() throws Exception {
         assertThrows(IllegalArgumentException.class, () -> service.replay(" "));
         verify(channel, never()).basicGet(DEAD_LETTER_QUEUE, false);
     }
