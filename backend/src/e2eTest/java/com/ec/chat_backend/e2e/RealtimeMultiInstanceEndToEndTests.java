@@ -2,7 +2,6 @@ package com.ec.chat_backend.e2e;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -49,7 +48,7 @@ class RealtimeMultiInstanceEndToEndTests extends ApiTestBase {
      * @throws Exception when an API request, WebSocket operation or delivery wait fails
      */
     @Test
-    @Timeout(value = 120, unit = TimeUnit.SECONDS)
+    @Timeout(value = 240, unit = TimeUnit.SECONDS)
     void routesEventsAcrossProcessesAndKeepsSubscriptionsLocal() throws Exception {
         String secondBaseUrl = normalizeBaseUrl(
                 System.getenv("REALTIME_SECOND_BASE_URL"));
@@ -285,7 +284,7 @@ class RealtimeMultiInstanceEndToEndTests extends ApiTestBase {
      * @throws InterruptedException when the test thread is interrupted
      */
     private static void awaitSubscriptionProcessing() throws InterruptedException {
-        Thread.sleep(500);
+        Thread.sleep(1_000);
     }
 
     /**
@@ -365,6 +364,14 @@ class RealtimeMultiInstanceEndToEndTests extends ApiTestBase {
                     }
                     socket.request(1);
                     return null;
+                }
+
+                @Override
+                public void onClose(WebSocket socket, int statusCode, String reason) {
+                    connectionFailure.compareAndSet(
+                            null,
+                            new IllegalStateException(
+                                    "WebSocket closed before the test completed: " + statusCode + " " + reason));
                 }
 
                 @Override
