@@ -3,9 +3,11 @@ package com.ec.chat_backend.communication.messaging;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -26,7 +28,11 @@ import org.springframework.amqp.core.FanoutExchange;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import com.ec.chat_backend.communication.messaging.infrastructure.websocket.RealtimeBrokerConfig;
+import com.ec.chat_backend.communication.messaging.infrastructure.storage.RealtimeOutboxDispatcher;
+import com.ec.chat_backend.communication.messaging.infrastructure.persistence.RealtimeOutboxEventEntity;
+import com.ec.chat_backend.communication.messaging.infrastructure.repository.RealtimeOutboxJpaRepository;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ConfirmType;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.testcontainers.containers.RabbitMQContainer;
@@ -161,6 +167,71 @@ class RealtimeBrokerFanoutIntegrationTest {
 
         } finally {
             connectionFactory.destroy();
+        }
+    }
+
+    /**
+     * Retains an outbox event when the broker endpoint is unavailable and publishes it after recovery.
+     */
+    @Test
+    void outboxEventRetriesAfterBrokerConnectionRecovery() {
+        String payload = "{\\"eventId\\":\\"event-recovery-1\\"}";
+        RealtimeOutboxEventEntity event = new RealtimeOutboxEventEntity(
+                "event-recovery-1",
+                "MESSAGE_CREATED",
+                "conversation-recovery-1",
+                payload,
+                Instant.now());
+        RealtimeOutboxJpaRepository outboxRepository = mock(RealtimeOutboxJpaRepository.class);
+        when(outboxRepository.claimPending(any(Instant.class), eq(50)))
+                .thenReturn(List.of(event));
+
+        CachingConnectionFactory unavailableFactory =
+                new CachingConnectionFactory("127.0.0.1", 1);
+        unavailableFactory.setConnectionTimeout(500);
+        try {
+            RealtimeOutboxDispatcher unavailableDispatcher = new RealtimeOutboxDispatcher(
+                    outboxRepository,
+                    new RabbitTemplate(unavailableFactory),
+                    "message.lifecycle");
+            unavailableDispatcher.dispatchPendingEvents();
+        } finally {
+            unavailableFactory.destroy();
+        }
+
+        assertEquals(1, event.getAttempts());
+        assertNull(event.getPublishedAt());
+        assertNotNull(event.getLastError());
+
+        CachingConnectionFactory recoveredFactory =
+                new CachingConnectionFactory(RABBITMQ.getHost(), RABBITMQ.getAmqpPort());
+        recoveredFactory.setUsername("test-user");
+        recoveredFactory.setPassword("test-password");
+        recoveredFactory.setPublisherConfirmType(ConfirmType.SIMPLE);
+        try {
+            RabbitAdmin admin = new RabbitAdmin(recoveredFactory);
+            FanoutExchange exchange = new FanoutExchange(
+                    RealtimeBrokerConfig.EXCHANGE_NAME,
+                    true,
+                    false);
+            AnonymousQueue instanceQueue = new AnonymousQueue();
+            admin.declareExchange(exchange);
+            admin.declareQueue(instanceQueue);
+            admin.declareBinding(BindingBuilder.bind(instanceQueue).to(exchange));
+
+            RealtimeOutboxDispatcher recoveredDispatcher = new RealtimeOutboxDispatcher(
+                    outboxRepository,
+                    new RabbitTemplate(recoveredFactory),
+                    "message.lifecycle");
+            recoveredDispatcher.dispatchPendingEvents();
+
+            assertEquals(1, event.getAttempts());
+            assertNotNull(event.getPublishedAt());
+            assertEquals(payload, new RabbitTemplate(recoveredFactory)
+                    .receiveAndConvert(instanceQueue.getName(), 5_000));
+            admin.deleteQueue(instanceQueue.getName());
+        } finally {
+            recoveredFactory.destroy();
         }
     }
 
