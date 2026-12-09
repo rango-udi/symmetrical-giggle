@@ -65,6 +65,7 @@ class RealtimeDeadLetterOperationsIntegrationTest {
             admin.declareExchange(exchange);
             admin.declareExchange(deadLetterExchange);
             String instanceQueueName = admin.declareQueue(instanceQueue);
+            assertEquals(instanceQueueName, instanceQueue.getName());
             admin.declareQueue(deadLetterQueue);
             admin.declareBinding(brokerConfig.realtimeEventsBinding(instanceQueue, exchange));
             admin.declareBinding(
@@ -124,8 +125,15 @@ class RealtimeDeadLetterOperationsIntegrationTest {
             assertEquals(instanceQueueName, preview.originalQueue());
             assertEquals("MATCH", preview.stateAssessment());
 
-            RealtimeDeadLetterOperationsService.ReplayResult replay =
-                    operationsService.replay("event-operations-1");
+            RealtimeDeadLetterOperationsService.ReplayResult replay;
+            try {
+                replay = operationsService.replay("event-operations-1");
+            } catch (RuntimeException exception) {
+                throw new AssertionError(
+                        "The confirmed replay failed: " + exception.getMessage()
+                                + "; cause: " + exception.getCause(),
+                        exception);
+            }
             assertEquals("event-operations-1", replay.eventId());
             assertEquals(instanceQueueName, replay.targetQueue());
             assertEquals(1, replay.replayCount());
