@@ -19,7 +19,7 @@ Những thành phần nằm ngoài phần diễn giải Markdown sử dụng ti�
 
 Tên riêng của công nghệ, thư viện, giao thức và sản phẩm được giữ theo cách viết chính thức. Các định danh được trích dẫn trong tài liệu Markdown phải giữ nguyên chính tả tiếng Anh để người đọc có thể tìm thấy chúng trong mã nguồn và cấu hình.
 
-Tên file và thư mục cần dùng tiếng Anh. Tài liệu nền tảng có nội dung bất biến hoặc ổn định về nguyên tắc, kiến trúc, quy chuẩn và hợp đồng sử dụng dạng `SNAKE_UPPER_CASE.md`. Tên file phải phản ánh chủ đề, không mã hóa trạng thái hoặc thời điểm. Các trang danh mục `README.md` và Hồ sơ diễn tiến tiếp tục tuân theo quy tắc tên tương ứng. Tên tài liệu theo thời gian dùng chữ thường, các từ được phân tách bằng dấu gạch ngang và phải có phiên bản cùng ngày ghi nhận theo quy tắc ở phần Hồ sơ diễn tiến. Tên file phải phản ánh chính xác một chủ đề và mục đích của nội dung.
+Tên file và thư mục cần dùng tiếng Anh. Tài liệu nền tảng có nội dung bất biến hoặc ổn định về nguyên tắc, kiến trúc, quy chuẩn và hợp đồng sử dụng dạng `SNAKE_UPPER_CASE.md`. Tên file phải phản ánh chủ đề, không mã hóa trạng thái hoặc thời điểm. Các trang danh mục `README.md` và mẫu `RECORD_TEMPLATE.md` giữ tên quy ước; Hồ sơ diễn tiến tiếp tục dùng tên phiên bản, ngày và chủ đề theo quy tắc tương ứng. ADR dùng tiền tố `ADR_` kết hợp số thứ tự và tên chủ đề viết hoa, phân tách bằng dấu gạch dưới. Tên tài liệu theo thời gian dùng chữ thường, các từ được phân tách bằng dấu gạch ngang và phải có phiên bản cùng ngày ghi nhận theo quy tắc ở phần Hồ sơ diễn tiến. Tên file phải phản ánh chính xác một chủ đề và mục đích của nội dung.
 
 ## Phân nhóm tài liệu
 
