@@ -1,12 +1,12 @@
 # Hướng dẫn đóng góp
 
-Cảm ơn bạn đã quan tâm và đóng góp cho dự án. Repository được Rango Udi (`@rango-udi`) quản lý. Các đề xuất thay đổi được tiếp nhận và rà soát theo nguyên tắc trong tài liệu này.
+Cảm ơn bạn đã quan tâm và đóng góp cho dự án. Repository được rango-udi (`@rango-udi`) quản lý. Các đề xuất thay đổi được tiếp nhận và rà soát theo nguyên tắc trong tài liệu này.
 
 ## Quyền quản lý và quyền tác giả
 
 Rango Udi quản lý repository trên GitHub và chịu trách nhiệm định hướng kiến trúc, lộ trình, bản phát hành và việc chấp nhận thay đổi. Quyền tác giả của Rango Udi áp dụng đối với những nội dung gốc do Rango Udi tạo ra hoặc sở hữu hợp pháp, theo thông tin trong tệp `COPYRIGHT`.
 
-Quyền quản lý repository và quyền truy cập GitHub là hai vấn đề khác với quyền tác giả. Người đóng góp tiếp tục giữ những quyền hợp pháp đối với phần đóng góp của mình, trừ khi có văn bản chuyển giao quyền riêng. Những đóng góp được chấp nhận sẽ được phân phối theo giấy phép GNU GPL phiên bản 3 và các điều khoản của bên thứ ba có liên quan. Chi tiết được trình bày trong `LICENSE` và `COPYRIGHT`.
+Quyền quản lý repository và quyền truy cập GitHub là hai vấn đề khác với quyền tác giả. Người đóng góp tiếp tục giữ những quyền hợp pháp đối với phần đóng góp của mình, trừ khi có văn bản chuyển giao quyền độc lập. Những đóng góp được chấp nhận sẽ được phân phối theo giấy phép GNU GPL phiên bản 3 và các điều khoản của bên thứ ba có liên quan. Chi tiết được trình bày trong `LICENSE` và `COPYRIGHT`.
 
 ## Hình thức đóng góp
 
