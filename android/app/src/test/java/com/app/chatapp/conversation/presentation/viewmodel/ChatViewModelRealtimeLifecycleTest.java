@@ -56,7 +56,7 @@ public class ChatViewModelRealtimeLifecycleTest {
         ConversationRealtimeClient.Listener currentListener = listenerCaptor.getAllValues().get(1);
 
         oldListener.onConnected();
-        oldListener.onEvent("{\\"eventType\\":\\"MESSAGE_CREATED\\"}");
+        oldListener.onEvent("{\"eventType\":\"MESSAGE_CREATED\"}");
         verify(conversationRepository, never()).getConversation(
                 eq("conversation-1"), any());
         verify(messageRepository, never()).handleRealtimeEvent(
@@ -92,7 +92,7 @@ public class ChatViewModelRealtimeLifecycleTest {
 
         viewModel.stopRealtime();
         listenerCaptor.getValue().onConnected();
-        listenerCaptor.getValue().onEvent("{\\"eventType\\":\\"MESSAGE_CREATED\\"}");
+        listenerCaptor.getValue().onEvent("{\"eventType\":\"MESSAGE_CREATED\"}");
 
         verify(conversationRepository, never()).getConversation(any(String.class), any());
         verify(messageRepository, never()).handleRealtimeEvent(any(String.class), any(String.class), any());
