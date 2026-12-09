@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
@@ -74,8 +75,8 @@ public class RealtimeDeadLetterOperationsService {
             RabbitTemplate rabbitTemplate,
             ObjectMapper objectMapper,
             MessageRepository messageRepository,
-            org.springframework.amqp.core.Queue deadLetterQueue,
-            org.springframework.amqp.core.Queue instanceQueue) {
+            @Qualifier("realtimeEventsDeadLetterQueue") org.springframework.amqp.core.Queue deadLetterQueue,
+            @Qualifier("realtimeEventsQueue") org.springframework.amqp.core.Queue instanceQueue) {
         this.rabbitTemplate = rabbitTemplate;
         this.objectMapper = objectMapper;
         this.messageRepository = messageRepository;
