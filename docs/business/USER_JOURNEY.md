@@ -10,7 +10,7 @@ Trong quá trình sử dụng, người dùng có thể cập nhật những th�
 
 Người dùng nhập tên hiển thị, tên tài khoản hoặc thông tin tìm kiếm phù hợp để tìm người khác. Kết quả tìm kiếm thể hiện những thông tin nhận diện cơ bản cùng trạng thái quan hệ giữa hai tài khoản. Người dùng có thể gửi lời mời kết bạn, chấp nhận lời mời đến hoặc từ chối lời mời theo nhu cầu.
 
-Khi quan hệ bạn bè được xác lập, hai người có thể tìm thấy nhau trong danh sách bạn bè và bắt đầu cuộc trò chuyện. Những thao tác chặn hoặc tắt tiếng hỗ trợ người dùng quản lý trải nghiệm tương tác trong những tình huống riêng.
+Khi quan hệ bạn bè được xác lập, hai người có thể tìm thấy nhau trong danh sách bạn bè và bắt đầu cuộc trò chuyện. Những thao tác chặn hoặc tắt tiếng hỗ trợ người dùng quản lý trải nghiệm tương tác trong những tình huống cụ thể.
 
 ## Bắt đầu cuộc trò chuyện
 
