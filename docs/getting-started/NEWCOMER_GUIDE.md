@@ -22,15 +22,13 @@ Nên bắt đầu từ [Tổng quan kiến trúc](../architecture/OVERVIEW.md), 
 Có thể truy vấn từ terminal bằng cURL:
 
 ```bash
-curl -L -H "Accept: application/vnd.github+json" \\
-  "https://api.github.com/repos/rango-udi/symmetrical-giggle/languages"
+curl -L -H "Accept: application/vnd.github+json" "https://api.github.com/repos/rango-udi/symmetrical-giggle/languages"
 ```
 
 Trên Windows PowerShell:
 
 ```powershell
-Invoke-RestMethod -Uri "https://api.github.com/repos/rango-udi/symmetrical-giggle/languages" \\
-  -Headers @{ Accept = "application/vnd.github+json" }
+Invoke-RestMethod -Uri "https://api.github.com/repos/rango-udi/symmetrical-giggle/languages" -Headers @{ Accept = "application/vnd.github+json" }
 ```
 
 Repository công khai có thể truy vấn endpoint này mà không cần access token. Giá trị trả về là số byte, không phải phần trăm; GitHub dùng dữ liệu phân loại mã nguồn của repository để tạo thống kê Languages.
