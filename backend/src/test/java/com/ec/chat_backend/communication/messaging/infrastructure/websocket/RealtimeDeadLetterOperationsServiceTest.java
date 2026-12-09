@@ -20,11 +20,13 @@ import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Envelope;
 import com.rabbitmq.client.GetResponse;
+import com.rabbitmq.client.ReturnListener;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.ChannelCallback;
@@ -256,6 +258,41 @@ class RealtimeDeadLetterOperationsServiceTest {
 
         assertThrows(RuntimeException.class, () -> service.replay("event-1"));
 
+        verify(channel).basicNack(7L, false, true);
+        verify(channel, never()).basicAck(7L, false);
+    }
+
+    /**
+     * Keeps the original delivery when the broker returns an unroutable replay.
+     */
+    @Test
+    void replayRequeuesDeliveryWhenOriginalQueueReturnsMessage() throws Exception {
+        AtomicReference<ReturnListener> returnListener = new AtomicReference<>();
+        doAnswer(invocation -> {
+            returnListener.set(invocation.getArgument(0));
+            return null;
+        }).when(channel).addReturnListener(any(ReturnListener.class));
+        doAnswer(invocation -> {
+            returnListener.get().handleReturn(
+                    312,
+                    "NO_ROUTE",
+                    "",
+                    INSTANCE_QUEUE,
+                    invocation.getArgument(3),
+                    invocation.getArgument(4));
+            return null;
+        }).when(channel).basicPublish(
+                eq(""),
+                eq(INSTANCE_QUEUE),
+                eq(true),
+                any(AMQP.BasicProperties.class),
+                eq(EVENT_BODY));
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                () -> service.replay("event-1"));
+
+        assertTrue(exception.getMessage().contains("queue rejected the replay"));
         verify(channel).basicNack(7L, false, true);
         verify(channel, never()).basicAck(7L, false);
     }
