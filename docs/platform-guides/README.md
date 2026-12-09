@@ -10,7 +10,7 @@ Người mới sử dụng Windows có thể bắt đầu từ trang tra cứu l
 
 ## macOS và Linux
 
-Các bước cài đặt và khởi chạy dùng chung cho Linux, macOS và Windows được trình bày trong [Hướng dẫn thiết lập môi trường](../getting-started/SETUP.md) và [Hướng dẫn tập lệnh phát triển](../development/SCRIPTS.md). Tài liệu theo hệ điều hành chỉ mô tả những khác biệt về công cụ, đường dẫn, quyền thực thi hoặc thao tác cần hướng dẫn riêng.
+Các bước cài đặt và khởi chạy dùng chung cho Linux, macOS và Windows được trình bày trong [Hướng dẫn thiết lập môi trường](../getting-started/SETUP.md) và [Hướng dẫn tập lệnh phát triển](../development/SCRIPTS.md). Tài liệu theo hệ điều hành chỉ mô tả những khác biệt về công cụ, đường dẫn, quyền thực thi hoặc thao tác có hướng dẫn theo hệ điều hành.
 
 ## Bổ sung hướng dẫn nền tảng
 
