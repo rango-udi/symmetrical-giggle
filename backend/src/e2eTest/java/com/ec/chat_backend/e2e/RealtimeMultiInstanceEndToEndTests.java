@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 /**
  * Verifies real-time event fan-out across two independent Backend processes.
@@ -48,6 +49,7 @@ class RealtimeMultiInstanceEndToEndTests extends ApiTestBase {
      * @throws Exception when an API request, WebSocket operation or delivery wait fails
      */
     @Test
+    @EnabledIfEnvironmentVariable(named = "REALTIME_SECOND_BASE_URL", matches = "https?://.+")
     @Timeout(value = 240, unit = TimeUnit.SECONDS)
     void routesEventsAcrossProcessesAndKeepsSubscriptionsLocal() throws Exception {
         String secondBaseUrl = normalizeBaseUrl(
