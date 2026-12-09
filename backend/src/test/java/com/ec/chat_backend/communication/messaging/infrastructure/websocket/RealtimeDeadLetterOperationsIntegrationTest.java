@@ -71,7 +71,7 @@ class RealtimeDeadLetterOperationsIntegrationTest {
             RabbitAdmin admin = new RabbitAdmin(connectionFactory);
             FanoutExchange exchange = brokerConfig.realtimeEventsExchange();
             DirectExchange deadLetterExchange = brokerConfig.realtimeEventsDeadLetterExchange();
-            Queue instanceQueue = brokerConfig.realtimeEventsQueue();
+            Queue instanceQueue = brokerConfig.createInstanceQueue("backend-operations-test");
             Queue deadLetterQueue = brokerConfig.realtimeEventsDeadLetterQueue();
 
             admin.declareExchange(exchange);
