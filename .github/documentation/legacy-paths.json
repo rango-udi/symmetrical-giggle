@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "aliases": {
+    "maintenance/documentation/documentation-lifecycle.md": "maintenance/documentation/DOCUMENTATION_LIFECYCLE.md",
+    "maintenance/documentation/documentation-principles.md": "maintenance/documentation/DOCUMENTATION_PRINCIPLES.md",
+    "maintenance/documentation/documentation-review-checklist.md": "maintenance/documentation/DOCUMENTATION_REVIEW_CHECKLIST.md",
+    "maintenance/documentation/document-links.md": "maintenance/documentation/DOCUMENT_LINKS.md",
+    "maintenance/documentation/document-structure-and-scope.md": "maintenance/documentation/DOCUMENT_STRUCTURE_AND_SCOPE.md",
+    "maintenance/documentation/language-and-writing.md": "maintenance/documentation/LANGUAGE_AND_WRITING.md",
+    "maintenance/documentation/stable-documents-and-evolution-records.md": "maintenance/documentation/STABLE_DOCUMENTS_AND_EVOLUTION_RECORDS.md",
+    "maintenance/documentation/technical-and-functional-documents.md": "maintenance/documentation/TECHNICAL_AND_FUNCTIONAL_DOCUMENTS.md"
+  }
+}
