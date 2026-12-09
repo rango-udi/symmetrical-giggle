@@ -19,7 +19,7 @@ Backend sử dụng Java 21. Docker Engine cùng Docker Compose cung cấp các 
 
 ## Khởi chạy Backend
 
-Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](getting-started.md). Tệp môi trường chứa thông tin riêng của từng máy và cần được giữ ngoài lịch sử Git.
+Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](getting-started.md). Tệp môi trường lưu cấu hình dành cho từng máy phát triển và cần được giữ ngoài lịch sử Git.
 
 ## Chạy ứng dụng Android
 
