@@ -324,7 +324,7 @@ publisher.convertAndSend(RealtimeBrokerConfig.EXCHANGE_NAME, "", "{\"eventId\":\
         Queue deadLetterQueue = brokerConfig.realtimeEventsDeadLetterQueue();
         FanoutExchange exchange = brokerConfig.realtimeEventsExchange();
         DirectExchange deadLetterExchange = brokerConfig.realtimeEventsDeadLetterExchange();
-        String payload = "{\\"eventId\\":\\"event-broker-restart-1\\"}";
+        String payload = "{\"eventId\":\"event-broker-restart-1\"}";
 
         CachingConnectionFactory initialFactory = createConnectionFactory();
         try {
