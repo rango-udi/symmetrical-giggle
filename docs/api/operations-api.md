@@ -56,7 +56,7 @@ Yêu cầu `POST /api/v1/operations/realtime/dead-letter/replay` phát lại b�
 }
 ```
 
-Backend xác minh event ID, phiên bản envelope, loại sự kiện, queue nguồn, số lần phát lại và trạng thái tin nhắn hiện tại. Payload cần khớp với biểu diễn tin nhắn hiện tại trong cơ sở dữ liệu. Backend chỉ gửi lại đến queue gốc của instance đang hoạt động, sử dụng publisher confirm và chỉ xác nhận bản tin khỏi DLQ sau khi broker xác nhận việc gửi.
+Backend xác minh event ID, phiên bản envelope, loại sự kiện, queue nguồn, số lần phát lại và trạng thái tin nhắn hiện tại. API hiện hỗ trợ `schemaVersion = 1` cùng ba loại `MESSAGE_CREATED`, `MESSAGE_UPDATED` và `MESSAGE_DELETED`. Payload cần có mã tin nhắn, mã hội thoại trùng với envelope và phiên bản tin nhắn là số không âm; toàn bộ payload cần khớp với biểu diễn tin nhắn hiện tại trong cơ sở dữ liệu. Backend chỉ gửi lại đến queue gốc của instance đang hoạt động, sử dụng publisher confirm và chỉ xác nhận bản tin khỏi DLQ sau khi broker xác nhận việc gửi.
 
 Mỗi bản tin có tối đa ba lần phát lại thủ công. Nếu queue gốc thuộc instance khác, queue đã dừng, payload đã thay đổi, tin nhắn đã bị xóa hoặc giới hạn phát lại đã đạt, Backend từ chối thao tác và giữ bản tin trong DLQ. Khi đó, người vận hành cần đối chiếu dữ liệu qua REST và xử lý trường hợp tương ứng theo quy trình vận hành.
 
