@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -14,6 +15,7 @@ import com.ec.chat_backend.communication.messaging.application.event.MessageReal
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.model.MessageStatus;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
+import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.DefaultConsumer;
 import com.rabbitmq.client.Envelope;
@@ -56,7 +58,7 @@ class RealtimeDeadLetterOperationsIntegrationTest {
      * Confirms that a failed event can be inspected and replayed to its original instance queue.
      */
     @Test
-    void replaysDeadLetterEventToOriginalQueueAndRemovesItFromDeadLetterQueue() throws Exception {
+    void replaysEventAfterListenerDispatchFailureAndRemovesItFromDeadLetterQueue() throws Exception {
         CachingConnectionFactory connectionFactory =
                 new CachingConnectionFactory(RABBITMQ.getHost(), RABBITMQ.getAmqpPort());
         connectionFactory.setUsername("operations-test-user");
@@ -85,37 +87,11 @@ class RealtimeDeadLetterOperationsIntegrationTest {
             String serializedEvent = "{\"eventId\":\"event-operations-1\"}";
             CountDownLatch firstDeliveryRejected = new CountDownLatch(1);
             CountDownLatch replayDeliveryAccepted = new CountDownLatch(1);
-            AtomicInteger deliveryCount = new AtomicInteger();
+            AtomicInteger dispatchAttempts = new AtomicInteger();
             AtomicReference<byte[]> replayedBody = new AtomicReference<>();
-            consumerConnection = connectionFactory.createConnection();
-            consumerChannel = consumerConnection.createChannel(false);
-            Channel activeConsumerChannel = consumerChannel;
-            consumerChannel.basicConsume(
-                    instanceQueueName,
-                    false,
-                    new DefaultConsumer(consumerChannel) {
-                        @Override
-                        public void handleDelivery(
-                                String consumerTag,
-                                Envelope envelope,
-                                com.rabbitmq.client.AMQP.BasicProperties properties,
-                                byte[] body) throws java.io.IOException {
-                            if (deliveryCount.incrementAndGet() == 1) {
-                                activeConsumerChannel.basicReject(envelope.getDeliveryTag(), false);
-                                firstDeliveryRejected.countDown();
-                                return;
-                            }
-                            replayedBody.set(body);
-                            activeConsumerChannel.basicAck(envelope.getDeliveryTag(), false);
-                            replayDeliveryAccepted.countDown();
-                        }
-                    });
-            rabbitTemplate.convertAndSend(exchange.getName(), "", serializedEvent);
-            assertTrue(firstDeliveryRejected.await(5, TimeUnit.SECONDS));
-            Integer retainedDeliveryCount = rabbitTemplate.execute(channel ->
-                    channel.queueDeclarePassive(deadLetterQueue.getName()).getMessageCount());
-            assertEquals(1, retainedDeliveryCount);
-
+            AtomicReference<AMQP.BasicProperties> replayedProperties = new AtomicReference<>();
+            ObjectMapper objectMapper = mock(ObjectMapper.class);
+            MessageRepository messageRepository = mock(MessageRepository.class);
             Message currentMessage = Message.builder()
                     .id("message-operations-1")
                     .conversationId("conversation-operations-1")
@@ -134,13 +110,52 @@ class RealtimeDeadLetterOperationsIntegrationTest {
                     "conversation-operations-1",
                     1,
                     MessageRealtimePayload.from(currentMessage));
-
-            ObjectMapper objectMapper = mock(ObjectMapper.class);
             when(objectMapper.readValue(any(byte[].class), eq(MessageRealtimeEvent.class)))
                     .thenReturn(event);
-            MessageRepository messageRepository = mock(MessageRepository.class);
             when(messageRepository.findById("message-operations-1"))
                     .thenReturn(Optional.of(currentMessage));
+
+            ConversationWebSocketHandler webSocketHandler =
+                    mock(ConversationWebSocketHandler.class);
+            doAnswer(invocation -> {
+                if (dispatchAttempts.incrementAndGet() == 1) {
+                    throw new IllegalStateException("Simulated transient WebSocket dispatch failure");
+                }
+                return null;
+            }).when(webSocketHandler).onMessageEvent(any(MessageRealtimeEvent.class));
+            RealtimeBrokerEventListener eventListener =
+                    new RealtimeBrokerEventListener(objectMapper, webSocketHandler);
+
+            consumerConnection = connectionFactory.createConnection();
+            consumerChannel = consumerConnection.createChannel(false);
+            Channel activeConsumerChannel = consumerChannel;
+            consumerChannel.basicConsume(
+                    instanceQueueName,
+                    false,
+                    new DefaultConsumer(consumerChannel) {
+                        @Override
+                        public void handleDelivery(
+                                String consumerTag,
+                                Envelope envelope,
+                                AMQP.BasicProperties properties,
+                                byte[] body) throws java.io.IOException {
+                            try {
+                                eventListener.onRealtimeEvent(new String(body, StandardCharsets.UTF_8));
+                                replayedBody.set(body);
+                                replayedProperties.set(properties);
+                                activeConsumerChannel.basicAck(envelope.getDeliveryTag(), false);
+                                replayDeliveryAccepted.countDown();
+                            } catch (RuntimeException exception) {
+                                activeConsumerChannel.basicReject(envelope.getDeliveryTag(), false);
+                                firstDeliveryRejected.countDown();
+                            }
+                        }
+                    });
+            rabbitTemplate.convertAndSend(exchange.getName(), "", serializedEvent);
+            assertTrue(firstDeliveryRejected.await(5, TimeUnit.SECONDS));
+            Integer retainedDeliveryCount = rabbitTemplate.execute(channel ->
+                    channel.queueDeclarePassive(deadLetterQueue.getName()).getMessageCount());
+            assertEquals(1, retainedDeliveryCount);
 
             RealtimeDeadLetterOperationsService operationsService =
                     new RealtimeDeadLetterOperationsService(
@@ -173,6 +188,9 @@ class RealtimeDeadLetterOperationsIntegrationTest {
             assertArrayEquals(
                     serializedEvent.getBytes(StandardCharsets.UTF_8),
                     replayedBody.get());
+            assertEquals(2, dispatchAttempts.get());
+            assertNotNull(replayedProperties.get());
+            assertEquals(1, replayedProperties.get().getHeaders().get("x-replay-count"));
 
             Integer deadLetterCount = rabbitTemplate.execute(channel ->
                     channel.queueDeclarePassive(deadLetterQueue.getName()).getMessageCount());
