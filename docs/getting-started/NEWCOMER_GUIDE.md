@@ -40,7 +40,7 @@ Copy-Item backend/.env.template backend/.env
 .\scripts\start-dev.ps1
 ```
 
-API mặc định được cung cấp tại `http://localhost:8081`. Swagger UI nằm tại `http://localhost:8081/swagger-ui/index.html`, còn endpoint kiểm tra sức khỏe là `http://localhost:8081/actuator/health`.
+Backend cung cấp API tại `http://localhost:8081`. Swagger UI nằm tại `http://localhost:8081/swagger-ui/index.html`, còn endpoint kiểm tra sức khỏe là `http://localhost:8081/actuator/health`.
 
 ## Chạy Android
 
