@@ -50,4 +50,4 @@ Hướng dẫn chi tiết về Android nằm trong [Tài liệu thiết kế And
 
 ## Tài liệu hướng dẫn chi tiết
 
-[Yêu cầu môi trường](docs/getting-started/requirements.md) liệt kê công cụ và phiên bản cần chuẩn bị. [Thiết lập môi trường](docs/getting-started/setup.md) trình bày từng bước cài đặt và khởi chạy. [Hướng dẫn dành cho thành viên mới](docs/getting-started/newcomer-guide.md) giới thiệu cấu trúc repository và các luồng làm việc thường gặp. Các lệnh hỗ trợ được mô tả trong [Hướng dẫn sử dụng tập lệnh](scripts/README.md).
+[Yêu cầu môi trường](docs/getting-started/REQUIREMENTS.md) liệt kê công cụ và phiên bản cần chuẩn bị. [Thiết lập môi trường](docs/getting-started/SETUP.md) trình bày từng bước cài đặt và khởi chạy. [Hướng dẫn dành cho thành viên mới](docs/getting-started/NEWCOMER_GUIDE.md) giới thiệu cấu trúc repository và các luồng làm việc thường gặp. Các lệnh hỗ trợ được mô tả trong [Hướng dẫn sử dụng tập lệnh](scripts/README.md).
