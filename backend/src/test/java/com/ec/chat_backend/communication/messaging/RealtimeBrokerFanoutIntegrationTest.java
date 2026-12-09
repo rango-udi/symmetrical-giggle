@@ -2,7 +2,7 @@ package com.ec.chat_backend.communication.messaging;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -86,7 +86,7 @@ class RealtimeBrokerFanoutIntegrationTest {
      * Dispatches one broker event through two independent instance listeners and handlers.
      */
     @Test
-    void fanoutEventReachesIndependentInstanceListeners() {
+    void fanoutEventReachesIndependentInstanceListeners() throws Exception {
         CachingConnectionFactory connectionFactory =
                 new CachingConnectionFactory(RABBITMQ.getHost(), RABBITMQ.getAmqpPort());
         connectionFactory.setUsername("test-user");
@@ -144,7 +144,7 @@ class RealtimeBrokerFanoutIntegrationTest {
                     new RealtimeBrokerEventListener(secondMapper, secondHandler);
 
             RabbitTemplate template = new RabbitTemplate(connectionFactory);
-            String serializedEvent = "{\\"eventId\\":\\"event-1\\"}";
+            String serializedEvent = "{\"eventId\":\"event-1\"}";
             template.convertAndSend(exchange.getName(), "", serializedEvent);
 
             Object firstDelivery = template.receiveAndConvert(firstInstanceQueue.getName(), 5_000);
@@ -157,8 +157,8 @@ class RealtimeBrokerFanoutIntegrationTest {
 
             verify(firstHandler).onMessageEvent(event);
             verify(secondHandler).onMessageEvent(event);
-            assertTrue(firstInstanceQueue.getName().startsWith("amq."));
-            assertTrue(secondInstanceQueue.getName().startsWith("amq."));
+            assertNotEquals(firstInstanceQueue.getName(), secondInstanceQueue.getName());
+
         } finally {
             connectionFactory.destroy();
         }
