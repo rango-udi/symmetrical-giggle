@@ -79,7 +79,9 @@ Android tách riêng mã hội thoại đang hiển thị và mã hội thoại 
 
 Android tạo kết nối khi màn hình hội thoại cần nhận sự kiện và đăng ký mã hội thoại đang mở. Khi màn hình rời khỏi phạm vi sử dụng hoặc phiên đăng nhập thay đổi, ứng dụng cần hủy đăng ký và giải phóng tài nguyên kết nối phù hợp với vòng đời thành phần giao diện.
 
-Khi kết nối gián đoạn, ứng dụng thử kết nối lại với khoảng chờ tăng dần. Sau khi kết nối thành công, ứng dụng đăng ký lại hội thoại và tải lịch sử gần nhất qua REST. Cơ chế này giúp giao diện đồng bộ lại với dữ liệu đã lưu ở Backend.
+Khi kết nối gián đoạn, `ConversationRealtimeClient` thử kết nối lại với khoảng chờ tăng dần từ một giây và giới hạn ở 30 giây. Mỗi lần thử đọc access token mới nhất từ `AuthPreferences` rồi gửi trong tiêu đề `Authorization: Bearer` của yêu cầu nâng cấp kết nối. OkHttp tạo yêu cầu WebSocket từ URL HTTP hoặc HTTPS và thực hiện bước nâng cấp giao thức trong transport.
+
+Sau khi handshake thành công, client gửi lại lệnh `SUBSCRIBE` cho hội thoại đang hoạt động. `ChatViewModel` kiểm tra danh tính subscription trước khi xử lý callback và tải lại lịch sử gần nhất qua REST để đối chiếu những thay đổi xảy ra trong thời gian mất kết nối. Khi màn hình dừng nhận sự kiện, client hủy tác vụ kết nối lại và đóng WebSocket hiện tại.
 
 ## Giới hạn thiết kế
 
