@@ -19,7 +19,9 @@ import com.ec.chat_backend.communication.messaging.infrastructure.storage.Realti
 import com.ec.chat_backend.communication.messaging.infrastructure.websocket.ConversationWebSocketHandler;
 import com.ec.chat_backend.communication.messaging.infrastructure.websocket.RealtimeBrokerConfig;
 import com.ec.chat_backend.communication.messaging.infrastructure.websocket.RealtimeBrokerEventListener;
+import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.GetResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -273,6 +275,120 @@ class RealtimeBrokerFanoutIntegrationTest {
         } finally {
             recoveredFactory.destroy();
         }
+    }
+
+    /**
+     * Keeps a dead-lettered event available after RabbitMQ restarts and recreates its source queue.
+     */
+    @Test
+    void deadLetterDeliverySurvivesBrokerRestartAndReachesRecreatedInstanceQueue()
+            throws Exception {
+        RealtimeBrokerConfig brokerConfig = new RealtimeBrokerConfig();
+        String instanceId = "backend-restart-test";
+        Queue originalInstanceQueue = brokerConfig.createInstanceQueue(instanceId);
+        Queue deadLetterQueue = brokerConfig.realtimeEventsDeadLetterQueue();
+        FanoutExchange exchange = brokerConfig.realtimeEventsExchange();
+        DirectExchange deadLetterExchange = brokerConfig.realtimeEventsDeadLetterExchange();
+        String payload = "{\\"eventId\\":\\"event-broker-restart-1\\"}";
+
+        CachingConnectionFactory initialFactory = createConnectionFactory();
+        try {
+            RabbitAdmin admin = new RabbitAdmin(initialFactory);
+            admin.declareExchange(exchange);
+            admin.declareExchange(deadLetterExchange);
+            admin.declareQueue(originalInstanceQueue);
+            admin.declareQueue(deadLetterQueue);
+            admin.declareBinding(
+                    brokerConfig.realtimeEventsBinding(originalInstanceQueue, exchange));
+            admin.declareBinding(
+                    brokerConfig.realtimeEventsDeadLetterBinding(
+                            deadLetterQueue, deadLetterExchange));
+
+            RabbitTemplate template = new RabbitTemplate(initialFactory);
+            template.execute(channel -> {
+                channel.basicPublish(
+                        exchange.getName(),
+                        "",
+                        false,
+                        new AMQP.BasicProperties.Builder()
+                                .contentType("application/json")
+                                .deliveryMode(2)
+                                .build(),
+                        payload.getBytes(StandardCharsets.UTF_8));
+                return null;
+            });
+            template.execute(channel -> {
+                GetResponse delivery = channel.basicGet(originalInstanceQueue.getName(), false);
+                assertNotNull(delivery);
+                channel.basicReject(delivery.getEnvelope().getDeliveryTag(), false);
+                return null;
+            });
+
+            assertEquals(1, awaitQueueDepth(template, deadLetterQueue.getName(), 1));
+        } finally {
+            initialFactory.destroy();
+        }
+
+        var stopResult = RABBITMQ.execInContainer("rabbitmqctl", "stop_app");
+        assertEquals(0, stopResult.getExitCode(), stopResult.getStderr());
+        var startResult = RABBITMQ.execInContainer("rabbitmqctl", "start_app");
+        assertEquals(0, startResult.getExitCode(), startResult.getStderr());
+
+        CachingConnectionFactory recoveredFactory = createConnectionFactory();
+        try {
+            RabbitAdmin recoveredAdmin = new RabbitAdmin(recoveredFactory);
+            recoveredAdmin.declareExchange(exchange);
+            recoveredAdmin.declareExchange(deadLetterExchange);
+            recoveredAdmin.declareQueue(deadLetterQueue);
+
+            Queue recreatedInstanceQueue = brokerConfig.createInstanceQueue(instanceId);
+            assertEquals(originalInstanceQueue.getName(), recreatedInstanceQueue.getName());
+            recoveredAdmin.declareQueue(recreatedInstanceQueue);
+            recoveredAdmin.declareBinding(
+                    brokerConfig.realtimeEventsBinding(recreatedInstanceQueue, exchange));
+            recoveredAdmin.declareBinding(
+                    brokerConfig.realtimeEventsDeadLetterBinding(
+                            deadLetterQueue, deadLetterExchange));
+
+            RabbitTemplate recoveredTemplate = new RabbitTemplate(recoveredFactory);
+            assertEquals(1, awaitQueueDepth(recoveredTemplate, deadLetterQueue.getName(), 1));
+
+            Object retainedEvent = recoveredTemplate.receiveAndConvert(
+                    deadLetterQueue.getName(), 5_000);
+            assertEquals(payload, retainedEvent);
+            recoveredTemplate.convertAndSend("", recreatedInstanceQueue.getName(), retainedEvent);
+            assertEquals(
+                    payload,
+                    recoveredTemplate.receiveAndConvert(recreatedInstanceQueue.getName(), 5_000));
+        } finally {
+            recoveredFactory.destroy();
+        }
+    }
+
+    /**
+     * Waits until RabbitMQ reports the expected number of ready messages.
+     *
+     * @param template RabbitTemplate connected to the test broker
+     * @param queueName queue whose depth is observed
+     * @param expectedDepth expected ready-message count
+     * @return the observed ready-message count
+     * @throws InterruptedException when the test thread is interrupted
+     */
+    private int awaitQueueDepth(
+            RabbitTemplate template,
+            String queueName,
+            int expectedDepth) throws InterruptedException {
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+        int actualDepth = -1;
+        while (System.nanoTime() < deadline) {
+            actualDepth = template.execute(
+                    channel -> channel.queueDeclarePassive(queueName).getMessageCount());
+            if (actualDepth == expectedDepth) {
+                return actualDepth;
+            }
+            Thread.sleep(25);
+        }
+        return actualDepth;
     }
 
     /**
