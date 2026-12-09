@@ -1,34 +1,45 @@
 # Ứng dụng trò chuyện
 
-Dự án gồm máy chủ Backend sử dụng Spring Boot và ứng dụng Android viết bằng Java. Hai thành phần phục vụ chức năng tài khoản, kết nối bạn bè, hội thoại và trao đổi tin nhắn. Phần giao diện Web không thuộc phạm vi repository.
+Dự án gồm Backend Spring Boot và hai ứng dụng di động: Android Native viết bằng Java và Flutter viết bằng Dart. Hai ứng dụng sử dụng chung Backend để xác thực, quản lý quan hệ, hội thoại và trao đổi tin nhắn. Giao diện Web không thuộc phạm vi repository.
 
 ## Cấu trúc repository
 
 | Thư mục | Nội dung |
 |---|---|
-| `backend/` | Máy chủ Spring Boot, các miền nghiệp vụ, lưu trữ dữ liệu, migration và thành phần hạ tầng |
-| `android/` | Ứng dụng Android gốc |
-| `docs/` | Tài liệu nền tảng và Hồ sơ diễn tiến |
+| \`backend/\` | Máy chủ Spring Boot, các miền nghiệp vụ, REST API, lưu trữ dữ liệu và hạ tầng |
+| \`android/\` | Ứng dụng Android Native viết bằng Java |
+| \`flutter/\` | Ứng dụng Flutter viết bằng Dart; Android host nằm trong \`flutter/android/\` |
+| \`docs/\` | Tài liệu nền tảng và Hồ sơ diễn tiến |
 | [maintenance/](maintenance/README.md) | Nguyên tắc và hướng dẫn bảo trì repository |
-| `scripts/` | Các tập lệnh hỗ trợ phát triển và kiểm tra repository |
+| \`scripts/\` | Tập lệnh phát triển và kiểm tra repository |
 
 ## Môi trường phát triển
 
-Backend sử dụng Java 21. Docker Engine cùng Docker Compose cung cấp các dịch vụ hạ tầng phục vụ môi trường phát triển. Android được xây dựng bằng Android Studio và Android SDK. Git được sử dụng để quản lý mã nguồn.
+Backend sử dụng Java 21. Android Native được xây dựng bằng Android Studio và Android SDK. Ứng dụng Flutter sử dụng Flutter Stable 3.50.2 và Dart 3.14.2. Docker Engine cùng Docker Compose cung cấp các dịch vụ hạ tầng phục vụ môi trường phát triển. Git quản lý mã nguồn.
 
 ## Khởi chạy Backend
 
-Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](GETTING_STARTED.md). Tệp môi trường chứa thông tin riêng của từng máy và cần được giữ ngoài lịch sử Git.
+Sao chép \`backend/.env.template\` thành \`backend/.env\`, sau đó điền thông tin kết nối dành cho máy phát triển. Hướng dẫn cấu hình và khởi chạy nằm trong [Hướng dẫn bắt đầu](GETTING_STARTED.md). Tệp môi trường chứa thông tin cấu hình cục bộ và cần được giữ ngoài lịch sử Git.
 
-## Chạy ứng dụng Android
+## Chạy ứng dụng Android Native
 
-Mở thư mục `android/` bằng Android Studio. Cấu hình địa chỉ API và Google Web Client ID thông qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Khi chạy trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để kết nối đến dịch vụ đang chạy trên máy chủ phát triển.
+Mở thư mục \`android/\` bằng Android Studio. Cấu hình địa chỉ API và Google Web Client ID thông qua Gradle properties, biến môi trường hoặc tệp \`android/local.properties\`. Khi chạy trên Android Emulator, địa chỉ \`10.0.2.2\` được dùng để kết nối đến Backend đang chạy trên máy phát triển.
+
+## Chạy ứng dụng Flutter
+
+Mở thư mục \`flutter/\` trong IDE có hỗ trợ Flutter hoặc chạy các lệnh sau từ thư mục gốc:
+
+\`\`\`bash
+cd flutter
+flutter pub get
+flutter run
+\`\`\`
+
+Ứng dụng Flutter hiện có scaffold giao diện và Android host. Tài liệu cấu trúc, cấu hình và kiểm thử nằm trong [Tài liệu kỹ thuật Flutter](docs/flutter/FLUTTER_DESIGN.md).
 
 ## Kiến trúc và trạng thái triển khai
 
-Backend được tổ chức thành một ứng dụng Spring Boot duy nhất, chia theo năng lực nghiệp vụ và các lớp trách nhiệm. Có thể tìm hiểu cách tổ chức này trong [Tổng quan kiến trúc](docs/architecture/ARCHITECTURE_OVERVIEW.md), [Danh mục trạng thái hệ thống](docs/status/README.md) và [Các quyết định kiến trúc](docs/architecture/decisions/README.md).
-
-Chức năng nhắn tin thời gian thực đã được tích hợp giữa Backend và Android. Trạng thái triển khai, giới hạn hiện tại và công việc cần hoàn thiện được ghi thành hồ sơ có phiên bản trong [Danh mục Hồ sơ diễn tiến](docs/records/README.md). Thiết kế giao thức và trình tự xử lý được trình bày trong [Kiến trúc nhắn tin thời gian thực](docs/architecture/REALTIME_MESSAGING_ARCHITECTURE.md).
+Backend được tổ chức thành một ứng dụng Spring Boot duy nhất, chia theo năng lực nghiệp vụ và các lớp trách nhiệm. Hai ứng dụng di động giao tiếp với Backend qua REST; kênh WebSocket có xác thực cung cấp sự kiện tin nhắn thời gian thực. Có thể tìm hiểu kiến trúc trong [Tổng quan kiến trúc](docs/architecture/ARCHITECTURE_OVERVIEW.md), [Cấu trúc repository](docs/architecture/PROJECT_STRUCTURE.md), [Danh mục trạng thái hệ thống](docs/status/README.md) và [Các quyết định kiến trúc](docs/architecture/decisions/README.md).
 
 ## Tài liệu dự án
 
@@ -38,4 +49,4 @@ Tài liệu được chia thành hai nhóm lớn: [Tài liệu kỹ thuật](doc
 
 ## Bản quyền và giấy phép
 
-Dự án được rango-udi quản lý tại [GitHub](https://github.com/rango-udi). Thông tin quyền tác giả đối với những nội dung do rango-udi tạo ra hoặc sở hữu hợp pháp được ghi trong tệp [COPYRIGHT](COPYRIGHT). Dự án được phân phối theo GNU GPL phiên bản 3; điều khoản được trình bày trong [LICENSE](LICENSE). Các thư viện và đóng góp của bên thứ ba tiếp tục tuân theo quyền và thông báo bản quyền tương ứng.
+Repository do rango-udi quản lý tại [GitHub](https://github.com/rango-udi). Thông tin quyền tác giả đối với nội dung gốc do rango-udi tạo ra hoặc sở hữu hợp pháp được ghi trong tệp [COPYRIGHT](COPYRIGHT). Dự án được phân phối theo GNU GPL phiên bản 3; điều khoản được trình bày trong [LICENSE](LICENSE). Các thư viện và đóng góp của bên thứ ba tiếp tục tuân theo quyền và thông báo bản quyền tương ứng.

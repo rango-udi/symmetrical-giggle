@@ -4,26 +4,26 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Kiến trúc và cấu trúc hệ thống
 
-[Tổng quan kiến trúc](../architecture/overview.md) mô tả hình dạng hệ thống và trách nhiệm của các ứng dụng. [Các miền nghiệp vụ](../architecture/bounded-contexts.md) giải thích ranh giới và trách nhiệm của từng miền. [Kiến trúc phân lớp Backend](../architecture/layered-architecture.md) trình bày vai trò của các lớp xử lý. [Cấu trúc repository](../architecture/project-structure.md) mô tả các thư mục và phạm vi của từng ứng dụng. [Nền tảng công nghệ](../architecture/technology-stack.md) tổng hợp phiên bản công nghệ trong cấu hình dự án. [Các quyết định kiến trúc](../architecture/decisions/README.md) lưu lại lý do lựa chọn những hướng thiết kế quan trọng.
+[Tổng quan kiến trúc](../architecture/ARCHITECTURE_OVERVIEW.md) mô tả hình dạng hệ thống và trách nhiệm của Backend cùng hai ứng dụng di động. [Các miền nghiệp vụ](../architecture/BOUNDED_CONTEXTS.md) giải thích ranh giới và trách nhiệm của từng miền. [Kiến trúc phân lớp Backend](../architecture/LAYERED_ARCHITECTURE.md) trình bày vai trò của các lớp xử lý. [Cấu trúc repository](../architecture/PROJECT_STRUCTURE.md) mô tả các thư mục và phạm vi của từng ứng dụng. [Nền tảng công nghệ](../architecture/TECHNOLOGY_STACK.md) tổng hợp phiên bản công nghệ trong cấu hình dự án. [Các quyết định kiến trúc](../architecture/decisions/README.md) lưu lại lý do lựa chọn những hướng thiết kế quan trọng.
 
 ## API và giao tiếp thời gian thực
 
-[Tài liệu API](../api/README.md) giới thiệu các hợp đồng HTTP theo miền chức năng. [Kiến trúc nhắn tin thời gian thực](../architecture/realtime-messaging.md) giải thích kết nối WebSocket, xác thực, đăng ký hội thoại và đồng bộ lịch sử.
+[Tài liệu API](../api/README.md) giới thiệu các hợp đồng HTTP theo miền chức năng. [Kiến trúc nhắn tin thời gian thực](../architecture/REALTIME_MESSAGING_ARCHITECTURE.md) giải thích kết nối WebSocket, xác thực, đăng ký hội thoại và đồng bộ lịch sử.
 
-## Ứng dụng Android
+## Ứng dụng di động
 
-[Tài liệu kỹ thuật Android](../android/DESIGN.md) mô tả cấu trúc ứng dụng, thư viện, điều hướng, cấu hình môi trường và kết nối Backend. [Hướng dẫn thiết lập Android](../development/android-setup.md) trình bày các bước chuẩn bị môi trường trên máy phát triển.
+[Tài liệu kỹ thuật Android Native](../android/ANDROID_DESIGN.md) mô tả cấu trúc ứng dụng Java, thư viện, điều hướng, cấu hình môi trường và kết nối Backend. [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) mô tả cấu trúc Dart, Android host, cấu hình SDK, build và kiểm thử. [Hướng dẫn thiết lập Android](../development/ANDROID_SETUP.md) trình bày môi trường Android Studio và Android SDK.
 
 ## Phát triển và kiểm thử
 
-[Hướng dẫn bắt đầu](../../GETTING_STARTED.md) trình bày cách chuẩn bị môi trường. [Hướng dẫn kiểm thử](../development/testing.md) trình bày vị trí bộ kiểm thử và lệnh chạy. [Tiêu chuẩn JavaDoc](../development/java-documentation.md) và [tiêu chuẩn mã nguồn](../standards/clean-code.md) quy định cách mô tả và tổ chức mã.
+[Hướng dẫn bắt đầu](../../GETTING_STARTED.md) trình bày cách chuẩn bị môi trường. [Hướng dẫn kiểm thử](../development/TESTING.md) trình bày vị trí bộ kiểm thử và lệnh chạy. [Tiêu chuẩn JavaDoc](../development/JAVA_DOCUMENTATION.md) và [tiêu chuẩn mã nguồn](../standards/CLEAN_CODE.md) quy định cách mô tả và tổ chức mã.
 
 ## Cấu hình và công cụ
 
-[Hướng dẫn biến môi trường](../development/environment-variables.md) mô tả các nhóm cấu hình được dùng trong môi trường phát triển. [Hướng dẫn scripts](../../scripts/README.md) mô tả các lệnh hỗ trợ phát triển. [Hướng dẫn Windows](../platform-guides/windows/README.md) tập hợp cách làm việc trên Windows PowerShell.
+[Hướng dẫn biến môi trường](../development/ENVIRONMENT_VARIABLES.md) mô tả các nhóm cấu hình được dùng trong môi trường phát triển. [Hướng dẫn scripts](../../scripts/README.md) mô tả các lệnh hỗ trợ phát triển. [Hướng dẫn Windows](../platform-guides/windows/README.md) tập hợp cách làm việc trên Windows PowerShell.
 
 ## Hồ sơ kiểm chứng và trạng thái
 
-[Danh mục trạng thái hệ thống](../status/README.md) dẫn đến các hồ sơ cập nhật theo thời điểm. [Danh mục hồ sơ](../records/README.md) phân loại kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành. Các hồ sơ CI phải ghi revision, workflow run và kết quả thực tế.
+[Danh mục trạng thái hệ thống](../status/README.md) dẫn đến các hồ sơ cập nhật theo thời điểm. [Danh mục hồ sơ](../records/README.md) phân loại kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành. Các hồ sơ CI ghi revision, workflow run và kết quả thực tế.
 
-Tài liệu kỹ thuật lấy mã nguồn, cấu hình, migration và kiểm thử làm căn cứ khi mô tả hành vi ổn định. Trạng thái theo thời điểm và các công việc dự kiến phải được ghi trong hồ sơ riêng, không ghép vào tài liệu nền tảng.
+Tài liệu kỹ thuật lấy mã nguồn, cấu hình, migration và kiểm thử làm căn cứ khi mô tả hành vi ổn định. Trạng thái theo thời điểm và công việc dự kiến được ghi trong Hồ sơ diễn tiến.

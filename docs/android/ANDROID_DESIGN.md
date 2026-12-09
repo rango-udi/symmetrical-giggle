@@ -1,17 +1,17 @@
-# Tài liệu kỹ thuật ứng dụng Android
+# Tài liệu kỹ thuật ứng dụng Android Native
 
-**Nền tảng:** Android gốc  
+**Nền tảng:** Android Native  
 **Ngôn ngữ mã nguồn:** Java  
 **Minimum SDK:** 24  
 **Compile SDK:** 36  
 **Hệ thống giao diện:** Material Design 3  
-**Cập nhật:** 2026-12-08
+**Cập nhật:** 2026-12-09
 
 ## Vai trò của ứng dụng
 
-Android là ứng dụng di động kết nối với Backend để người dùng quản lý tài khoản, tìm kiếm bạn bè, tham gia hội thoại và trao đổi tin nhắn. Ứng dụng sử dụng REST cho các thao tác cần phản hồi trực tiếp và tải dữ liệu lịch sử. Kết nối WebSocket có xác thực được dùng để nhận sự kiện tin nhắn trong hội thoại đang mở.
+Android Native là ứng dụng di động kết nối với Backend để người dùng quản lý tài khoản, tìm kiếm bạn bè, tham gia hội thoại và trao đổi tin nhắn. Ứng dụng sử dụng REST cho các thao tác cần phản hồi trực tiếp và tải dữ liệu lịch sử. Kết nối WebSocket có xác thực được dùng để nhận sự kiện tin nhắn trong hội thoại đang mở.
 
-Tài liệu này tập trung vào cách tổ chức và triển khai kỹ thuật của ứng dụng. Mô tả mục tiêu chức năng, hành trình sử dụng và quy tắc nghiệp vụ được duy trì trong [Tài liệu chức năng và nghiệp vụ](../business/README.md).
+Tài liệu này mô tả ứng dụng Android Native trong thư mục gốc \`android/\`. Ứng dụng Flutter được quản lý trong \`flutter/\` và có [tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) độc lập. Mục tiêu chức năng, hành trình sử dụng và quy tắc nghiệp vụ được duy trì trong [Tài liệu chức năng và nghiệp vụ](../business/README.md).
 
 ## Công nghệ và thành phần
 
@@ -27,13 +27,13 @@ Tài liệu này tập trung vào cách tổ chức và triển khai kỹ thuậ
 | Điều hướng | Jetpack Navigation Component |
 | Xác thực Google | Firebase Google Sign-In theo cấu hình môi trường |
 
-Phiên bản thư viện và cấu hình build thực tế được xác định trong các tệp Gradle của thư mục `android/`. Khi tài liệu và cấu hình build khác nhau, cấu hình build cùng kết quả CI là căn cứ xác nhận phiên bản đang dùng.
+Phiên bản thư viện và cấu hình build được xác định trong các tệp Gradle của thư mục \`android/\`. Khi tài liệu và cấu hình build khác nhau, cấu hình build cùng kết quả CI là căn cứ xác nhận phiên bản đang dùng.
 
 ## Tổ chức kiến trúc
 
-Ứng dụng chia mã nguồn theo tính năng và trách nhiệm. Presentation quản lý Activity, Fragment, Adapter và trạng thái hiển thị. ViewModel tiếp nhận thao tác từ giao diện, điều phối yêu cầu và cung cấp dữ liệu quan sát được. Các lớp repository hoặc service đóng vai trò trung gian giữa ViewModel với nguồn dữ liệu mạng hoặc lưu trữ cục bộ.
+Ứng dụng chia mã nguồn theo tính năng và trách nhiệm. Presentation quản lý Activity, Fragment, Adapter và trạng thái hiển thị. ViewModel tiếp nhận thao tác từ giao diện, điều phối yêu cầu và cung cấp dữ liệu quan sát được. Các lớp repository hoặc service kết nối ViewModel với nguồn dữ liệu mạng hoặc lưu trữ cục bộ.
 
-Các nhóm package chính gồm xác thực, quan hệ xã hội, hội thoại, tin nhắn, thành phần nền tảng và thành phần dùng chung. Khi bổ sung tính năng, mã nguồn nên được đặt trong nhóm có cùng trách nhiệm để việc kiểm tra và bảo trì thuận lợi.
+Các nhóm package chính gồm xác thực, quan hệ xã hội, hội thoại, tin nhắn, thành phần nền tảng và thành phần dùng chung. Khi bổ sung tính năng, mã nguồn được đặt trong nhóm có cùng trách nhiệm để việc kiểm tra và bảo trì thuận lợi.
 
 ## Điều hướng và giao diện
 
@@ -43,40 +43,40 @@ Các thành phần giao diện dùng lại cần có mục đích rõ ràng và 
 
 ## Kết nối Backend
 
-Retrofit và OkHttp thực hiện các yêu cầu REST. Địa chỉ API được cấu hình theo môi trường thông qua Gradle properties, biến môi trường hoặc `local.properties`. Khi chạy trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để truy cập Backend đang chạy trên máy phát triển.
+Retrofit và OkHttp thực hiện các yêu cầu REST. Địa chỉ API được cấu hình theo môi trường thông qua Gradle properties, biến môi trường hoặc \`local.properties\`. Khi chạy trên Android Emulator, địa chỉ \`10.0.2.2\` được dùng để truy cập Backend đang chạy trên máy phát triển.
 
-Các yêu cầu cần mang access token theo cơ chế xác thực mà Backend cung cấp. Việc làm mới token và xử lý phiên hết hạn cần được tập trung để các màn hình dùng chung một quy trình xác thực.
+Các yêu cầu mang access token theo cơ chế xác thực mà Backend cung cấp. Việc làm mới token và xử lý phiên hết hạn được tập trung để các màn hình sử dụng chung quy trình xác thực.
 
 ## Nhận tin nhắn thời gian thực
 
-Ứng dụng sử dụng OkHttp WebSocket để kết nối đến endpoint `/ws/conversations`. Access token được gửi trong tiêu đề Authorization của yêu cầu nâng cấp kết nối. Khi mở hội thoại, ứng dụng gửi lệnh đăng ký với mã hội thoại; Backend kiểm tra quyền thành viên dựa trên Principal đã xác thực.
+Ứng dụng sử dụng OkHttp WebSocket để kết nối đến endpoint \`/ws/conversations\`. Access token được gửi trong tiêu đề Authorization của yêu cầu nâng cấp kết nối. Khi mở hội thoại, ứng dụng gửi lệnh đăng ký với mã hội thoại; Backend kiểm tra quyền thành viên dựa trên Principal đã xác thực.
 
 Sự kiện nhận được có phiên bản cấu trúc và mã hội thoại. Ứng dụng kiểm tra những trường này trước khi cập nhật trạng thái hiển thị. Khi kết nối gián đoạn, client thử kết nối lại với khoảng chờ tăng dần. Sau khi kết nối thành công, ứng dụng đăng ký lại hội thoại và tải lịch sử gần nhất qua REST để đối chiếu dữ liệu.
 
-Kết nối cần tuân theo vòng đời màn hình và phiên đăng nhập. Khi người dùng rời khỏi hội thoại hoặc phiên xác thực thay đổi, thành phần quản lý kết nối cần hủy đăng ký và giải phóng tài nguyên tương ứng. Các kiểm thử cần xác nhận hành vi kết nối lại, sự kiện trùng lặp và phục hồi dữ liệu khi thiết bị ngoại tuyến.
+Kết nối tuân theo vòng đời màn hình và phiên đăng nhập. Khi người dùng rời khỏi hội thoại hoặc phiên xác thực thay đổi, thành phần quản lý kết nối hủy đăng ký và giải phóng tài nguyên. Các kiểm thử xác nhận hành vi kết nối lại, sự kiện trùng lặp và phục hồi dữ liệu khi thiết bị ngoại tuyến.
 
 ## Build và kiểm thử
 
-Mở thư mục `android/` bằng Android Studio để đồng bộ Gradle, cấu hình thiết bị và chạy ứng dụng. Bộ kiểm thử JVM nằm trong `app/src/test/`; kiểm thử instrumentation nằm trong `app/src/androidTest/`.
+Mở thư mục \`android/\` bằng Android Studio để đồng bộ Gradle, cấu hình thiết bị và chạy ứng dụng. Bộ kiểm thử JVM nằm trong \`app/src/test/\`; kiểm thử instrumentation nằm trong \`app/src/androidTest/\`.
 
 Chạy unit test và tạo debug APK bằng Gradle wrapper:
 
-```bash
+\`\`\`bash
 ./gradlew testDebugUnitTest assembleDebug
-```
+\`\`\`
 
 Chạy kiểm thử instrumentation trên thiết bị hoặc trình giả lập đã kết nối:
 
-```bash
+\`\`\`bash
 ./gradlew connectedAndroidTest
-```
+\`\`\`
 
 GitHub Actions kiểm tra unit test JVM và tạo debug APK theo workflow hiện hành. Kết quả CI được ghi trong Hồ sơ diễn tiến, kèm revision và workflow run tương ứng; tham khảo [Danh mục hồ sơ cập nhật](../records/updates/README.md) khi cần đối chiếu trạng thái theo thời điểm.
 
 ## Cấu hình môi trường
 
-Các thông tin như API base URL, Google Web Client ID và khóa dịch vụ bên ngoài được cấu hình riêng theo môi trường phát triển. Tệp `local.properties` và thông tin xác thực của dự án Firebase thuộc cấu hình cục bộ. Giá trị thay thế do CI cung cấp chỉ phục vụ build và kiểm thử, không được dùng làm thông tin xác thực cho bản phát hành.
+API base URL, Google Web Client ID và khóa dịch vụ bên ngoài được cấu hình theo môi trường phát triển. Tệp \`local.properties\` và thông tin xác thực của dự án Firebase thuộc cấu hình cục bộ. Giá trị thay thế do CI cung cấp chỉ phục vụ build và kiểm thử, không được dùng làm thông tin xác thực cho bản phát hành.
 
 ## Tài liệu liên quan
 
-[Tài liệu chức năng và nghiệp vụ](../business/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Hướng dẫn kiểm thử](../development/TESTING.md) trình bày các lệnh kiểm thử cho cả hai nền tảng.
+[Tài liệu chức năng và nghiệp vụ](../business/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [Danh mục API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) trình bày ứng dụng di động Flutter. [Hướng dẫn kiểm thử](../development/TESTING.md) trình bày các lệnh kiểm thử cho Backend và hai ứng dụng di động.

@@ -4,7 +4,7 @@ Tài liệu của dự án được chia thành tài liệu nền tảng và H�
 
 ## Tài liệu kỹ thuật
 
-Nhóm [Tài liệu kỹ thuật](technical/README.md) giải thích cách hệ thống được xây dựng, kết nối và vận hành. Nội dung gồm kiến trúc Backend và Android, ranh giới miền nghiệp vụ, hợp đồng API, cấu trúc dữ liệu, giao tiếp thời gian thực, cấu hình, build, kiểm thử và tiêu chuẩn mã nguồn.
+Nhóm [Tài liệu kỹ thuật](technical/README.md) giải thích cách Backend, Android Native và Flutter được xây dựng, kết nối và vận hành. Nội dung gồm kiến trúc, ranh giới miền nghiệp vụ, hợp đồng API, cấu trúc dữ liệu, giao tiếp thời gian thực, cấu hình, build, kiểm thử và tiêu chuẩn mã nguồn.
 
 ## Tài liệu chức năng và nghiệp vụ
 
@@ -12,19 +12,19 @@ Nhóm [Tài liệu chức năng và nghiệp vụ](business/README.md) trình b�
 
 ## Hồ sơ diễn tiến
 
-Nhóm [Hồ sơ diễn tiến](records/README.md) lưu kế hoạch, danh sách kiểm tra, ghi chú, cập nhật, lỗi, báo cáo và phát hành. Mỗi hồ sơ có phiên bản, ngày trong tên file, thời điểm cập nhật trong nội dung và bằng chứng tương ứng. Hồ sơ cũ được giữ nguyên; cập nhật mới tạo hồ sơ mới.
+Nhóm [Hồ sơ diễn tiến](records/README.md) lưu kế hoạch, danh sách kiểm tra, ghi chú, cập nhật, lỗi, báo cáo và phát hành. Mỗi hồ sơ có phiên bản, ngày trong tên file, thời điểm cập nhật trong nội dung và bằng chứng. Hồ sơ lịch sử được bảo toàn; cập nhật mới tạo hồ sơ mới.
 
 ## Danh mục trạng thái
 
-[Danh mục trạng thái hệ thống](status/README.md) dẫn đến những hồ sơ cập nhật gần nhất của Backend, Android, nhắn tin thời gian thực, CI và các hạng mục còn lại.
+[Danh mục trạng thái hệ thống](status/README.md) dẫn đến những hồ sơ cập nhật gần nhất của Backend, Android Native, Flutter, nhắn tin thời gian thực, CI và các hạng mục còn lại.
 
 ## Hướng dẫn chuẩn bị môi trường
 
-[Yêu cầu môi trường](getting-started/ENVIRONMENT_REQUIREMENTS.md) liệt kê công cụ và phiên bản cần có. [Thiết lập môi trường](getting-started/DEVELOPMENT_SETUP.md) hướng dẫn cài đặt và khởi chạy Backend cùng Android. [Hướng dẫn dành cho thành viên mới](getting-started/NEWCOMER_GUIDE.md) giới thiệu cấu trúc repository và quy trình làm việc.
+[Yêu cầu môi trường](getting-started/ENVIRONMENT_REQUIREMENTS.md) liệt kê công cụ và phiên bản cần có. [Thiết lập môi trường](getting-started/DEVELOPMENT_SETUP.md) hướng dẫn cài đặt và khởi chạy Backend cùng hai ứng dụng di động. [Hướng dẫn dành cho thành viên mới](getting-started/NEWCOMER_GUIDE.md) giới thiệu cấu trúc repository và quy trình làm việc.
 
 ## Hướng dẫn tham gia dự án
 
-[Hướng dẫn bắt đầu](../GETTING_STARTED.md) trình bày cách chuẩn bị môi trường và chạy ứng dụng. [Hướng dẫn đóng góp](../CONTRIBUTING.md) giải thích cách đề xuất thay đổi, quy trình rà soát mã nguồn và nguyên tắc làm việc chung. [Hướng dẫn đồng bộ repository](../GIT_PUSH_GUIDE.md) mô tả quy trình kiểm tra và đẩy thay đổi.
+[Hướng dẫn bắt đầu](../GETTING_STARTED.md) trình bày cách chuẩn bị môi trường và chạy ứng dụng. [Hướng dẫn đóng góp](../CONTRIBUTING.md) giải thích cách đề xuất thay đổi, quy trình rà soát mã nguồn và nguyên tắc làm việc. [Hướng dẫn đồng bộ repository](../GIT_PUSH_GUIDE.md) mô tả quy trình kiểm tra và đẩy thay đổi.
 
 ## Nguyên tắc bảo trì
 
@@ -32,4 +32,4 @@ Nhóm [Hồ sơ diễn tiến](records/README.md) lưu kế hoạch, danh sách 
 
 ## Tài liệu lưu trữ
 
-Thư mục [Lưu trữ](archive/README.md) giữ những nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo lịch sử. Khi sử dụng một hồ sơ cũ, cần đối chiếu revision, ngày ghi nhận và bằng chứng trong hồ sơ đó.
+Thư mục [Lưu trữ](archive/README.md) giữ những nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo lịch sử. Khi sử dụng hồ sơ cũ, cần đối chiếu revision, ngày ghi nhận và bằng chứng trong hồ sơ đó.

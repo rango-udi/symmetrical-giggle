@@ -1,6 +1,6 @@
 # Hướng dẫn phát triển trên Windows
 
-Nhóm tài liệu này hướng dẫn chạy dự án trên Windows bằng PowerShell. Các tập lệnh trong repository có phiên bản PowerShell để khởi chạy Backend, kiểm tra dịch vụ và chạy kiểm thử đầu cuối.
+Nhóm tài liệu này hướng dẫn chạy dự án trên Windows bằng PowerShell. Các tập lệnh trong repository có phiên bản PowerShell để khởi chạy Backend, kiểm tra dịch vụ và chạy kiểm thử đầu cuối. Flutter sử dụng Flutter CLI trên PowerShell.
 
 ## Các hướng dẫn hiện có
 
@@ -8,7 +8,17 @@ Nhóm tài liệu này hướng dẫn chạy dự án trên Windows bằng Power
 
 ## Bắt đầu trên Windows
 
-Mở PowerShell tại thư mục gốc repository. Tạo `backend/.env` từ tệp mẫu, điền thông tin dành cho máy phát triển rồi chạy `./scripts/start-dev.ps1`. Có thể dùng `./scripts/health-check.ps1` để kiểm tra các dịch vụ và `./scripts/stop-dev.ps1` để dừng môi trường.
+Mở PowerShell tại thư mục gốc repository. Tạo \`backend/.env\` từ tệp mẫu, điền thông tin dành cho máy phát triển rồi chạy \`./scripts/start-dev.ps1\`. Có thể dùng \`./scripts/health-check.ps1\` để kiểm tra các dịch vụ và \`./scripts/stop-dev.ps1\` để dừng môi trường.
+
+Để chạy Flutter, cài Flutter Stable 3.50.2, thêm thư mục \`bin\` của Flutter SDK vào PATH và chạy:
+
+\`\`\`powershell
+Set-Location flutter
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+\`\`\`
 
 ## Các tiện ích hỗ trợ
 
