@@ -14,6 +14,7 @@ on:
     paths:
       - "backend/**"
       - "scripts/run-e2e.sh"
+      - "scripts/run-realtime-multi-instance-e2e.sh"
       - "scripts/lib-dev-scripts.sh"
       - ".github/workflows/backend-e2e-ci.yml"
 
