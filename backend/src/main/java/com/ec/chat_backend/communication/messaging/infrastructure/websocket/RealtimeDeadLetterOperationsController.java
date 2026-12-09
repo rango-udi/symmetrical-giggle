@@ -33,6 +33,9 @@ import org.springframework.web.server.ResponseStatusException;
 @ConditionalOnProperty(prefix = "app.realtime.dlq", name = "operations-enabled", havingValue = "true")
 public class RealtimeDeadLetterOperationsController {
 
+    /** Minimum length for the dedicated operations credential in UTF-8 bytes. */
+    private static final int MIN_OPERATIONS_TOKEN_BYTES = 32;
+
     /** Logger for audited operator actions. */
     private static final Logger log =
             LoggerFactory.getLogger(RealtimeDeadLetterOperationsController.class);
@@ -52,12 +55,15 @@ public class RealtimeDeadLetterOperationsController {
     public RealtimeDeadLetterOperationsController(
             RealtimeDeadLetterOperationsService operationsService,
             @Value("${app.realtime.dlq.operations-token:}") String configuredToken) {
-        if (configuredToken == null || configuredToken.isBlank()) {
+        byte[] tokenBytes = configuredToken == null
+                ? new byte[0]
+                : configuredToken.getBytes(StandardCharsets.UTF_8);
+        if (tokenBytes.length < MIN_OPERATIONS_TOKEN_BYTES) {
             throw new IllegalStateException(
-                    "APP_REALTIME_DLQ_OPERATIONS_TOKEN is required when DLQ operations are enabled");
+                    "APP_REALTIME_DLQ_OPERATIONS_TOKEN must contain at least 32 UTF-8 bytes when DLQ operations are enabled");
         }
         this.operationsService = operationsService;
-        this.operationsToken = configuredToken.getBytes(StandardCharsets.UTF_8);
+        this.operationsToken = tokenBytes;
     }
 
     /**
