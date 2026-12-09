@@ -46,6 +46,11 @@ jobs:
           JWT_SECRET=ci-only-jwt-secret-with-more-than-thirty-two-bytes
           BACKEND_PORT=8081
           SPRING_PROFILES_ACTIVE=local
+          SPRING_MAIL_HOST=localhost
+          SPRING_MAIL_PORT=1025
+          SPRING_MAIL_AUTH=false
+          SPRING_MAIL_STARTTLS_ENABLE=false
+          SPRING_MAIL_STARTTLS_REQUIRED=false
           APP_REALTIME_BROKER_ENABLED=true
           APP_REALTIME_BROKER_INSTANCE_ID=realtime-e2e-a
           APP_REALTIME_OUTBOX_POLL_INTERVAL=PT1S
