@@ -79,4 +79,4 @@ Các thông tin như API base URL, Google Web Client ID và khóa dịch vụ b�
 
 ## Tài liệu liên quan
 
-[Tài liệu chức năng và nghiệp vụ](../business/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Hướng dẫn kiểm thử](../development/testing.md) trình bày các lệnh kiểm thử cho cả hai nền tảng.
+[Tài liệu chức năng và nghiệp vụ](../business/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Hướng dẫn kiểm thử](../development/TESTING.md) trình bày các lệnh kiểm thử cho cả hai nền tảng.

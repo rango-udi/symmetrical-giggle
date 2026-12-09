@@ -82,4 +82,4 @@ API hiện chỉ xem và phát lại bản tin đầu hàng đợi. API chưa cu
 
 ## Tài liệu liên quan
 
-[Nhắn tin thời gian thực](../architecture/realtime-messaging.md) mô tả topology, giao dịch outbox, retry và dead-letter. [Tra cứu biến môi trường](../development/environment-variables.md) mô tả cấu hình bật API và cung cấp khóa vận hành. [Danh mục API](README.md) dẫn đến các nhóm endpoint theo miền chức năng.
+[Nhắn tin thời gian thực](../architecture/REALTIME_MESSAGING_ARCHITECTURE.md) mô tả topology, giao dịch outbox, retry và dead-letter. [Tra cứu biến môi trường](../development/ENVIRONMENT_VARIABLES.md) mô tả cấu hình bật API và cung cấp khóa vận hành. [Danh mục API](README.md) dẫn đến các nhóm endpoint theo miền chức năng.

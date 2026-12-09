@@ -14,7 +14,7 @@ symmetrical-giggle/
 ├── scripts/            # Tập lệnh shell và PowerShell
 ├── CONTRIBUTING.md
 ├── README.md
-├── getting-started.md
+├── GETTING_STARTED.md
 └── LICENSE
 ```
 
@@ -28,4 +28,4 @@ Các tập lệnh chạy trên Windows nằm trong `scripts/`. `start-dev.ps1` k
 
 ## Tìm tài liệu theo mục đích
 
-Tài liệu kỹ thuật nằm trong [docs/technical](../../technical/README.md) và các thư mục chuyên môn. Mô tả chức năng và quy tắc nghiệp vụ nằm trong [docs/business](../../business/README.md). Hướng dẫn thao tác PowerShell nằm trong [Tích hợp PowerShell](integration-guide.md) và [Tra cứu lệnh nhanh](quick-reference.md).
+Tài liệu kỹ thuật nằm trong [docs/technical](../../technical/README.md) và các thư mục chuyên môn. Mô tả chức năng và quy tắc nghiệp vụ nằm trong [docs/business](../../business/README.md). Hướng dẫn thao tác PowerShell nằm trong [Tích hợp PowerShell](POWERSHELL_INTEGRATION.md) và [Tra cứu lệnh nhanh](QUICK_REFERENCE.md).
