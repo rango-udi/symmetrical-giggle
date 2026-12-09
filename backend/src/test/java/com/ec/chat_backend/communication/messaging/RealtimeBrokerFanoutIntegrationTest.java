@@ -9,7 +9,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+
 
 import com.rabbitmq.client.GetResponse;
 import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEvent;
@@ -175,7 +175,7 @@ class RealtimeBrokerFanoutIntegrationTest {
      */
     @Test
     void outboxEventRetriesAfterBrokerConnectionRecovery() {
-        String payload = "{\\"eventId\\":\\"event-recovery-1\\"}";
+        String payload = "{\"eventId\":\"event-recovery-1\"}";
         RealtimeOutboxEventEntity event = new RealtimeOutboxEventEntity(
                 "event-recovery-1",
                 "MESSAGE_CREATED",
