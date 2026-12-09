@@ -8,11 +8,13 @@ import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.GetResponse;
 import com.rabbitmq.client.LongString;
+import com.rabbitmq.client.ReturnListener;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -177,14 +179,26 @@ public class RealtimeDeadLetterOperationsService {
                 }
 
                 channel.queueDeclarePassive(originalQueue);
-                channel.confirmSelect();
-                channel.basicPublish(
-                        "",
-                        originalQueue,
-                        true,
-                        replayProperties(delivery.getProps(), event.eventId(), replayCount + 1),
-                        delivery.getBody());
-                channel.waitForConfirmsOrDie(PUBLISH_CONFIRM_TIMEOUT_MILLIS);
+                AtomicReference<String> returnedMessage = new AtomicReference<>();
+                ReturnListener returnListener = (replyCode, replyText, exchange, routingKey, properties, body) ->
+                        returnedMessage.set(replyText);
+                channel.addReturnListener(returnListener);
+                try {
+                    channel.confirmSelect();
+                    channel.basicPublish(
+                            "",
+                            originalQueue,
+                            true,
+                            replayProperties(delivery.getProps(), event.eventId(), replayCount + 1),
+                            delivery.getBody());
+                    channel.waitForConfirmsOrDie(PUBLISH_CONFIRM_TIMEOUT_MILLIS);
+                    if (returnedMessage.get() != null) {
+                        throw new IllegalStateException(
+                                "The original instance queue rejected the replay; the delivery remains in the dead-letter queue");
+                    }
+                } finally {
+                    channel.removeReturnListener(returnListener);
+                }
 
                 channel.basicAck(deliveryTag, false);
                 acknowledged = true;
@@ -283,7 +297,7 @@ public class RealtimeDeadLetterOperationsService {
                 || event.occurredAt() == null
                 || event.conversationId() == null
                 || event.conversationId().isBlank()
-                || event.schemaVersion() < 1
+                || event.schemaVersion() != 1
                 || event.payload() == null
                 || event.payload().id() == null
                 || event.payload().id().isBlank()
