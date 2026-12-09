@@ -90,26 +90,26 @@ class RealtimeBrokerFanoutIntegrationTest {
      * Dispatches one broker event through two independent instance listeners and handlers.
      */
     @Test
-    void fanoutEventReachesIndependentInstanceListeners() throws Exception {
-        CachingConnectionFactory connectionFactory =
-                new CachingConnectionFactory(RABBITMQ.getHost(), RABBITMQ.getAmqpPort());
-        connectionFactory.setUsername("test-user");
-        connectionFactory.setPassword("test-password");
+    void fanoutEventReachesIndependentBackendInstanceListeners() throws Exception {
+        CachingConnectionFactory firstConnectionFactory = createConnectionFactory();
+        CachingConnectionFactory secondConnectionFactory = createConnectionFactory();
 
         try {
-            RabbitAdmin admin = new RabbitAdmin(connectionFactory);
-            FanoutExchange exchange = new FanoutExchange(
-                    "chat.realtime.events.instance-test." + UUID.randomUUID(),
-                    false,
-                    true);
-            AnonymousQueue firstInstanceQueue = new AnonymousQueue();
-            AnonymousQueue secondInstanceQueue = new AnonymousQueue();
+            RealtimeBrokerConfig brokerConfig = new RealtimeBrokerConfig();
+            RabbitAdmin firstAdmin = new RabbitAdmin(firstConnectionFactory);
+            RabbitAdmin secondAdmin = new RabbitAdmin(secondConnectionFactory);
+            FanoutExchange exchange = brokerConfig.realtimeEventsExchange();
+            Queue firstInstanceQueue = brokerConfig.createInstanceQueue("backend-instance-a");
+            Queue secondInstanceQueue = brokerConfig.createInstanceQueue("backend-instance-b");
 
-            admin.declareExchange(exchange);
-            admin.declareQueue(firstInstanceQueue);
-            admin.declareQueue(secondInstanceQueue);
-            admin.declareBinding(BindingBuilder.bind(firstInstanceQueue).to(exchange));
-            admin.declareBinding(BindingBuilder.bind(secondInstanceQueue).to(exchange));
+            firstAdmin.declareExchange(exchange);
+            secondAdmin.declareExchange(exchange);
+            firstAdmin.declareQueue(firstInstanceQueue);
+            secondAdmin.declareQueue(secondInstanceQueue);
+            firstAdmin.declareBinding(
+                    brokerConfig.realtimeEventsBinding(firstInstanceQueue, exchange));
+            secondAdmin.declareBinding(
+                    brokerConfig.realtimeEventsBinding(secondInstanceQueue, exchange));
 
             MessageRealtimePayload payload = new MessageRealtimePayload(
                     "message-1",
@@ -147,12 +147,16 @@ class RealtimeBrokerFanoutIntegrationTest {
             RealtimeBrokerEventListener secondListener =
                     new RealtimeBrokerEventListener(secondMapper, secondHandler);
 
-            RabbitTemplate template = new RabbitTemplate(connectionFactory);
-            String serializedEvent = "{\"eventId\":\"event-1\"}";
-            template.convertAndSend(exchange.getName(), "", serializedEvent);
+            RabbitTemplate publisher = new RabbitTemplate(firstConnectionFactory);
+            RabbitTemplate firstInstanceConsumer = new RabbitTemplate(firstConnectionFactory);
+            RabbitTemplate secondInstanceConsumer = new RabbitTemplate(secondConnectionFactory);
+            String serializedEvent = "{\\"eventId\\":\\"event-1\\"}";
+            publisher.convertAndSend(exchange.getName(), "", serializedEvent);
 
-            Object firstDelivery = template.receiveAndConvert(firstInstanceQueue.getName(), 5_000);
-            Object secondDelivery = template.receiveAndConvert(secondInstanceQueue.getName(), 5_000);
+            Object firstDelivery = firstInstanceConsumer.receiveAndConvert(
+                    firstInstanceQueue.getName(), 5_000);
+            Object secondDelivery = secondInstanceConsumer.receiveAndConvert(
+                    secondInstanceQueue.getName(), 5_000);
             assertNotNull(firstDelivery);
             assertNotNull(secondDelivery);
 
@@ -161,11 +165,30 @@ class RealtimeBrokerFanoutIntegrationTest {
 
             verify(firstHandler).onMessageEvent(event);
             verify(secondHandler).onMessageEvent(event);
+            assertEquals(
+                    "chat.realtime.events.instance.backend-instance-a",
+                    firstInstanceQueue.getName());
+            assertEquals(
+                    "chat.realtime.events.instance.backend-instance-b",
+                    secondInstanceQueue.getName());
             assertNotEquals(firstInstanceQueue.getName(), secondInstanceQueue.getName());
-
         } finally {
-            connectionFactory.destroy();
+            firstConnectionFactory.destroy();
+            secondConnectionFactory.destroy();
         }
+    }
+
+    /**
+     * Creates a separate RabbitMQ connection to represent one Backend instance.
+     *
+     * @return authenticated connection factory for the Testcontainers broker
+     */
+    private CachingConnectionFactory createConnectionFactory() {
+        CachingConnectionFactory connectionFactory =
+                new CachingConnectionFactory(RABBITMQ.getHost(), RABBITMQ.getAmqpPort());
+        connectionFactory.setUsername("test-user");
+        connectionFactory.setPassword("test-password");
+        return connectionFactory;
     }
 
     /**
@@ -248,7 +271,7 @@ class RealtimeBrokerFanoutIntegrationTest {
             RabbitAdmin admin = new RabbitAdmin(connectionFactory);
             FanoutExchange exchange = config.realtimeEventsExchange();
             DirectExchange deadLetterExchange = config.realtimeEventsDeadLetterExchange();
-            Queue instanceQueue = config.realtimeEventsQueue();
+            Queue instanceQueue = config.createInstanceQueue("backend-dead-letter-test");
             Queue deadLetterQueue = config.realtimeEventsDeadLetterQueue();
 
             admin.declareExchange(exchange);
