@@ -26,4 +26,4 @@ Khi có tin nhắn mới, ứng dụng nhận sự kiện qua kết nối thời
 
 Người dùng có thể xem trạng thái gửi, trạng thái đã nhận hoặc đã đọc theo dữ liệu mà hệ thống ghi nhận. Thông tin hiện diện cung cấp dấu hiệu về trạng thái kết nối của người dùng khác. Với hội thoại nhóm, thành viên có thể xem thông tin nhóm và thực hiện những thao tác quản lý được cấp quyền.
 
-Các hành trình trên mô tả luồng sử dụng ở mức sản phẩm. Điều kiện chi tiết, quyền của từng vai trò và trạng thái dữ liệu được trình bày trong [quy tắc nghiệp vụ](business-rules.md).
+Các hành trình trên mô tả luồng sử dụng ở mức sản phẩm. Điều kiện chi tiết, quyền của từng vai trò và trạng thái dữ liệu được trình bày trong [quy tắc nghiệp vụ](BUSINESS_RULES.md).
