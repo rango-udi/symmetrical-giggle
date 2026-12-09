@@ -168,11 +168,11 @@ class RealtimeBrokerFanoutIntegrationTest {
 publisher.convertAndSend(RealtimeBrokerConfig.EXCHANGE_NAME, "", "{\"eventId\":\"event-1\"}");
 
             assertTrue(
-                    "The first Backend instance did not receive the fan-out event",
-                    firstInstanceReceived.await(5, TimeUnit.SECONDS));
+                    firstInstanceReceived.await(5, TimeUnit.SECONDS),
+                    "The first Backend instance did not receive the fan-out event");
             assertTrue(
-                    "The second Backend instance did not receive the fan-out event",
-                    secondInstanceReceived.await(5, TimeUnit.SECONDS));
+                    secondInstanceReceived.await(5, TimeUnit.SECONDS),
+                    "The second Backend instance did not receive the fan-out event");
         } finally {
             secondInstance.close();
             firstInstance.close();
