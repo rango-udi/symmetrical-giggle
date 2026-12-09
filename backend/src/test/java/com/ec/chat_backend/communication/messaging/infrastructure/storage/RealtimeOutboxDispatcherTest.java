@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -101,6 +102,27 @@ class RealtimeOutboxDispatcherTest {
         Duration retryDelay = Duration.between(beforeDispatch, event.getAvailableAt());
         assertTrue(retryDelay.toMillis() >= 900);
         assertTrue(retryDelay.toMillis() <= 2_000);
+    }
+
+    /**
+     * Schedules a retry when RabbitMQ rejects or times out the publisher confirmation.
+     */
+    @Test
+    void publisherConfirmationFailureSchedulesRetry() {
+        RabbitOperations operations = mock(RabbitOperations.class);
+        doThrow(new IllegalStateException("publisher confirmation timed out"))
+                .when(operations).waitForConfirmsOrDie(5_000L);
+        when(rabbitTemplate.invoke(any(RabbitOperations.OperationsCallback.class)))
+                .thenAnswer(invocation -> {
+                    RabbitOperations.OperationsCallback<?> callback = invocation.getArgument(0);
+                    return callback.doInRabbit(operations);
+                });
+
+        dispatcher.dispatchPendingEvents();
+
+        assertEquals(1, event.getAttempts());
+        assertEquals("publisher confirmation timed out", event.getLastError());
+        assertNull(event.getPublishedAt());
     }
 
     /**
