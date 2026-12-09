@@ -9,7 +9,7 @@ git clone <repository-url>
 cd symmetrical-giggle
 ```
 
-Danh sách công cụ cần chuẩn bị được trình bày trong [Yêu cầu môi trường](requirements.md). Hướng dẫn dành cho thành viên mới nằm trong [Hướng dẫn bắt đầu dành cho thành viên mới](newcomer-guide.md).
+Danh sách công cụ cần chuẩn bị được trình bày trong [Yêu cầu môi trường](REQUIREMENTS.md). Hướng dẫn dành cho thành viên mới nằm trong [Hướng dẫn bắt đầu dành cho thành viên mới](NEWCOMER_GUIDE.md).
 
 ## Cấu hình Backend
 
