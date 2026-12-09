@@ -53,7 +53,7 @@ Bộ kiểm thử cần phân biệt rõ kiểm thử đơn vị với kiểm th
 
 Kiểm thử `RealtimeMultiInstanceEndToEndTests` chỉ được thực thi khi có biến `REALTIME_SECOND_BASE_URL`; vì vậy bộ E2E một tiến trình tiếp tục kiểm tra các luồng HTTP thông thường, còn job nhiều tiến trình cung cấp địa chỉ Backend thứ hai để kích hoạt kịch bản này. Kiểm thử chạy hai tiến trình Backend độc lập trên hai cổng HTTP, cùng kết nối một PostgreSQL và một RabbitMQ. Mỗi tiến trình dùng `APP_REALTIME_BROKER_INSTANCE_ID` riêng. Kịch bản xác nhận một sự kiện được chuyển đến cả hai WebSocket session cùng đăng ký hội thoại, sau đó xác nhận từng tiến trình chỉ gửi sự kiện đến subscription cục bộ tương ứng.
 
-Chạy từ thư mục gốc repository bằng lệnh:
+Tập lệnh hiện hỗ trợ Linux, macOS và WSL; repository chưa có phiên bản PowerShell tương ứng. Chạy từ thư mục gốc repository bằng lệnh:
 
 ```bash
 bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300
