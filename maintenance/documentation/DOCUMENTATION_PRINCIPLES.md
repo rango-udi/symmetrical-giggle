@@ -6,21 +6,21 @@ Trang này hội tụ các nguyên tắc biên soạn và bảo trì tài liệu
 
 ## Nguyên tắc về nội dung và cách viết
 
-[Phân tách tài liệu kỹ thuật và tài liệu chức năng, nghiệp vụ](technical-and-functional-documents.md) quy định cách mô tả hệ thống từ góc nhìn kỹ thuật và góc nhìn người sử dụng.
+[Phân tách tài liệu kỹ thuật và tài liệu chức năng, nghiệp vụ](TECHNICAL_AND_FUNCTIONAL_DOCUMENTS.md) quy định cách mô tả hệ thống từ góc nhìn kỹ thuật và góc nhìn người sử dụng.
 
-[Ngôn ngữ và cách diễn đạt](language-and-writing.md) quy định tiếng Việt cho nội dung Markdown, tiếng Anh cho các thành phần nằm ngoài phần diễn giải, cùng cách viết văn xuôi rõ ràng, gần gũi và dễ hiểu.
+[Ngôn ngữ và cách diễn đạt](LANGUAGE_AND_WRITING.md) quy định tiếng Việt cho nội dung Markdown, tiếng Anh cho các thành phần nằm ngoài phần diễn giải, cùng cách viết văn xuôi rõ ràng, gần gũi và dễ hiểu.
 
-[Cấu trúc và phạm vi tài liệu](document-structure-and-scope.md) quy định mỗi file tập trung vào một chủ đề, tên file phản ánh đúng nội dung và các phần được sắp xếp theo trình tự hợp lý.
+[Cấu trúc và phạm vi tài liệu](DOCUMENT_STRUCTURE_AND_SCOPE.md) quy định mỗi file tập trung vào một chủ đề, tên file phản ánh đúng nội dung và các phần được sắp xếp theo trình tự hợp lý.
 
 ## Nguyên tắc về phân loại và tham chiếu
 
-[Tài liệu nền tảng và Hồ sơ diễn tiến](stable-documents-and-evolution-records.md) quy định cách phân biệt tài liệu ổn định với kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành gắn với thời điểm.
+[Tài liệu nền tảng và Hồ sơ diễn tiến](STABLE_DOCUMENTS_AND_EVOLUTION_RECORDS.md) quy định cách phân biệt tài liệu ổn định với kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành gắn với thời điểm.
 
-[Liên kết và tham chiếu tài liệu](document-links.md) quy định mọi chỗ nhắc đến một tài liệu cụ thể cần có hyperlink trực tiếp đến tài liệu đó.
+[Liên kết và tham chiếu tài liệu](DOCUMENT_LINKS.md) quy định mọi chỗ nhắc đến một tài liệu cụ thể cần có hyperlink trực tiếp đến tài liệu đó.
 
 ## Quy trình áp dụng và kiểm tra
 
-Các nguyên tắc được áp dụng theo [quy trình quản lý vòng đời tài liệu](documentation-lifecycle.md). Trước khi công bố, người thực hiện đối chiếu [danh sách kiểm tra chất lượng tài liệu](documentation-review-checklist.md), ghi rõ các mục chưa đạt hoặc chưa kiểm chứng và cập nhật trang danh mục liên quan.
+Các nguyên tắc được áp dụng theo [quy trình quản lý vòng đời tài liệu](DOCUMENTATION_LIFECYCLE.md). Trước khi công bố, người thực hiện đối chiếu [danh sách kiểm tra chất lượng tài liệu](DOCUMENTATION_REVIEW_CHECKLIST.md), ghi rõ các mục chưa đạt hoặc chưa kiểm chứng và cập nhật trang danh mục liên quan.
 
 ## Cách duy trì bộ nguyên tắc
 
