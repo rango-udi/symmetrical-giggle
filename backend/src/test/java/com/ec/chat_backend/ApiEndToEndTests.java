@@ -23,6 +23,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.context.annotation.Import;
 import com.ec.chat_backend.identity.user.application.service.UserAccountApplicationService;
 import com.ec.chat_backend.communication.messaging.infrastructure.repository.RealtimeOutboxJpaRepository;
+import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEventPublisher;
+import com.ec.chat_backend.communication.messaging.domain.model.Message;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.net.URLEncoder;
@@ -50,6 +54,13 @@ class ApiEndToEndTests {
 
     @Autowired
     private RealtimeOutboxJpaRepository realtimeOutboxRepository;
+
+    @Autowired
+    private MessageRealtimeEventPublisher realtimeEventPublisher;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
     @LocalServerPort
     private int port;
 
@@ -60,6 +71,26 @@ class ApiEndToEndTests {
     @BeforeEach
     void initClient() {
         this.restTemplate = new TestRestTemplateCompat("http://localhost:" + port, objectMapper);
+    }
+
+    /**
+     * Confirms that an outbox event participates in and rolls back with its owning transaction.
+     */
+    @Test
+    void realtimeOutboxEventRollsBackWithOwningTransaction() {
+        long countBefore = realtimeOutboxRepository.count();
+        TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+
+        assertThrows(IllegalStateException.class, () -> transactionTemplate.execute(status -> {
+            realtimeEventPublisher.publishCreated(new Message(
+                    "conversation-rollback",
+                    "sender-rollback",
+                    "This event must be rolled back",
+                    "client-rollback"));
+            throw new IllegalStateException("force transaction rollback");
+        }));
+
+        assertEquals(countBefore, realtimeOutboxRepository.count());
     }
 
     @Test
