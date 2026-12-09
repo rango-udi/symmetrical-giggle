@@ -35,7 +35,7 @@ flutter pub get
 flutter run
 \`\`\`
 
-Ứng dụng Flutter hiện có scaffold giao diện và Android host. Tài liệu cấu trúc, cấu hình và kiểm thử nằm trong [Tài liệu kỹ thuật Flutter](docs/flutter/FLUTTER_DESIGN.md).
+Ứng dụng Flutter hiện có scaffold giao diện và Android host. Tài liệu cấu trúc, cấu hình và kiểm thử nằm trong [Tài liệu kỹ thuật Flutter](docs/flutter/FLUTTER_ANDROID_DESIGN.md).
 
 ## Kiến trúc và trạng thái triển khai
 

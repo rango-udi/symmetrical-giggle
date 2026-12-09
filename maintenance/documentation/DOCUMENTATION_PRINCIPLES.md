@@ -10,13 +10,13 @@ Trang này hội tụ các nguyên tắc biên soạn và bảo trì tài liệu
 
 [Ngôn ngữ và cách diễn đạt](LANGUAGE_AND_WRITING.md) quy định tiếng Việt cho nội dung Markdown, tiếng Anh cho các thành phần nằm ngoài phần diễn giải, cùng cách viết văn xuôi rõ ràng, gần gũi và dễ hiểu.
 
-[Cấu trúc và phạm vi tài liệu](document-structure-and-scope.md) quy định mỗi file tập trung vào một chủ đề, tên file phản ánh đúng nội dung và các phần được sắp xếp theo trình tự hợp lý.
+[Cấu trúc và phạm vi tài liệu](DOCUMENT_STRUCTURE_AND_SCOPE.md) quy định mỗi file tập trung vào một chủ đề, tên file phản ánh đúng nội dung và các phần được sắp xếp theo trình tự hợp lý.
 
 ## Nguyên tắc về phân loại và tham chiếu
 
 [Tài liệu nền tảng và Hồ sơ diễn tiến](STABLE_DOCUMENTS_AND_EVOLUTION_RECORDS.md) quy định cách phân biệt tài liệu ổn định với kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành gắn với thời điểm.
 
-[Liên kết và tham chiếu tài liệu](document-links.md) quy định mọi chỗ nhắc đến một tài liệu cụ thể cần có hyperlink trực tiếp đến tài liệu đó.
+[Liên kết và tham chiếu tài liệu](DOCUMENT_LINKS.md) quy định mọi chỗ nhắc đến một tài liệu cụ thể cần có hyperlink trực tiếp đến tài liệu đó.
 
 ## Quy trình áp dụng và kiểm tra
 

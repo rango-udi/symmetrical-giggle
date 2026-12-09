@@ -35,4 +35,4 @@ Tệp đính kèm, ảnh đại diện và hình nền do người dùng tải l
 
 ## Tài liệu liên quan
 
-[Tổng quan kiến trúc](ARCHITECTURE_OVERVIEW.md) mô tả trách nhiệm của Backend và hai ứng dụng di động. [Tài liệu kỹ thuật Android](../android/ANDROID_DESIGN.md) trình bày ứng dụng Android Native. [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) trình bày ứng dụng Flutter. [Kiến trúc phân lớp Backend](LAYERED_ARCHITECTURE.md) giải thích trách nhiệm của các lớp xử lý.
+[Tổng quan kiến trúc](ARCHITECTURE_OVERVIEW.md) mô tả trách nhiệm của Backend và hai ứng dụng di động. [Tài liệu kỹ thuật Android](../android/ANDROID_ANDROID_DESIGN.md) trình bày ứng dụng Android Native. [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_ANDROID_DESIGN.md) trình bày ứng dụng Flutter. [Kiến trúc phân lớp Backend](LAYERED_ARCHITECTURE.md) giải thích trách nhiệm của các lớp xử lý.

@@ -11,7 +11,7 @@ Hồ sơ quyết định kiến trúc ghi lại những lựa chọn ảnh hư�
 | Mã | Nội dung | Trạng thái |
 |---|---|---|
 | [ADR-0001](ADR-0001-modular-monolith.md) | Duy trì Backend theo kiến trúc nguyên khối mô-đun | Đã chấp thuận |
-| [ADR-0002](ADR-0002-realtime-messaging.md) | Sử dụng WebSocket có xác thực để phân phối sự kiện thời gian thực | Đã chấp thuận; triển khai đang tiếp tục hoàn thiện |
+| [ADR-0002](ADR-0002-REALTIME_MESSAGING_ARCHITECTURE.md) | Sử dụng WebSocket có xác thực để phân phối sự kiện thời gian thực | Đã chấp thuận; triển khai đang tiếp tục hoàn thiện |
 | [ADR-0003](ADR-0003-realtime-transactional-outbox.md) | Dùng transactional outbox và RabbitMQ fan-out cho phân phối sự kiện liên tiến trình | Đã chấp thuận; kiểm thử tích hợp đã đạt, kiểm chứng production còn chờ |
 | [ADR-0004](ADR-0004-multi-client-application-architecture.md) | Duy trì Android Native và Flutter như hai client di động dùng chung Backend | Đã chấp thuận |
 
