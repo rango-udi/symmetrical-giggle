@@ -57,6 +57,8 @@ Queue của mỗi instance là tạm thời. Instance khởi động lại hoặ
 
 Mỗi Backend instance xử lý sự kiện từ queue riêng. Khi payload có JSON sai định dạng hoặc envelope thiếu trường bắt buộc, listener từ chối sự kiện ngay vì việc gửi lại cùng dữ liệu không thể khắc phục lỗi. Khi quá trình chuyển sự kiện đến WebSocket session gặp lỗi tạm thời, ngoại lệ được truyền về listener container để áp dụng chính sách thử lại.
 
+Trước khi phân phối, listener xác minh envelope dùng `schemaVersion = 1`, `eventType` thuộc ba loại `MESSAGE_CREATED`, `MESSAGE_UPDATED` hoặc `MESSAGE_DELETED`, mã tin nhắn có giá trị, mã hội thoại trong payload trùng với envelope và phiên bản tin nhắn là số không âm. Envelope có phiên bản, loại sự kiện hoặc dữ liệu payload chưa được hỗ trợ sẽ bị reject và chuyển vào DLQ. Android áp dụng cùng giới hạn phiên bản và loại sự kiện trước khi ánh xạ dữ liệu.
+
 Listener container thực hiện tối đa năm lần xử lý cho một lần nhận, với khoảng chờ tăng dần từ một giây, hệ số nhân hai và giới hạn mười giây. Khi hết số lần thử, RabbitMQ nhận lệnh reject không requeue và chuyển bản tin sang durable dead-letter exchange `chat.realtime.events.dlx`, sau đó lưu trong queue `chat.realtime.events.dead`. Queue này giữ lại sự kiện để vận hành viên kiểm tra nguyên nhân và quyết định cách phát lại.
 
 Sự kiện ở dead-letter queue cần được đối chiếu với trạng thái message và event ID trước khi phát lại, vì một số Backend instance khác có thể đã xử lý thành công cùng sự kiện. Cơ chế này giới hạn vòng lặp nhận lại liên tục và giữ bằng chứng cho các trường hợp phân phối chưa thành công.
