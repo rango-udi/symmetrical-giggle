@@ -8,7 +8,7 @@ Danh sách này được dùng khi tạo mới, biên tập hoặc bảo trì t�
 - [ ] Kiểm tra tài liệu hiện có để tránh tạo nội dung trùng lặp.
 - [ ] Phân loại đúng tài liệu kỹ thuật, tài liệu chức năng và nghiệp vụ, tài liệu nền tảng hoặc Hồ sơ diễn tiến.
 - [ ] Xác định nguồn căn cứ: mã nguồn, cấu hình, migration, kiểm thử, quyết định đã duyệt hoặc quy trình nghiệp vụ.
-- [ ] Tách chủ đề độc lập thành tài liệu riêng và liên kết giữa các trang có liên quan.
+- [ ] Tách chủ đề độc lập thành tài liệu tương ứng và liên kết giữa các trang có liên quan.
 
 ## Ngôn ngữ và biên soạn
 
