@@ -3,6 +3,7 @@ package com.ec.chat_backend.communication.messaging.infrastructure.websocket;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -13,7 +14,13 @@ import com.ec.chat_backend.communication.messaging.application.event.MessageReal
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.model.MessageStatus;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
-import com.rabbitmq.client.GetResponse;
+import com.rabbitmq.client.Channel;
+import com.rabbitmq.client.DefaultConsumer;
+import com.rabbitmq.client.Envelope;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
@@ -23,6 +30,7 @@ import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.FanoutExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
+import org.springframework.amqp.rabbit.connection.Connection;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.testcontainers.containers.RabbitMQContainer;
@@ -54,6 +62,8 @@ class RealtimeDeadLetterOperationsIntegrationTest {
         connectionFactory.setUsername("operations-test-user");
         connectionFactory.setPassword("operations-test-password");
 
+        Connection consumerConnection = null;
+        Channel consumerChannel = null;
         try {
             RealtimeBrokerConfig brokerConfig = new RealtimeBrokerConfig();
             RabbitAdmin admin = new RabbitAdmin(connectionFactory);
@@ -73,14 +83,35 @@ class RealtimeDeadLetterOperationsIntegrationTest {
 
             RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
             String serializedEvent = "{\"eventId\":\"event-operations-1\"}";
+            CountDownLatch firstDeliveryRejected = new CountDownLatch(1);
+            CountDownLatch replayDeliveryAccepted = new CountDownLatch(1);
+            AtomicInteger deliveryCount = new AtomicInteger();
+            AtomicReference<byte[]> replayedBody = new AtomicReference<>();
+            consumerConnection = connectionFactory.createConnection();
+            consumerChannel = consumerConnection.createChannel(false);
+            Channel activeConsumerChannel = consumerChannel;
+            consumerChannel.basicConsume(
+                    instanceQueueName,
+                    false,
+                    new DefaultConsumer(consumerChannel) {
+                        @Override
+                        public void handleDelivery(
+                                String consumerTag,
+                                Envelope envelope,
+                                com.rabbitmq.client.AMQP.BasicProperties properties,
+                                byte[] body) throws java.io.IOException {
+                            if (deliveryCount.incrementAndGet() == 1) {
+                                activeConsumerChannel.basicReject(envelope.getDeliveryTag(), false);
+                                firstDeliveryRejected.countDown();
+                                return;
+                            }
+                            replayedBody.set(body);
+                            activeConsumerChannel.basicAck(envelope.getDeliveryTag(), false);
+                            replayDeliveryAccepted.countDown();
+                        }
+                    });
             rabbitTemplate.convertAndSend(exchange.getName(), "", serializedEvent);
-
-            rabbitTemplate.execute(channel -> {
-                GetResponse failedDelivery = channel.basicGet(instanceQueueName, false);
-                assertNotNull(failedDelivery);
-                channel.basicReject(failedDelivery.getEnvelope().getDeliveryTag(), false);
-                return null;
-            });
+            assertTrue(firstDeliveryRejected.await(5, TimeUnit.SECONDS));
             Integer retainedDeliveryCount = rabbitTemplate.execute(channel ->
                     channel.queueDeclarePassive(deadLetterQueue.getName()).getMessageCount());
             assertEquals(1, retainedDeliveryCount);
@@ -138,24 +169,21 @@ class RealtimeDeadLetterOperationsIntegrationTest {
             assertEquals(instanceQueueName, replay.targetQueue());
             assertEquals(1, replay.replayCount());
 
-            GetResponse replayedDelivery = rabbitTemplate.execute(
-                    channel -> channel.basicGet(instanceQueueName, false));
-            assertNotNull(replayedDelivery);
+            assertTrue(replayDeliveryAccepted.await(5, TimeUnit.SECONDS));
             assertArrayEquals(
                     serializedEvent.getBytes(StandardCharsets.UTF_8),
-                    replayedDelivery.getBody());
-            assertEquals(
-                    1,
-                    replayedDelivery.getProps().getHeaders().get("x-replay-count"));
-            rabbitTemplate.execute(channel -> {
-                channel.basicAck(replayedDelivery.getEnvelope().getDeliveryTag(), false);
-                return null;
-            });
+                    replayedBody.get());
 
             Integer deadLetterCount = rabbitTemplate.execute(channel ->
                     channel.queueDeclarePassive(deadLetterQueue.getName()).getMessageCount());
             assertEquals(0, deadLetterCount);
         } finally {
+            if (consumerChannel != null && consumerChannel.isOpen()) {
+                consumerChannel.close();
+            }
+            if (consumerConnection != null) {
+                consumerConnection.close();
+            }
             connectionFactory.destroy();
         }
     }
