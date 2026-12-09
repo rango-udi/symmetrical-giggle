@@ -4,6 +4,7 @@ Thư mục này là điểm tra cứu các Hồ sơ diễn tiến. Mỗi hồ s�
 
 ## Hồ sơ cập nhật gần nhất
 
+- [Hoàn thiện và kiểm chứng công cụ vận hành dead-letter queue Realtime – 09/12/2026](../records/updates/1.0.1.1_09122026_realtime-dlq-operations-validation.md)
 - [Công cụ vận hành dead-letter queue cho Realtime – 09/12/2026](../records/updates/1.0.1.0_09122026_realtime-dlq-operations.md)
 - [Kiểm thử đồng thời cho vòng đời refresh token – 09/12/2026](../records/updates/1.0.0.9_09122026_refresh-token-concurrency.md)
 - [Hoàn thiện kiểm thử HTTP E2E và vòng đời danh tính – 09/12/2026](../records/updates/1.0.0.8_09122026_backend-e2e-and-identity-lifecycle.md)
