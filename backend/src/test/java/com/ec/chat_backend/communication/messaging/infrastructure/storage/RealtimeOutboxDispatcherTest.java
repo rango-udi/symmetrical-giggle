@@ -2,6 +2,7 @@ package com.ec.chat_backend.communication.messaging.infrastructure.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -80,7 +81,7 @@ class RealtimeOutboxDispatcherTest {
         verify(operations).waitForConfirmsOrDie(5_000L);
         assertNotNull(event.getPublishedAt());
         assertEquals(0, event.getAttempts());
-        assertEquals(null, event.getLastError());
+        assertNull(event.getLastError());
     }
 
     /**
@@ -96,7 +97,7 @@ class RealtimeOutboxDispatcherTest {
 
         assertEquals(1, event.getAttempts());
         assertEquals("broker unavailable", event.getLastError());
-        assertEquals(null, event.getPublishedAt());
+        assertNull(event.getPublishedAt());
         Duration retryDelay = Duration.between(beforeDispatch, event.getAvailableAt());
         assertTrue(retryDelay.toMillis() >= 900);
         assertTrue(retryDelay.toMillis() <= 2_000);
