@@ -60,7 +60,7 @@ Các thao tác thay đổi hiện diện áp dụng cho tài khoản đã xác t
 
 ## Nhắn tin thời gian thực
 
-REST tiếp tục đảm nhiệm việc gửi tin nhắn, tải lịch sử và đồng bộ dữ liệu theo thời điểm. Android nhận sự kiện vòng đời tin nhắn qua WebSocket tại `/ws/conversations`. Sau khi kết nối lại, ứng dụng tải lịch sử qua REST để đối chiếu dữ liệu. Chi tiết xác thực, đăng ký hội thoại và cấu trúc sự kiện nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/realtime-messaging.md).
+REST tiếp tục đảm nhiệm việc gửi tin nhắn, tải lịch sử và đồng bộ dữ liệu theo thời điểm. Android nhận sự kiện vòng đời tin nhắn qua WebSocket tại `/ws/conversations`. Sau khi kết nối lại, ứng dụng tải lịch sử qua REST để đối chiếu dữ liệu. Chi tiết xác thực, đăng ký hội thoại và cấu trúc sự kiện nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/REALTIME_MESSAGING.md).
 
 ## Mã phản hồi
 
@@ -68,4 +68,4 @@ Các mã HTTP có thể gồm 200, 201, 204, 400, 401, 403, 404 và 409 tùy tha
 
 ## Tài liệu liên quan
 
-[Danh mục API](README.md) giới thiệu các miền API. [Hành trình người dùng](../business/user-journey.md) mô tả cách người dùng tạo hội thoại và trao đổi tin nhắn.
+[Danh mục API](README.md) giới thiệu các miền API. [Hành trình người dùng](../business/USER_JOURNEY.md) mô tả cách người dùng tạo hội thoại và trao đổi tin nhắn.
