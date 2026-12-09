@@ -8,7 +8,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 - [Chuẩn hóa kiểm tra envelope sự kiện Realtime](1.0.1.2_09122026_realtime-event-envelope-validation.md): đồng bộ schema và event type giữa Backend, Android; bổ sung kiểm thử listener và RabbitMQ.
 - [Hoàn thiện và kiểm chứng công cụ vận hành dead-letter queue Realtime](1.0.1.1_09122026_realtime-dlq-operations-validation.md): hoàn tất API vận hành, kiểm thử RabbitMQ thực tế và ba workflow CI.
-- [Công cụ vận hành dead-letter queue cho Realtime](1.0.1.0_09122026_realtime-dlq-operations.md): bổ sung API theo dõi, xem metadata và phát lại có kiểm soát; đang chờ kiểm chứng CI.
+- [Công cụ vận hành dead-letter queue cho Realtime](1.0.1.0_09122026_realtime-dlq-operations.md): ghi nhận giai đoạn triển khai chức năng ban đầu; kết quả kiểm chứng được ghi trong hồ sơ 1.0.1.1.
 - [Kiểm thử đồng thời cho vòng đời refresh token](1.0.0.9_09122026_refresh-token-concurrency.md): xác nhận hai yêu cầu cùng đổi một token chỉ tạo ra một lần đổi thành công.
 - [Hoàn thiện kiểm thử HTTP E2E và vòng đời danh tính](1.0.0.8_09122026_backend-e2e-and-identity-lifecycle.md): xác minh email qua Mailpit, xử lý refresh token dùng một lần, kiểm tra quy tắc chặn và đồng bộ tài liệu API.
 - [Giới hạn thử lại và lưu giữ sự kiện Realtime thất bại](1.0.0.7_09122026_realtime-broker-retry-and-dead-letter.md): bổ sung retry hữu hạn, dead-letter queue bền vững và kiểm thử định tuyến DLQ.
