@@ -24,6 +24,6 @@ Các nguyên tắc được áp dụng theo [quy trình quản lý vòng đời 
 
 ## Cách duy trì bộ nguyên tắc
 
-Khi bổ sung hoặc điều chỉnh nguyên tắc, hãy cập nhật tài liệu chi tiết thuộc chủ đề tương ứng, trang tổng hợp này, danh mục [Bảo trì tài liệu](README.md) và [Quy chuẩn biên soạn và quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md). Nội dung nguyên tắc chỉ ghi nhận cách làm ổn định. Diễn biến của từng lần thay đổi được ghi riêng trong [Hồ sơ diễn tiến](../../docs/records/README.md).
+Khi bổ sung hoặc điều chỉnh nguyên tắc, hãy cập nhật tài liệu chi tiết thuộc chủ đề tương ứng, trang tổng hợp này, danh mục [Bảo trì tài liệu](README.md) và [Quy chuẩn biên soạn và quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md). Nội dung nguyên tắc chỉ ghi nhận cách làm ổn định. Diễn biến của từng lần thay đổi được ghi trong [Hồ sơ diễn tiến](../../docs/records/README.md).
 
 Khi một nguyên tắc có nội dung chồng lấn với tài liệu khác, cần xác định một nơi làm nguồn tham chiếu chính và tạo liên kết từ các trang còn lại. Cách tổ chức này giúp người đọc tìm thấy nội dung đầy đủ mà vẫn giữ mỗi tài liệu đúng mục đích.
