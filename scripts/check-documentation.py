@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 RECORD_ROOT = Path("docs/records")
 RECORD_NAME = re.compile(r"^\d+\.\d+\.\d+\.\d+_\d{8}_[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+STABLE_NAME = re.compile(r"^[A-Z0-9]+(?:_[A-Z0-9]+)*\.md$")
 TIMESTAMP = re.compile(r"^\*\*Thời điểm cập nhật:\*\* \d{2}:\d{2}:\d{2} \d{2}:\d{2}:\d{4} \(UTC[+-]\d{2}:\d{2}\)[ \t]*$", re.MULTILINE)
 REQUIRED_HEADINGS = (
     "Mục tiêu cập nhật", "Nguyên nhân và lý do", "Mô tả nội dung",
@@ -32,6 +33,18 @@ def changed_files(base: str | None) -> set[Path]:
 
 def remove_fenced_code(content: str) -> str:
     return re.sub(r"^\s*(\x60{3,}|~{3,}).*?^\s*\1\s*$", "", content, flags=re.MULTILINE | re.DOTALL)
+
+def validate_names(paths: list[Path]) -> list[str]:
+    errors: list[str] = []
+    for path in paths:
+        if path.name == "README.md":
+            continue
+        if path.parts[:2] == RECORD_ROOT.parts:
+            if path.name == "RECORD_TEMPLATE.md" or RECORD_NAME.match(path.name):
+                continue
+        if not STABLE_NAME.fullmatch(path.name):
+            errors.append(f"{path}: tài liệu nền tảng phải dùng tên SNAKE_UPPER_CASE.md")
+    return errors
 
 def validate_links(paths: list[Path]) -> list[str]:
     errors: list[str] = []
@@ -73,7 +86,7 @@ def main() -> int:
     parser.add_argument("--base", help="Git ref dùng để xác định các file Markdown thay đổi")
     args = parser.parse_args()
     files = markdown_files()
-    errors = validate_links(files)
+    errors = validate_names(files) + validate_links(files)
     changed = changed_files(args.base)
     for path in sorted(changed):
         if path.parts[:2] == RECORD_ROOT.parts and path.name not in {"README.md", "RECORD_TEMPLATE.md"}:
