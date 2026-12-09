@@ -63,7 +63,7 @@ Sự kiện ở dead-letter queue cần được đối chiếu với trạng th
 
 ## Công cụ vận hành dead-letter queue
 
-Backend có thể cung cấp API vận hành tại `/api/v1/operations/realtime/dead-letter` khi `APP_REALTIME_DLQ_OPERATIONS_ENABLED=true`. Các endpoint này tiếp tục yêu cầu JWT access token theo cấu hình Spring Security và một khóa vận hành riêng trong tiêu đề `X-Operations-Token`. Khóa vận hành được cấu hình qua `APP_REALTIME_DLQ_OPERATIONS_TOKEN`, cần được tạo riêng cho môi trường và lưu trong hệ thống quản lý bí mật. Chỉ bật API trong môi trường vận hành được bảo vệ.
+Backend có thể cung cấp API vận hành tại `/api/v1/operations/realtime/dead-letter` khi `APP_REALTIME_DLQ_OPERATIONS_ENABLED=true`. Các endpoint này tiếp tục yêu cầu JWT access token theo cấu hình Spring Security và một khóa vận hành riêng trong tiêu đề `X-Operations-Token`. Khóa vận hành được cấu hình qua `APP_REALTIME_DLQ_OPERATIONS_TOKEN`, cần có ít nhất 32 byte UTF-8, được tạo ngẫu nhiên riêng cho môi trường và lưu trong hệ thống quản lý bí mật. Chỉ bật API trong môi trường vận hành được bảo vệ.
 
 Yêu cầu GET tại đường dẫn gốc trả về số lượng bản tin đang chờ, số consumer và tên queue của instance hiện tại. GET `/peek` xem metadata của bản tin đầu hàng đợi mà vẫn giữ bản tin trong DLQ. Nội dung tin nhắn và payload đầy đủ không được trả về API vận hành.
 
