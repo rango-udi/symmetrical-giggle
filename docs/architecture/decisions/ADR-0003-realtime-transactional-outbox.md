@@ -13,7 +13,7 @@ Dùng transactional outbox trong PostgreSQL làm nguồn sự kiện bền vữn
 
 Một dispatcher định kỳ lấy batch bằng `FOR UPDATE SKIP LOCKED`, gửi đến RabbitMQ fan-out exchange `chat.realtime.events`, đợi publisher confirm rồi mới đánh dấu outbox record đã phát hành. Khi gửi thất bại, record được giữ lại và retry theo backoff có giới hạn.
 
-Mỗi Backend instance khai báo một exclusive auto-delete queue riêng và bind vào fan-out exchange. Mỗi instance nhận được sự kiện để phân phối cho các WebSocket session cục bộ đã đăng ký và còn quyền truy cập.
+Mỗi Backend instance khai báo một exclusive auto-delete queue riêng và bind vào fan-out exchange. Tên queue được tạo từ định danh `APP_REALTIME_BROKER_INSTANCE_ID`, riêng biệt giữa các instance đang chạy đồng thời và ổn định qua lần khởi động lại của cùng instance. Khi kết nối sở hữu kết thúc, RabbitMQ xóa queue tạm thời; instance có thể khai báo lại queue với tên cũ để tiếp nhận sự kiện được phát lại từ DLQ. Mỗi instance nhận được sự kiện để phân phối cho các WebSocket session cục bộ đã đăng ký và còn quyền truy cập.
 
 ## Phương án đã cân nhắc
 
@@ -26,7 +26,7 @@ Spring Application Event không đáp ứng phân phối liên tiến trình. Sh
 - Publisher confirm giảm nguy cơ đánh dấu đã phát hành trước khi broker nhận thông điệp.
 - Giao nhận là at-least-once. Tiến trình có thể phát lại sự kiện nếu dừng sau broker confirm nhưng trước khi transaction đánh dấu record đã phát hành commit.
 - Consumer và Android client phải loại trùng bằng `eventId` hoặc message ID. Không tuyên bố exactly-once.
-- Queue riêng của instance là tạm thời. Instance offline không nhận lại các thông điệp đã fan-out trong thời gian vắng mặt; REST vẫn là nguồn dữ liệu chuẩn để đồng bộ lại.
+- Queue riêng của instance là exclusive và tự xóa khi kết nối sở hữu kết thúc. Định danh ổn định cho phép cùng instance khai báo lại queue với tên cũ để nhận sự kiện còn trong DLQ; sự kiện fan-out phát trong thời gian instance offline vẫn cần REST đồng bộ lại.
 - Bản ghi đã phát hành được giữ bảy ngày. Bản ghi pending hoặc lỗi không bị dọn tự động.
 - Khi `APP_REALTIME_BROKER_ENABLED=false`, dispatcher và listener không được khởi tạo. Giá trị mặc định của ứng dụng là `true`; test profile đặt `false` để không phụ thuộc broker. Môi trường triển khai cần RabbitMQ hoạt động và cấu hình các biến kết nối tương ứng.
 
@@ -36,14 +36,15 @@ Spring Application Event không đáp ứng phân phối liên tiến trình. Sh
 
 Backend CI và các kiểm thử tích hợp bao phủ migration V34, lưu outbox trên PostgreSQL, sự kiện tạo/chỉnh sửa/xóa, yêu cầu gửi tin nhắn idempotent và fan-out đến hai queue độc lập. `ApiEndToEndTests.realtimeOutboxEventRollsBackWithOwningTransaction` xác nhận outbox record cùng rollback với transaction sở hữu. `RealtimeOutboxDispatcherTest` xác nhận dispatcher chờ publisher confirm, ghi nhận lỗi broker, lên lịch retry theo backoff, xử lý publisher confirmation timeout và giới hạn thời gian chờ ở 300 giây.
 
-`RealtimeBrokerFanoutIntegrationTest` sử dụng RabbitMQ Testcontainers để xác nhận một sự kiện đến hai queue riêng và được hai bộ `RealtimeBrokerEventListener` cùng `ConversationWebSocketHandler` độc lập tiếp nhận. Cùng bộ kiểm thử này mô phỏng kết nối đến endpoint broker không khả dụng, xác nhận outbox ghi nhận lần thất bại và giữ bản ghi; sau khi dùng kết nối đến RabbitMQ kiểm thử, dispatcher phát hành thành công sự kiện còn lại. `RealtimeDeadLetterOperationsIntegrationTest` tiếp tục xác nhận listener adapter, hàng đợi lỗi và thao tác phát lại có kiểm soát. `ApiEndToEndTests.realtimeOutboxRetentionDeletesExpiredPublishedRecordsOnly` chạy trên PostgreSQL Testcontainers, xác nhận bản ghi đã phát hành quá bảy ngày được xóa trong khi bản ghi mới hơn và bản ghi pending tiếp tục được giữ.
+`RealtimeBrokerFanoutIntegrationTest` sử dụng RabbitMQ Testcontainers, hai connection factory độc lập và hai định danh instance để xác nhận một sự kiện đến hai queue riêng và được hai bộ `RealtimeBrokerEventListener` cùng `ConversationWebSocketHandler` độc lập tiếp nhận. Phép thử này xác nhận topology và hành vi của hai client Backend độc lập ở tầng RabbitMQ; nó chưa khởi chạy hai tiến trình Backend đầy đủ. Cùng bộ kiểm thử này mô phỏng kết nối đến endpoint broker không khả dụng, xác nhận outbox ghi nhận lần thất bại và giữ bản ghi; sau khi dùng kết nối đến RabbitMQ kiểm thử, dispatcher phát hành thành công sự kiện còn lại. `RealtimeDeadLetterOperationsIntegrationTest` tiếp tục xác nhận listener adapter, hàng đợi lỗi và thao tác phát lại có kiểm soát. `ApiEndToEndTests.realtimeOutboxRetentionDeletesExpiredPublishedRecordsOnly` chạy trên PostgreSQL Testcontainers, xác nhận bản ghi đã phát hành quá bảy ngày được xóa trong khi bản ghi mới hơn và bản ghi pending tiếp tục được giữ.
 
 `ApiEndToEndTests.webSocketHandshakeRequiresValidAccessToken` kiểm tra HTTP upgrade thực tế: token hợp lệ được chấp nhận, yêu cầu thiếu token, token sai định dạng và token hết hạn bị từ chối. `ConversationWebSocketHandlerTest` xác nhận quyền thành viên được kiểm tra khi đăng ký và trước khi gửi. Android có kiểm thử ánh xạ envelope, từ chối schema không hỗ trợ, thay đổi subscription, callback cũ và kết nối lại bằng MockWebServer. Các kiểm thử này xác nhận hành vi transport và thành phần độc lập, chưa thay thế cho nghiệm thu trên thiết bị thật hoặc nhiều Backend process.
 
 ### Phạm vi còn cần kiểm chứng trước khi nghiệm thu production
 
-1. Thử nghiệm dừng và khởi động lại tiến trình RabbitMQ, publisher nack và publisher confirmation timeout trên broker thực. Kiểm thử hiện tại mô phỏng endpoint không khả dụng; timeout publisher được kiểm tra ở tầng dispatcher.
-2. Chạy hai Backend process độc lập cùng kết nối một broker, xác nhận mỗi process nhận cùng sự kiện và chỉ gửi đến session cục bộ của mình. Kiểm thử hiện tại xác nhận hai queue và hai bộ listener/handler độc lập.
+Cần thử nghiệm dừng và khởi động lại tiến trình RabbitMQ, publisher nack và publisher confirmation timeout trên broker thực. Kiểm thử hiện tại mô phỏng endpoint không khả dụng; timeout publisher được kiểm tra ở tầng dispatcher.
+
+Cần khởi chạy hai tiến trình Backend đầy đủ cùng kết nối một broker để xác nhận mỗi tiến trình nhận sự kiện và chỉ phân phối đến session cục bộ của mình. Kiểm thử hiện tại sử dụng hai connection factory và hai listener độc lập, chưa khởi chạy hai tiến trình Backend.
 3. Kiểm thử Android trên thiết bị hoặc trình giả lập khi mất mạng, nhận sự kiện trùng và đối chiếu dữ liệu REST sau nhiều lần kết nối lại.
 4. Bổ sung giám sát backlog, tuổi bản ghi lỗi lâu nhất và quy trình xử lý khi số lần retry kéo dài.
 
