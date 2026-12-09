@@ -76,3 +76,6 @@ jobs:
             exit 1
           }
           Write-Host "Parsed $($files.Count) PowerShell files successfully."
+      - name: Smoke-test multi-process PowerShell entrypoint
+        shell: pwsh
+        run: .\\scripts\\run-realtime-multi-instance-e2e.ps1 -Help
