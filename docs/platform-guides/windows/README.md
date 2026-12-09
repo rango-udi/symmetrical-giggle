@@ -12,7 +12,7 @@ Mở PowerShell tại thư mục gốc repository. Tạo `backend/.env` từ t�
 
 ## Các tiện ích hỗ trợ
 
-Repository có các tập lệnh PowerShell để khởi chạy, dừng, khởi động lại, đặt lại môi trường, kiểm tra tình trạng dịch vụ và chạy kiểm thử đầu cuối. Các tập lệnh giữ lại mã thoát của lệnh được gọi để kết quả có thể được sử dụng trong quy trình tự động hóa.
+Repository có các tập lệnh PowerShell để khởi chạy, dừng, khởi động lại, đặt lại môi trường, kiểm tra tình trạng dịch vụ và chạy kiểm thử đầu cuối. Các tập lệnh giữ lại mã thoát của lệnh được gọi để pipeline CI hoặc công cụ gọi có thể sử dụng kết quả.
 
 ## Liên kết liên quan
 
