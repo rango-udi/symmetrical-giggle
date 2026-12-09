@@ -4,6 +4,7 @@ Thư mục này là điểm tra cứu các Hồ sơ diễn tiến. Mỗi hồ s�
 
 ## Hồ sơ cập nhật gần nhất
 
+- [Kiểm chứng độ tin cậy transactional outbox Realtime – 09/12/2026](../records/updates/1.0.1.3_09122026_realtime-outbox-reliability.md)
 - [Chuẩn hóa kiểm tra envelope sự kiện Realtime – 09/12/2026](../records/updates/1.0.1.2_09122026_realtime-event-envelope-validation.md)
 - [Hoàn thiện và kiểm chứng công cụ vận hành dead-letter queue Realtime – 09/12/2026](../records/updates/1.0.1.1_09122026_realtime-dlq-operations-validation.md)
 - [Công cụ vận hành dead-letter queue cho Realtime – 09/12/2026](../records/updates/1.0.1.0_09122026_realtime-dlq-operations.md)
