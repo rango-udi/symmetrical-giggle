@@ -44,7 +44,7 @@ API mặc định được cung cấp tại `http://localhost:8081`. Swagger UI 
 
 ## Chạy Android
 
-Mở thư mục `android/` trong Android Studio. Cấu hình API base URL và Google Web Client ID bằng Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Khi Android Emulator kết nối đến Backend chạy trên máy tính, sử dụng địa chỉ `10.0.2.2`.
+Mở thư mục `android/` trong Android Studio. Cấu hình API base URL và Google Web Client ID bằng Gradle properties, biến môi trường hoặc tệp `android/local.properties` theo môi trường phát triển. Khi Android Emulator kết nối đến Backend chạy trên máy tính, sử dụng địa chỉ `10.0.2.2`.
 
 Chi tiết cấu trúc và cấu hình Android nằm trong [Tài liệu kỹ thuật Android](../android/DESIGN.md).
 
