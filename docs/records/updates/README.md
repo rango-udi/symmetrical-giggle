@@ -6,6 +6,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Chuẩn hóa kiểm tra envelope sự kiện Realtime](1.0.1.2_09122026_realtime-event-envelope-validation.md): đồng bộ schema và event type giữa Backend, Android; bổ sung kiểm thử listener và RabbitMQ.
 - [Hoàn thiện và kiểm chứng công cụ vận hành dead-letter queue Realtime](1.0.1.1_09122026_realtime-dlq-operations-validation.md): hoàn tất API vận hành, kiểm thử RabbitMQ thực tế và ba workflow CI.
 - [Công cụ vận hành dead-letter queue cho Realtime](1.0.1.0_09122026_realtime-dlq-operations.md): bổ sung API theo dõi, xem metadata và phát lại có kiểm soát; đang chờ kiểm chứng CI.
 - [Kiểm thử đồng thời cho vòng đời refresh token](1.0.0.9_09122026_refresh-token-concurrency.md): xác nhận hai yêu cầu cùng đổi một token chỉ tạo ra một lần đổi thành công.
