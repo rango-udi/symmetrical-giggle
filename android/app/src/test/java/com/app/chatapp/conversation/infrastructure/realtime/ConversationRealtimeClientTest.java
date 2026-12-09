@@ -72,6 +72,7 @@ public class ConversationRealtimeClientTest {
         CountDownLatch secondConnected = new CountDownLatch(1);
         CountDownLatch firstSubscriptionReceived = new CountDownLatch(1);
         CountDownLatch secondSubscriptionReceived = new CountDownLatch(1);
+        CountDownLatch secondServerClosed = new CountDownLatch(1);
         AtomicReference<WebSocket> firstServerSocket = new AtomicReference<>();
         AtomicReference<String> firstSubscription = new AtomicReference<>();
         AtomicReference<String> secondSubscription = new AtomicReference<>();
@@ -87,12 +88,27 @@ public class ConversationRealtimeClientTest {
                 firstSubscription.set(text);
                 firstSubscriptionReceived.countDown();
             }
+
+            @Override
+            public void onClosing(WebSocket webSocket, int code, String reason) {
+                webSocket.close(code, reason);
+            }
         }));
         server.enqueue(new MockResponse().withWebSocketUpgrade(new WebSocketListener() {
             @Override
             public void onMessage(WebSocket webSocket, String text) {
                 secondSubscription.set(text);
                 secondSubscriptionReceived.countDown();
+            }
+
+            @Override
+            public void onClosing(WebSocket webSocket, int code, String reason) {
+                webSocket.close(code, reason);
+            }
+
+            @Override
+            public void onClosed(WebSocket webSocket, int code, String reason) {
+                secondServerClosed.countDown();
             }
         }));
 
@@ -149,6 +165,10 @@ public class ConversationRealtimeClientTest {
         assertEquals(
                 "{\"type\":\"SUBSCRIBE\",\"conversationId\":\"conversation-1\"}",
                 secondSubscription.get());
+
+        realtimeClient.disconnect();
+        assertTrue("Second WebSocket connection did not close cleanly",
+                secondServerClosed.await(5, TimeUnit.SECONDS));
     }
 
     /**
@@ -162,7 +182,17 @@ public class ConversationRealtimeClientTest {
         when(authPreferences.getAccessToken()).thenReturn("access-token");
         CountDownLatch connected = new CountDownLatch(1);
 
+        CountDownLatch serverClosed = new CountDownLatch(1);
         server.enqueue(new MockResponse().withWebSocketUpgrade(new WebSocketListener() {
+            @Override
+            public void onClosing(WebSocket webSocket, int code, String reason) {
+                webSocket.close(code, reason);
+            }
+
+            @Override
+            public void onClosed(WebSocket webSocket, int code, String reason) {
+                serverClosed.countDown();
+            }
         }));
 
         realtimeClient = new ConversationRealtimeClient(
@@ -193,6 +223,8 @@ public class ConversationRealtimeClientTest {
         assertNotNull(server.takeRequest(5, TimeUnit.SECONDS));
 
         realtimeClient.disconnect();
+        assertTrue("WebSocket server did not observe the client close",
+                serverClosed.await(5, TimeUnit.SECONDS));
 
         assertNull("A disconnected conversation unexpectedly reconnected",
                 server.takeRequest(1500, TimeUnit.MILLISECONDS));
