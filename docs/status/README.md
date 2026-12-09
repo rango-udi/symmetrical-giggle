@@ -4,6 +4,7 @@ Thư mục này là điểm tra cứu các Hồ sơ diễn tiến. Mỗi hồ s�
 
 ## Hồ sơ cập nhật gần nhất
 
+- [Ổn định định danh queue và kiểm chứng phục hồi RabbitMQ Realtime – 09/12/2026](../records/updates/1.0.1.5_09122026_realtime-instance-queue-recovery.md)
 - [Hoàn thiện kiểm chứng WebSocket handshake và phục hồi kết nối Android – 09/12/2026](../records/updates/1.0.1.4_09122026_realtime-websocket-handshake-and-android-reconnect.md)
 - [Kiểm chứng độ tin cậy transactional outbox Realtime – 09/12/2026](../records/updates/1.0.1.3_09122026_realtime-outbox-reliability.md)
 - [Chuẩn hóa kiểm tra envelope sự kiện Realtime – 09/12/2026](../records/updates/1.0.1.2_09122026_realtime-event-envelope-validation.md)
