@@ -51,7 +51,7 @@ public class RealtimeBrokerEventListener {
      * failures can be retried by RabbitMQ instead of silently losing the event.
      *
      * @param serializedEvent serialized versioned message event
-     * @throws AmqpRejectAndDontRequeueException when the event payload is malformed
+     * @throws AmqpRejectAndDontRequeueException when the event payload is malformed or uses an unsupported schema version
      */
     @RabbitListener(queues = "#{@realtimeEventsQueue.name}")
     public void onRealtimeEvent(String serializedEvent) {
@@ -72,7 +72,7 @@ public class RealtimeBrokerEventListener {
                 || event.occurredAt() == null
                 || event.conversationId() == null
                 || event.conversationId().isBlank()
-                || event.schemaVersion() < 1
+                || event.schemaVersion() != 1
                 || event.payload() == null) {
             throw new AmqpRejectAndDontRequeueException(
                     "The real-time broker event has an invalid envelope");
