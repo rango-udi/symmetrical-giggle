@@ -27,7 +27,7 @@ WebSocket giúp máy chủ gửi sự kiện ngay khi có thay đổi và giảm
 
 ## Hướng triển khai và kiểm chứng
 
-Backend hiện cung cấp endpoint `/ws/conversations`, kiểm tra thành viên trước khi đăng ký và trước khi gửi sự kiện. Việc ghi sự kiện bền vững và phân phối giữa các Backend instance được thực hiện bằng transactional outbox cùng RabbitMQ fan-out theo [ADR-0003](ADR-0003-realtime-transactional-outbox.md). Android sử dụng OkHttp WebSocket, đăng ký hội thoại và đối chiếu lịch sử bằng REST sau khi kết nối lại.
+Backend hiện cung cấp endpoint `/ws/conversations`, kiểm tra thành viên trước khi đăng ký và trước khi gửi sự kiện. Việc ghi sự kiện bền vững và phân phối giữa các Backend instance được thực hiện bằng transactional outbox cùng RabbitMQ fan-out theo [ADR-0003](ADR_0003_REALTIME_TRANSACTIONAL_OUTBOX.md). Android sử dụng OkHttp WebSocket, đăng ký hội thoại và đối chiếu lịch sử bằng REST sau khi kết nối lại.
 
 Kiểm thử HTTP E2E xác nhận handshake chấp nhận access token hợp lệ và trả HTTP 401 khi thiếu token, token sai định dạng hoặc token hết hạn. Kiểm thử Android với MockWebServer xác nhận client kết nối lại sau khi máy chủ đóng socket, đọc access token mới nhất ở lần thử tiếp theo, gửi lại lệnh đăng ký và dừng kết nối lại khi người dùng rời màn hình. Kiểm thử vòng đời `ChatViewModel` xác nhận callback từ hội thoại cũ và callback đến muộn sau khi dừng kết nối được bỏ qua.
 
