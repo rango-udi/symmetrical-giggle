@@ -1,12 +1,12 @@
 # Hướng dẫn đóng góp
 
-Cảm ơn bạn đã quan tâm và đóng góp cho dự án. Repository được rango-udi (`@rango-udi`) quản lý. Các đề xuất thay đổi được tiếp nhận và rà soát theo nguyên tắc trong tài liệu này.
+Cảm ơn bạn đã quan tâm và đóng góp cho dự án. Repository được rango-udi (\`@rango-udi\`) quản lý. Các đề xuất thay đổi được tiếp nhận và rà soát theo nguyên tắc trong tài liệu này.
 
 ## Quyền quản lý và quyền tác giả
 
-rango-udi quản lý repository trên GitHub và chịu trách nhiệm định hướng kiến trúc, lộ trình, bản phát hành và việc chấp nhận thay đổi. Quyền tác giả của rango-udi áp dụng đối với những nội dung gốc do rango-udi tạo ra hoặc sở hữu hợp pháp, theo thông tin trong tệp `COPYRIGHT`.
+rango-udi quản lý repository trên GitHub và chịu trách nhiệm định hướng kiến trúc, lộ trình, bản phát hành và việc chấp nhận thay đổi. Quyền tác giả của rango-udi áp dụng đối với những nội dung gốc do rango-udi tạo ra hoặc sở hữu hợp pháp, theo thông tin trong tệp \`COPYRIGHT\`.
 
-Quyền quản lý repository và quyền truy cập GitHub là hai vấn đề khác với quyền tác giả. Người đóng góp tiếp tục giữ những quyền hợp pháp đối với phần đóng góp của mình, trừ khi có văn bản chuyển giao quyền riêng. Những đóng góp được chấp nhận sẽ được phân phối theo giấy phép GNU GPL phiên bản 3 và các điều khoản của bên thứ ba có liên quan. Chi tiết được trình bày trong `LICENSE` và `COPYRIGHT`.
+Quyền quản lý repository và quyền truy cập GitHub khác với quyền tác giả. Người đóng góp tiếp tục giữ những quyền hợp pháp đối với phần đóng góp của mình, trừ khi có thỏa thuận chuyển giao quyền bằng văn bản. Những đóng góp được chấp nhận sẽ được phân phối theo giấy phép GNU GPL phiên bản 3 và các điều khoản của bên thứ ba có liên quan. Chi tiết được trình bày trong \`LICENSE\` và \`COPYRIGHT\`.
 
 ## Hình thức đóng góp
 
@@ -14,7 +14,7 @@ Người tham gia có thể báo lỗi, đề xuất cải tiến, gửi pull re
 
 ## Quyền quyết định kiến trúc
 
-rango-udi chịu trách nhiệm quyết định cuối cùng đối với kiến trúc hệ thống, mô hình nghiệp vụ, thiết kế API, cấu trúc cơ sở dữ liệu, công nghệ, tiêu chuẩn mã nguồn, lộ trình và kế hoạch phát hành. Các đề xuất cần giải thích tác động của chúng đến tính nhất quán kiến trúc và khả năng bảo trì.
+rango-udi chịu trách nhiệm quyết định cuối cùng đối với kiến trúc hệ thống, mô hình nghiệp vụ, thiết kế API, cấu trúc cơ sở dữ liệu, công nghệ, tiêu chuẩn mã nguồn, lộ trình và kế hoạch phát hành. Các đề xuất cần giải thích tác động đến tính nhất quán kiến trúc và khả năng bảo trì.
 
 ## Quy trình gửi thay đổi
 
@@ -24,17 +24,19 @@ Những thay đổi ảnh hưởng đến kiến trúc, làm tăng độ phức 
 
 ## Nhánh và commit
 
-Tên nhánh nên thể hiện loại công việc và phạm vi thay đổi, chẳng hạn `feature/google-auth`, `bugfix/token-refresh`, `refactor/messaging` hoặc `docs/api-documentation`.
+Tên nhánh nên thể hiện loại công việc và phạm vi thay đổi, chẳng hạn \`feature/google-auth\`, \`bugfix/token-refresh\`, \`refactor/messaging\` hoặc \`docs/api-documentation\`.
 
-Commit sử dụng quy ước Conventional Commits. Ví dụ: `feat(auth): add google sign in support`, `fix(messaging): resolve duplicate message creation`, `refactor(conversation): simplify member validation` và `docs(api): update authentication endpoints`.
+Commit sử dụng quy ước Conventional Commits. Ví dụ: \`feat(auth): add google sign in support\`, \`fix(messaging): resolve duplicate message creation\`, \`refactor(conversation): simplify member validation\` và \`docs(api): update authentication endpoints\`.
 
 ## Tiêu chuẩn kỹ thuật
 
-Backend sử dụng Java 21 và Spring Boot. Kiến trúc được tổ chức theo miền nghiệp vụ và các lớp trách nhiệm. Quy tắc nghiệp vụ thuộc miền nghiệp vụ; lớp ứng dụng điều phối ca sử dụng; lớp hạ tầng triển khai lưu trữ và tích hợp. Android cần giữ rõ trách nhiệm giữa giao diện, xử lý nghiệp vụ và giao tiếp dữ liệu.
+Backend sử dụng Java 21 và Spring Boot. Kiến trúc Backend được tổ chức theo miền nghiệp vụ và các lớp trách nhiệm. Android Native sử dụng Java và Android SDK. Ứng dụng Flutter sử dụng Flutter Stable 3.50.2, Dart 3.14.2 và thư mục mã nguồn \`flutter/lib/\`. Hai ứng dụng di động sử dụng chung API contract của Backend, đồng thời duy trì cấu trúc build, kiểm thử và vòng đời nền tảng độc lập.
+
+Thay đổi giao diện Flutter cần chạy \`flutter analyze\` và \`flutter test\` từ thư mục \`flutter/\`. Thay đổi Android Native cần chạy unit test và build theo [Hướng dẫn kiểm thử](docs/development/TESTING.md). Thay đổi Backend cần chạy các tác vụ Gradle trong thư mục \`backend/\`.
 
 ## Quyền sở hữu trí tuệ
 
-Người gửi đóng góp cần có quyền hợp pháp để cung cấp mã nguồn, tài liệu, thiết kế hoặc nội dung liên quan. Nội dung đóng góp cần tôn trọng quyền của bên thứ ba. Việc chuyển giao quyền tác giả được thực hiện bằng văn bản riêng khi các bên có thỏa thuận. Việc đóng góp vào repository tự nó không tạo ra một văn bản chuyển giao quyền.
+Người gửi đóng góp cần có quyền hợp pháp để cung cấp mã nguồn, tài liệu, thiết kế hoặc nội dung liên quan. Nội dung đóng góp cần tôn trọng quyền của bên thứ ba. Việc chuyển giao quyền tác giả được thực hiện bằng văn bản có chữ ký khi các bên có thỏa thuận. Việc đóng góp vào repository không tạo thành văn bản chuyển giao quyền.
 
 ## Rà soát mã nguồn
 
@@ -42,7 +44,7 @@ rango-udi có thể yêu cầu điều chỉnh, từ chối, tổ chức lại h
 
 ## Báo cáo vấn đề bảo mật
 
-Các vấn đề bảo mật cần được báo cáo riêng cho người quản lý dự án để có thể đánh giá và xử lý phù hợp. Người phát hiện nên cung cấp mô tả, phạm vi ảnh hưởng và cách tái hiện trong môi trường an toàn.
+Vấn đề bảo mật cần được báo cáo qua kênh bảo mật của người quản lý repository để được đánh giá và xử lý. Người phát hiện nên cung cấp mô tả, phạm vi ảnh hưởng và cách tái hiện trong môi trường an toàn.
 
 ## Ghi nhận đóng góp
 
