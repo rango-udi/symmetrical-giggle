@@ -32,19 +32,19 @@ Spring Application Event không đáp ứng phân phối liên tiến trình. Sh
 
 ## Trạng thái kiểm chứng
 
-Đã được kiểm chứng tự động trong Backend CI:
-- Migration V34 và persistence outbox trên PostgreSQL qua E2E test.
-- Sự kiện tạo tin nhắn được ghi vào outbox; chỉnh sửa và xóa cũng tạo event tương ứng.
-- Gửi lại yêu cầu tạo tin nhắn idempotent không tạo thêm outbox event.
-- RabbitMQ fan-out chuyển một thông điệp đến hai queue độc lập đại diện cho hai Backend instance.
+### Đã kiểm chứng tự động
 
-Các kiểm chứng vẫn cần thực hiện trước khi bật trong môi trường production:
-1. Transaction rollback không để lại outbox record.
-2. Broker outage, publisher nack/timeout và retry.
-3. Hai Backend process thực tế cùng nhận một event, không bỏ lỡ session cục bộ.
-4. Client deduplication và REST reconciliation sau reconnect.
-5. Thu hồi membership và xác thực JWT trên mọi instance.
-6. Retention chỉ xóa record đã publish quá hạn.
-7. Giám sát backlog và xử lý bản ghi lỗi kéo dài.
+Backend CI và các kiểm thử tích hợp hiện bao phủ migration V34, lưu outbox trên PostgreSQL, sự kiện tạo/chỉnh sửa/xóa, yêu cầu gửi tin nhắn idempotent và fan-out đến hai queue độc lập. Kiểm thử `ApiEndToEndTests.realtimeOutboxEventRollsBackWithOwningTransaction` xác nhận outbox record cùng rollback với transaction sở hữu. Kiểm thử `RealtimeOutboxDispatcherTest` xác nhận dispatcher chờ publisher confirm, ghi nhận lỗi broker, lên lịch retry theo backoff và giới hạn thời gian chờ ở 300 giây. Kiểm thử RabbitMQ DLQ xác nhận listener adapter, hàng đợi lỗi và thao tác phát lại có kiểm soát.
 
-Backend CI thành công trên PR revision `1ee866278e90ba59fd632a0aa90b163ccf43efe3` tại [Run 48078614773](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48078614773), trên merge commit `746fcf806f5e894db569d536b0a0591e95ea0447` tại [Run 48079120233](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48079120233), và trên revision cuối cùng có batch publisher confirms `fd5ad7d0e66d54fa5103f1caa9b4d794d4ad954c` tại [Run 48080480864](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48080480864). Việc mã nguồn và kiểm thử tự động cơ bản đã hoàn tất không đồng nghĩa việc triển khai production nhiều instance đã được nghiệm thu.
+`ConversationWebSocketHandlerTest` xác nhận quyền thành viên được kiểm tra khi đăng ký và trước khi gửi. Android có kiểm thử ánh xạ envelope, từ chối schema không hỗ trợ và thay đổi subscription theo hội thoại. `ChatViewModel` tải lại dữ liệu REST sau mỗi lần WebSocket kết nối thành công và gộp tin nhắn theo message ID cùng client message ID.
+
+### Phạm vi còn cần kiểm chứng trước khi nghiệm thu production
+
+1. Tạo tình huống broker outage, publisher nack và timeout trên RabbitMQ thực tế; kiểm tra bản ghi được giữ và phát lại sau khi broker phục hồi. Unit test hiện mô phỏng lỗi tại ranh giới RabbitTemplate.
+2. Chạy hai Backend process độc lập cùng kết nối một broker, xác nhận mỗi process nhận cùng sự kiện và chỉ gửi đến session cục bộ của mình. Kiểm thử hiện tại xác nhận fan-out đến hai queue độc lập.
+3. Kiểm thử HTTP upgrade thực tế với JWT hợp lệ, hết hạn và sai định dạng. Spring Security đang bảo vệ endpoint WebSocket bằng cùng resource-server filter chain của REST.
+4. Kiểm thử Android khi thiết bị ngoại tuyến, kết nối lại nhiều lần, nhận sự kiện trùng và đối chiếu dữ liệu REST trên thiết bị hoặc trình giả lập.
+5. Kiểm thử retention với dữ liệu PostgreSQL đại diện, xác nhận chỉ bản ghi đã publish quá bảy ngày được dọn và bản ghi pending hoặc lỗi vẫn được giữ.
+6. Bổ sung giám sát backlog, tuổi bản ghi lỗi lâu nhất và quy trình xử lý khi số lần retry kéo dài.
+
+Kiểm thử fan-out đến hai queue không thay thế cho kiểm thử hai tiến trình Backend. Kiểm thử đơn vị retry cũng chưa thay thế cho kiểm thử outage/nack/timeout trên broker thực tế. Việc mã nguồn và kiểm thử tự động cơ bản đã hoàn tất không đồng nghĩa triển khai production nhiều instance đã được nghiệm thu.
