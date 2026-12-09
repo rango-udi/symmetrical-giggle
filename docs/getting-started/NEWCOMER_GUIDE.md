@@ -16,7 +16,7 @@ Nên bắt đầu từ [Tổng quan kiến trúc](../architecture/overview.md), 
 
 ## Chuẩn bị môi trường
 
-Phát triển Backend cần Java 21 trở lên, Docker có Docker Compose và Git. Phát triển Android cần thêm Android Studio cùng Android SDK. Danh sách công cụ và yêu cầu phiên bản được trình bày trong [Yêu cầu môi trường](requirements.md).
+Phát triển Backend cần Java 21 trở lên, Docker có Docker Compose và Git. Phát triển Android cần thêm Android Studio cùng Android SDK. Danh sách công cụ và yêu cầu phiên bản được trình bày trong [Yêu cầu môi trường](ENVIRONMENT_REQUIREMENTS.md).
 
 ## Cấu hình và khởi chạy Backend
 
@@ -51,7 +51,7 @@ Chi tiết cấu trúc và cấu hình Android nằm trong [Tài liệu kỹ thu
 
 Có thể chạy kiểm thử đầu cuối bằng `./scripts/run-e2e.sh` trên Linux/macOS hoặc `./scripts/run-e2e.ps1` trên Windows. Hai tập lệnh giữ lại Docker volume sau khi chạy; chỉ dùng tùy chọn xóa volume khi chủ động muốn loại bỏ dữ liệu phát triển. Chi tiết tham số nằm trong [Hướng dẫn sử dụng tập lệnh](../../scripts/README.md).
 
-Kiểm thử Backend nằm trong `backend/src/test/`; kiểm thử đầu cuối nằm trong `backend/src/e2eTest/`. Kiểm thử JVM của Android nằm trong `android/app/src/test/`, còn kiểm thử instrumentation nằm trong `android/app/src/androidTest/`. Các lệnh chạy được trình bày trong [Hướng dẫn kiểm thử](../development/testing.md).
+Kiểm thử Backend nằm trong `backend/src/test/`; kiểm thử đầu cuối nằm trong `backend/src/e2eTest/`. Kiểm thử JVM của Android nằm trong `android/app/src/test/`, còn kiểm thử instrumentation nằm trong `android/app/src/androidTest/`. Các lệnh chạy được trình bày trong [Hướng dẫn kiểm thử](../development/TESTING.md).
 
 ## Cách hoạt động của nhắn tin
 

@@ -16,7 +16,7 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Phát triển và kiểm thử
 
-[Hướng dẫn bắt đầu](../../getting-started.md) trình bày cách chuẩn bị môi trường. [Hướng dẫn kiểm thử](../development/testing.md) trình bày vị trí bộ kiểm thử và lệnh chạy. [Tiêu chuẩn JavaDoc](../development/java-documentation.md) và [tiêu chuẩn mã nguồn](../standards/clean-code.md) quy định cách mô tả và tổ chức mã.
+[Hướng dẫn bắt đầu](../../GETTING_STARTED.md) trình bày cách chuẩn bị môi trường. [Hướng dẫn kiểm thử](../development/testing.md) trình bày vị trí bộ kiểm thử và lệnh chạy. [Tiêu chuẩn JavaDoc](../development/java-documentation.md) và [tiêu chuẩn mã nguồn](../standards/clean-code.md) quy định cách mô tả và tổ chức mã.
 
 ## Cấu hình và công cụ
 

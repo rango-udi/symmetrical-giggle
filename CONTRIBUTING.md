@@ -1,10 +1,10 @@
 # Hướng dẫn đóng góp
 
-Cảm ơn bạn đã quan tâm và đóng góp cho dự án. Repository được Rango Udi (`@rango-udi`) quản lý. Các đề xuất thay đổi được tiếp nhận và rà soát theo nguyên tắc trong tài liệu này.
+Cảm ơn bạn đã quan tâm và đóng góp cho dự án. Repository được rango-udi (`@rango-udi`) quản lý. Các đề xuất thay đổi được tiếp nhận và rà soát theo nguyên tắc trong tài liệu này.
 
 ## Quyền quản lý và quyền tác giả
 
-Rango Udi quản lý repository trên GitHub và chịu trách nhiệm định hướng kiến trúc, lộ trình, bản phát hành và việc chấp nhận thay đổi. Quyền tác giả của Rango Udi áp dụng đối với những nội dung gốc do Rango Udi tạo ra hoặc sở hữu hợp pháp, theo thông tin trong tệp `COPYRIGHT`.
+rango-udi quản lý repository trên GitHub và chịu trách nhiệm định hướng kiến trúc, lộ trình, bản phát hành và việc chấp nhận thay đổi. Quyền tác giả của rango-udi áp dụng đối với những nội dung gốc do rango-udi tạo ra hoặc sở hữu hợp pháp, theo thông tin trong tệp `COPYRIGHT`.
 
 Quyền quản lý repository và quyền truy cập GitHub là hai vấn đề khác với quyền tác giả. Người đóng góp tiếp tục giữ những quyền hợp pháp đối với phần đóng góp của mình, trừ khi có văn bản chuyển giao quyền riêng. Những đóng góp được chấp nhận sẽ được phân phối theo giấy phép GNU GPL phiên bản 3 và các điều khoản của bên thứ ba có liên quan. Chi tiết được trình bày trong `LICENSE` và `COPYRIGHT`.
 
@@ -14,7 +14,7 @@ Người tham gia có thể báo lỗi, đề xuất cải tiến, gửi pull re
 
 ## Quyền quyết định kiến trúc
 
-Rango Udi chịu trách nhiệm quyết định cuối cùng đối với kiến trúc hệ thống, mô hình nghiệp vụ, thiết kế API, cấu trúc cơ sở dữ liệu, công nghệ, tiêu chuẩn mã nguồn, lộ trình và kế hoạch phát hành. Các đề xuất cần giải thích tác động của chúng đến tính nhất quán kiến trúc và khả năng bảo trì.
+rango-udi chịu trách nhiệm quyết định cuối cùng đối với kiến trúc hệ thống, mô hình nghiệp vụ, thiết kế API, cấu trúc cơ sở dữ liệu, công nghệ, tiêu chuẩn mã nguồn, lộ trình và kế hoạch phát hành. Các đề xuất cần giải thích tác động của chúng đến tính nhất quán kiến trúc và khả năng bảo trì.
 
 ## Quy trình gửi thay đổi
 
@@ -38,7 +38,7 @@ Người gửi đóng góp cần có quyền hợp pháp để cung cấp mã ng
 
 ## Rà soát mã nguồn
 
-Rango Udi có thể yêu cầu điều chỉnh, từ chối, tổ chức lại hoặc thay thế phương án triển khai để duy trì định hướng kỹ thuật của dự án. Những thay đổi được chấp nhận cần đáp ứng tiêu chuẩn về kiến trúc, bảo mật, khả năng kiểm thử và tài liệu.
+rango-udi có thể yêu cầu điều chỉnh, từ chối, tổ chức lại hoặc thay thế phương án triển khai để duy trì định hướng kỹ thuật của dự án. Những thay đổi được chấp nhận cần đáp ứng tiêu chuẩn về kiến trúc, bảo mật, khả năng kiểm thử và tài liệu.
 
 ## Báo cáo vấn đề bảo mật
 
@@ -46,4 +46,4 @@ Các vấn đề bảo mật cần được báo cáo riêng cho người quản
 
 ## Ghi nhận đóng góp
 
-Những đóng góp có ý nghĩa có thể được ghi nhận trong tài liệu dự án, ghi chú phát hành hoặc danh sách người đóng góp theo quyết định của Rango Udi.
+Những đóng góp có ý nghĩa có thể được ghi nhận trong tài liệu dự án, ghi chú phát hành hoặc danh sách người đóng góp theo quyết định của rango-udi.

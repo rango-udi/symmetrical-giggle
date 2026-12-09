@@ -14,8 +14,8 @@ symmetrical-giggle/
 ├── COPYRIGHT
 ├── LICENSE
 ├── README.md
-├── getting-started.md
-└── git-push-guide.md
+├── GETTING_STARTED.md
+└── GIT_PUSH_GUIDE.md
 ```
 
 ## Trách nhiệm theo nền tảng
@@ -30,4 +30,4 @@ Tệp đính kèm, ảnh đại diện và hình nền do người dùng tải l
 
 ## Tài liệu liên quan
 
-Cấu trúc các thành phần Backend được trình bày trong [Tổng quan kiến trúc](overview.md) và [Kiến trúc phân lớp Backend](layered-architecture.md). Thiết kế giao tiếp WebSocket được trình bày riêng trong [Kiến trúc nhắn tin thời gian thực](realtime-messaging.md). Hồ sơ trạng thái theo từng thời điểm được tra cứu trong [Danh mục trạng thái hệ thống](../status/README.md).
+Cấu trúc các thành phần Backend được trình bày trong [Tổng quan kiến trúc](ARCHITECTURE_OVERVIEW.md) và [Kiến trúc phân lớp Backend](LAYERED_ARCHITECTURE.md). Thiết kế giao tiếp WebSocket được trình bày riêng trong [Kiến trúc nhắn tin thời gian thực](REALTIME_MESSAGING_ARCHITECTURE.md). Hồ sơ trạng thái theo từng thời điểm được tra cứu trong [Danh mục trạng thái hệ thống](../status/README.md).
