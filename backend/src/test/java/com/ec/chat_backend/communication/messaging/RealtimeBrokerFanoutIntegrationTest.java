@@ -390,8 +390,13 @@ publisher.convertAndSend(RealtimeBrokerConfig.EXCHANGE_NAME, "", "{\"eventId\":\
 
             Object retainedEvent = recoveredTemplate.receiveAndConvert(
                     deadLetterQueue.getName(), 5_000);
-            assertEquals(payload, retainedEvent);
-            recoveredTemplate.convertAndSend("", recreatedInstanceQueue.getName(), retainedEvent);
+            assertNotNull(retainedEvent);
+            String retainedPayload = retainedEvent instanceof byte[] bytes
+                    ? new String(bytes, StandardCharsets.UTF_8)
+                    : retainedEvent.toString();
+            assertEquals(payload, retainedPayload);
+            recoveredTemplate.convertAndSend(
+                    "", recreatedInstanceQueue.getName(), retainedPayload);
             assertEquals(
                     payload,
                     recoveredTemplate.receiveAndConvert(recreatedInstanceQueue.getName(), 5_000));
