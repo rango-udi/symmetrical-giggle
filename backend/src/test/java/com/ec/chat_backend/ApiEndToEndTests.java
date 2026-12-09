@@ -36,10 +36,14 @@ import java.util.Date;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import com.ec.chat_backend.communication.messaging.infrastructure.repository.RealtimeOutboxJpaRepository;
+import com.ec.chat_backend.communication.messaging.infrastructure.persistence.RealtimeOutboxEventEntity;
+import com.ec.chat_backend.communication.messaging.infrastructure.storage.RealtimeOutboxDispatcher;
 import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEventPublisher;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import java.time.Instant;
 import java.net.URLEncoder;
@@ -49,6 +53,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "spring.flyway.enabled=true",
@@ -174,6 +179,58 @@ class ApiEndToEndTests {
                 claims);
         token.sign(new MACSigner(jwtProperties.secretKey().getBytes(StandardCharsets.UTF_8)));
         return token.serialize();
+    }
+
+    /**
+     * Removes only published outbox records older than seven days from PostgreSQL.
+     */
+    @Test
+    void realtimeOutboxRetentionDeletesExpiredPublishedRecordsOnly() {
+        Instant now = Instant.now();
+        String expiredId = UUID.randomUUID().toString();
+        String recentId = UUID.randomUUID().toString();
+        String pendingId = UUID.randomUUID().toString();
+
+        RealtimeOutboxEventEntity expiredPublished = new RealtimeOutboxEventEntity(
+                expiredId,
+                "MESSAGE_CREATED",
+                "conversation-retention",
+                "{}",
+                now.minus(Duration.ofDays(8)));
+        expiredPublished.markPublished();
+        ReflectionTestUtils.setField(
+                expiredPublished,
+                "publishedAt",
+                now.minus(Duration.ofDays(8)));
+
+        RealtimeOutboxEventEntity recentPublished = new RealtimeOutboxEventEntity(
+                recentId,
+                "MESSAGE_CREATED",
+                "conversation-retention",
+                "{}",
+                now.minus(Duration.ofDays(1)));
+        recentPublished.markPublished();
+
+        RealtimeOutboxEventEntity pending = new RealtimeOutboxEventEntity(
+                pendingId,
+                "MESSAGE_CREATED",
+                "conversation-retention",
+                "{}",
+                now.minus(Duration.ofDays(8)));
+
+        realtimeOutboxRepository.saveAllAndFlush(
+                List.of(expiredPublished, recentPublished, pending));
+
+        RealtimeOutboxDispatcher dispatcher = new RealtimeOutboxDispatcher(
+                realtimeOutboxRepository,
+                mock(RabbitTemplate.class),
+                "message.lifecycle");
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(status -> dispatcher.cleanupPublishedEvents());
+
+        assertFalse(realtimeOutboxRepository.existsById(expiredId));
+        assertTrue(realtimeOutboxRepository.existsById(recentId));
+        assertTrue(realtimeOutboxRepository.existsById(pendingId));
     }
 
     /**
