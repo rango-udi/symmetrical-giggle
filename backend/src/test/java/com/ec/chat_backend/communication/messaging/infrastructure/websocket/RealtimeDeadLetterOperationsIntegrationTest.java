@@ -1,0 +1,152 @@
+package com.ec.chat_backend.communication.messaging.infrastructure.websocket;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEvent;
+import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimePayload;
+import com.ec.chat_backend.communication.messaging.domain.model.Message;
+import com.ec.chat_backend.communication.messaging.domain.model.MessageStatus;
+import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
+import com.rabbitmq.client.GetResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.FanoutExchange;
+import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.testcontainers.containers.RabbitMQContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * Verifies dead-letter inspection and replay against a real RabbitMQ broker.
+ */
+@Testcontainers(disabledWithoutDocker = true)
+class RealtimeDeadLetterOperationsIntegrationTest {
+
+    /** Isolated RabbitMQ broker for the dead-letter operations test. */
+    @Container
+    private static final RabbitMQContainer RABBITMQ =
+            new RabbitMQContainer(DockerImageName.parse("rabbitmq:3.13-management"))
+                    .withAdminUser("operations-test-user")
+                    .withAdminPassword("operations-test-password");
+
+    /**
+     * Confirms that a failed event can be inspected and replayed to its original instance queue.
+     */
+    @Test
+    void replaysDeadLetterEventToOriginalQueueAndRemovesItFromDeadLetterQueue() throws Exception {
+        CachingConnectionFactory connectionFactory =
+                new CachingConnectionFactory(RABBITMQ.getHost(), RABBITMQ.getAmqpPort());
+        connectionFactory.setUsername("operations-test-user");
+        connectionFactory.setPassword("operations-test-password");
+
+        try {
+            RealtimeBrokerConfig brokerConfig = new RealtimeBrokerConfig();
+            RabbitAdmin admin = new RabbitAdmin(connectionFactory);
+            FanoutExchange exchange = brokerConfig.realtimeEventsExchange();
+            DirectExchange deadLetterExchange = brokerConfig.realtimeEventsDeadLetterExchange();
+            Queue instanceQueue = brokerConfig.realtimeEventsQueue();
+            Queue deadLetterQueue = brokerConfig.realtimeEventsDeadLetterQueue();
+
+            admin.declareExchange(exchange);
+            admin.declareExchange(deadLetterExchange);
+            String instanceQueueName = admin.declareQueue(instanceQueue);
+            admin.declareQueue(deadLetterQueue);
+            admin.declareBinding(BindingBuilder.bind(instanceQueue).to(exchange));
+            admin.declareBinding(
+                    brokerConfig.realtimeEventsDeadLetterBinding(deadLetterQueue, deadLetterExchange));
+
+            RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
+            String serializedEvent = "{\"eventId\":\"event-operations-1\"}";
+            rabbitTemplate.convertAndSend("", instanceQueueName, serializedEvent);
+
+            rabbitTemplate.execute(channel -> {
+                GetResponse failedDelivery = channel.basicGet(instanceQueueName, false);
+                assertNotNull(failedDelivery);
+                channel.basicReject(failedDelivery.getEnvelope().getDeliveryTag(), false);
+                return null;
+            });
+
+            Message currentMessage = Message.builder()
+                    .id("message-operations-1")
+                    .conversationId("conversation-operations-1")
+                    .senderId("sender-operations-1")
+                    .content("A message retained for replay")
+                    .clientMessageId("client-message-operations-1")
+                    .status(MessageStatus.SENT)
+                    .createdAt(Instant.parse("2026-12-09T02:00:00Z"))
+                    .version(0)
+                    .attachments(List.of())
+                    .build();
+            MessageRealtimeEvent event = new MessageRealtimeEvent(
+                    "event-operations-1",
+                    "MESSAGE_CREATED",
+                    Instant.parse("2026-12-09T02:00:01Z"),
+                    "conversation-operations-1",
+                    1,
+                    MessageRealtimePayload.from(currentMessage));
+
+            ObjectMapper objectMapper = mock(ObjectMapper.class);
+            when(objectMapper.readValue(any(byte[].class), eq(MessageRealtimeEvent.class)))
+                    .thenReturn(event);
+            MessageRepository messageRepository = mock(MessageRepository.class);
+            when(messageRepository.findById("message-operations-1"))
+                    .thenReturn(Optional.of(currentMessage));
+
+            RealtimeDeadLetterOperationsService operationsService =
+                    new RealtimeDeadLetterOperationsService(
+                            rabbitTemplate,
+                            objectMapper,
+                            messageRepository,
+                            deadLetterQueue,
+                            instanceQueue);
+
+            RealtimeDeadLetterOperationsService.DeadLetterPreview preview =
+                    operationsService.peek().orElseThrow();
+            assertEquals("event-operations-1", preview.eventId());
+            assertEquals(instanceQueueName, preview.originalQueue());
+            assertEquals("MATCH", preview.stateAssessment());
+
+            RealtimeDeadLetterOperationsService.ReplayResult replay =
+                    operationsService.replay("event-operations-1");
+            assertEquals("event-operations-1", replay.eventId());
+            assertEquals(instanceQueueName, replay.targetQueue());
+            assertEquals(1, replay.replayCount());
+
+            GetResponse replayedDelivery = rabbitTemplate.execute(
+                    channel -> channel.basicGet(instanceQueueName, false));
+            assertNotNull(replayedDelivery);
+            assertArrayEquals(
+                    serializedEvent.getBytes(StandardCharsets.UTF_8),
+                    replayedDelivery.getBody());
+            assertEquals(
+                    1,
+                    replayedDelivery.getProps().getHeaders().get("x-replay-count"));
+            rabbitTemplate.execute(channel -> {
+                channel.basicAck(replayedDelivery.getEnvelope().getDeliveryTag(), false);
+                return null;
+            });
+
+            Integer deadLetterCount = rabbitTemplate.execute(channel ->
+                    channel.queueDeclarePassive(deadLetterQueue.getName()).getMessageCount());
+            assertEquals(0, deadLetterCount);
+        } finally {
+            connectionFactory.destroy();
+        }
+    }
+}
