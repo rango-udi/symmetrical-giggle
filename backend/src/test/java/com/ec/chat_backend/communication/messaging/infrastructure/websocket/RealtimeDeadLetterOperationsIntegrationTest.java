@@ -19,7 +19,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.FanoutExchange;
 import org.springframework.amqp.core.Queue;
@@ -67,13 +66,13 @@ class RealtimeDeadLetterOperationsIntegrationTest {
             admin.declareExchange(deadLetterExchange);
             String instanceQueueName = admin.declareQueue(instanceQueue);
             admin.declareQueue(deadLetterQueue);
-            admin.declareBinding(BindingBuilder.bind(instanceQueue).to(exchange));
+            admin.declareBinding(brokerConfig.realtimeEventsBinding(instanceQueue, exchange));
             admin.declareBinding(
                     brokerConfig.realtimeEventsDeadLetterBinding(deadLetterQueue, deadLetterExchange));
 
             RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
             String serializedEvent = "{\"eventId\":\"event-operations-1\"}";
-            rabbitTemplate.convertAndSend("", instanceQueueName, serializedEvent);
+            rabbitTemplate.convertAndSend(exchange.getName(), "", serializedEvent);
 
             rabbitTemplate.execute(channel -> {
                 GetResponse failedDelivery = channel.basicGet(instanceQueueName, false);
@@ -81,6 +80,9 @@ class RealtimeDeadLetterOperationsIntegrationTest {
                 channel.basicReject(failedDelivery.getEnvelope().getDeliveryTag(), false);
                 return null;
             });
+            Integer retainedDeliveryCount = rabbitTemplate.execute(channel ->
+                    channel.queueDeclarePassive(deadLetterQueue.getName()).getMessageCount());
+            assertEquals(1, retainedDeliveryCount);
 
             Message currentMessage = Message.builder()
                     .id("message-operations-1")
