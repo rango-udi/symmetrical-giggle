@@ -266,11 +266,12 @@ wait_for_backend() {
   local port="$1"
   local pid="$2"
   local label="$3"
+  local log_file="$4"
   local deadline=$((SECONDS + TIMEOUT_SECONDS))
   until curl --silent --show-error --fail "http://localhost:$port/actuator/health"       | grep -q '"status"[[:space:]]*:[[:space:]]*"UP"'; do
     if ! kill -0 "$pid" 2>/dev/null; then
       echo "$label Backend process exited before becoming healthy." >&2
-      tail -n 100 "$LOG_DIR/backend-${label,,}.log" >&2 || true
+      tail -n 100 "$log_file" >&2 || true
       return 1
     fi
     if ((SECONDS >= deadline)); then
@@ -283,8 +284,8 @@ wait_for_backend() {
   echo "$label Backend is healthy on port $port."
 }
 
-wait_for_backend "$FIRST_BACKEND_PORT" "$FIRST_PID" "First"
-wait_for_backend "$REALTIME_SECOND_BACKEND_PORT" "$SECOND_PID" "Second"
+wait_for_backend "$FIRST_BACKEND_PORT" "$FIRST_PID" "First" "$LOG_DIR/backend-a.log"
+wait_for_backend "$REALTIME_SECOND_BACKEND_PORT" "$SECOND_PID" "Second" "$LOG_DIR/backend-b.log"
 
 export BASE_URL="http://localhost:$FIRST_BACKEND_PORT"
 export REALTIME_SECOND_BASE_URL="http://localhost:$REALTIME_SECOND_BACKEND_PORT"
