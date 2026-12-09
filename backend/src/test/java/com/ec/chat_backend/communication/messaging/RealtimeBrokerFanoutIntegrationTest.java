@@ -3,6 +3,7 @@ package com.ec.chat_backend.communication.messaging;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -50,6 +51,24 @@ class RealtimeBrokerFanoutIntegrationTest {
             new RabbitMQContainer(DockerImageName.parse("rabbitmq:3.13-management"))
                     .withAdminUser("test-user")
                     .withAdminPassword("test-password");
+
+    /**
+     * Keeps queue identity stable across restarts and distinct between active instances.
+     */
+    @Test
+    void instanceQueueIdentityIsStableAndUnique() {
+        RealtimeBrokerConfig brokerConfig = new RealtimeBrokerConfig();
+
+        Queue firstInstanceQueue = brokerConfig.createInstanceQueue("backend-instance-a");
+        Queue restartedInstanceQueue = brokerConfig.createInstanceQueue("backend-instance-a");
+        Queue secondInstanceQueue = brokerConfig.createInstanceQueue("backend-instance-b");
+
+        assertEquals(firstInstanceQueue.getName(), restartedInstanceQueue.getName());
+        assertNotEquals(firstInstanceQueue.getName(), secondInstanceQueue.getName());
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> brokerConfig.createInstanceQueue("../invalid-instance"));
+    }
 
     /**
      * Broadcasts one event to two independently declared instance queues.
