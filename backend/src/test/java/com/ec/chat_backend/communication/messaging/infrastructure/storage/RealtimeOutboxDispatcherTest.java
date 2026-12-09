@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+
+import org.mockito.ArgumentCaptor;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ec.chat_backend.communication.messaging.infrastructure.persistence.RealtimeOutboxEventEntity;
@@ -166,8 +168,15 @@ class RealtimeOutboxDispatcherTest {
      */
     @Test
     void cleansPublishedEventsUsingSevenDayRetentionCutoff() {
+        Instant beforeCleanup = Instant.now();
+
         dispatcher.cleanupPublishedEvents();
 
-        verify(outboxRepository).deleteByPublishedAtBefore(any(Instant.class));
+        ArgumentCaptor<Instant> cutoffCaptor = ArgumentCaptor.forClass(Instant.class);
+        verify(outboxRepository).deleteByPublishedAtBefore(cutoffCaptor.capture());
+        long retentionMillis = Duration.between(cutoffCaptor.getValue(), beforeCleanup).toMillis();
+        long sevenDaysMillis = Duration.ofDays(7).toMillis();
+        assertTrue(retentionMillis >= sevenDaysMillis - 1_000);
+        assertTrue(retentionMillis <= sevenDaysMillis + 1_000);
     }
 }
