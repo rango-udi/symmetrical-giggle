@@ -40,7 +40,7 @@ Sau khi chạy E2E, Docker container được dừng và Docker volume được 
 
 ## Kiểm thử Realtime nhiều tiến trình
 
-Tập lệnh `scripts/run-realtime-multi-instance-e2e.sh` khởi chạy hai Backend JVM riêng biệt để kiểm tra RabbitMQ fan-out và WebSocket session registry ở ranh giới tiến trình. Hai ứng dụng dùng chung các dịch vụ Docker Compose, chạy trên hai cổng HTTP và sử dụng hai giá trị `APP_REALTIME_BROKER_INSTANCE_ID` khác nhau.
+Tập lệnh `scripts/run-realtime-multi-instance-e2e.sh` hiện hỗ trợ Linux, macOS và WSL; repository chưa có phiên bản PowerShell tương ứng. Tập lệnh khởi chạy hai Backend JVM riêng biệt để kiểm tra RabbitMQ fan-out và WebSocket session registry ở ranh giới tiến trình. Hai ứng dụng dùng chung các dịch vụ Docker Compose, chạy trên hai cổng HTTP và sử dụng hai giá trị `APP_REALTIME_BROKER_INSTANCE_ID` khác nhau.
 
 Chạy từ thư mục gốc repository:
 
