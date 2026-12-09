@@ -26,4 +26,4 @@ Cách phân lớp này là nguyên tắc tổ chức cần được duy trì. M�
 
 ## Tài liệu liên quan
 
-[Tổng quan kiến trúc](overview.md) mô tả hình dạng hệ thống. [Các miền nghiệp vụ](bounded-contexts.md) giải thích phạm vi của từng miền. [Cấu trúc repository](project-structure.md) mô tả vị trí mã nguồn theo ứng dụng và trách nhiệm.
+[Tổng quan kiến trúc](OVERVIEW.md) mô tả hình dạng hệ thống. [Các miền nghiệp vụ](BOUNDED_CONTEXTS.md) giải thích phạm vi của từng miền. [Cấu trúc repository](PROJECT_STRUCTURE.md) mô tả vị trí mã nguồn theo ứng dụng và trách nhiệm.
