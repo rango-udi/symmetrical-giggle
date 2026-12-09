@@ -14,7 +14,7 @@ Môi trường phát triển cần Java 21, Docker Engine hoặc Docker Desktop 
 | Kiểm tra dịch vụ | `./scripts/health-check.sh` | `./scripts/health-check.ps1` |
 | Dừng dịch vụ | `./scripts/stop-dev.sh` | `./scripts/stop-dev.ps1` |
 | Đặt lại môi trường cục bộ | `./scripts/reset-dev.sh` | `./scripts/reset-dev.ps1` |
-| Chạy kiểm thử đầu cuối Backend | `./scripts/run-e2e.sh` | `./scripts/run-e2e.ps1` |\n| Kiểm thử Realtime hai Backend process | `./scripts/run-realtime-multi-instance-e2e.sh` | Chưa có tập lệnh PowerShell |
+| Chạy kiểm thử đầu cuối Backend | `./scripts/run-e2e.sh` | `./scripts/run-e2e.ps1` | Kiểm thử Realtime hai Backend process | `./scripts/run-realtime-multi-instance-e2e.sh` | `.\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300` |
 
 Lệnh đặt lại môi trường xóa Docker volume theo cấu hình của lệnh; dùng `--keep-database` hoặc `-KeepDatabase` để giữ dữ liệu. Lệnh chạy E2E chỉ dừng các dịch vụ sau khi kiểm thử; Docker volume được giữ lại. Chỉ dùng `--remove-volumes` hoặc `-RemoveVolumes` khi chủ động yêu cầu xóa dữ liệu. Các tập lệnh dừng Backend dựa trên PID file do chính tập lệnh khởi chạy tạo ra, thay vì kết thúc mọi tiến trình đang chiếm cổng 8081.
 
@@ -45,7 +45,7 @@ Trên Linux hoặc macOS, chạy `./scripts/run-e2e.sh`; trên Windows, chạy `
 
 ## Kiểm thử Realtime nhiều tiến trình
 
-Trên Linux, macOS hoặc WSL, chạy `bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300` từ thư mục gốc repository. Tập lệnh cần Java 21, Docker Compose, curl, Gradle wrapper và `backend/.env` đã có PostgreSQL password cùng JWT secret hợp lệ. Tập lệnh khởi chạy PostgreSQL, RabbitMQ, Redis, Elasticsearch và Mailpit; build Backend; sau đó chạy hai JVM trên hai cổng khác nhau với hai định danh RabbitMQ riêng. Kịch bản kiểm tra fan-out đến hai WebSocket session và giới hạn phân phối theo subscription của từng tiến trình.
+Trên Linux, macOS hoặc WSL, chạy `bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300` từ thư mục gốc repository. Trên Windows PowerShell, chạy `.\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300`; tập lệnh PowerShell chuyển tiếp tham số đến Bash của Git for Windows, vì vậy máy cần cài Git for Windows và có `bash.exe` trên PATH. Tập lệnh cần Java 21, Docker Compose, curl, Gradle wrapper và `backend/.env` đã có PostgreSQL password cùng JWT secret hợp lệ. Tập lệnh khởi chạy PostgreSQL, RabbitMQ, Redis, Elasticsearch và Mailpit; build Backend; sau đó chạy hai JVM trên hai cổng khác nhau với hai định danh RabbitMQ riêng. Kịch bản kiểm tra fan-out đến hai WebSocket session và giới hạn phân phối theo subscription của từng tiến trình.
 
 Tập lệnh sử dụng profile `local` để giữ RabbitMQ hoạt động, chờ các dịch vụ phụ trợ sẵn sàng, lưu log tại `backend/build/multi-instance-e2e/` và báo cáo tại `backend/build/reports/tests/e2eTest/`. Khi kết thúc, hai Backend process do tập lệnh tạo được dừng. Các dịch vụ Docker Compose đã chạy từ trước được giữ nguyên; dịch vụ được khởi động trong lần kiểm thử được dừng riêng. Docker volume được bảo toàn.
 
