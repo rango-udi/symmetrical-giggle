@@ -8,7 +8,7 @@ Máy phát triển cần có Java 21, Docker Engine hoặc Docker Desktop kèm D
 
 ## Cấu hình môi trường cục bộ
 
-Tạo tệp cấu hình riêng từ mẫu có sẵn. Trên Linux hoặc macOS, chạy:
+Tạo tệp cấu hình theo môi trường từ mẫu có sẵn. Trên Linux hoặc macOS, chạy:
 
 ```bash
 cp backend/.env.template backend/.env
@@ -20,7 +20,7 @@ Trên Windows PowerShell, chạy:
 Copy-Item backend/.env.template backend/.env
 ```
 
-Đặt `POSTGRES_PASSWORD` và `SPRING_DATASOURCE_PASSWORD` cùng một mật khẩu mạnh dành cho môi trường phát triển. Tạo giá trị `JWT_SECRET` bằng lệnh `openssl rand -hex 32`. Các giá trị trong tệp mẫu cần được thay bằng thông tin phù hợp trước khi khởi chạy dịch vụ. Tệp `backend/.env` chứa cấu hình riêng của máy phát triển và cần được giữ ngoài Git.
+Đặt `POSTGRES_PASSWORD` và `SPRING_DATASOURCE_PASSWORD` cùng một mật khẩu mạnh dành cho môi trường phát triển. Tạo giá trị `JWT_SECRET` bằng lệnh `openssl rand -hex 32`. Các giá trị trong tệp mẫu cần được thay bằng thông tin phù hợp trước khi khởi chạy dịch vụ. Tệp `backend/.env` chứa cấu hình của máy phát triển và cần được giữ ngoài Git.
 
 ## Khởi chạy Backend
 
