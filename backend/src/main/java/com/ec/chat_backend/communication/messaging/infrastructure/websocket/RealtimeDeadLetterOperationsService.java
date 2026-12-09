@@ -329,7 +329,7 @@ public class RealtimeDeadLetterOperationsService {
      */
     private String headerText(Object value) {
         if (value instanceof LongString longString) {
-            return longString.toString();
+            return new String(longString.getBytes(), StandardCharsets.UTF_8);
         }
         if (value instanceof byte[] bytes) {
             return new String(bytes, StandardCharsets.UTF_8);
