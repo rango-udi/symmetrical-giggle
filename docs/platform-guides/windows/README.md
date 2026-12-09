@@ -4,7 +4,7 @@ Nhóm tài liệu này hướng dẫn chạy dự án trên Windows bằng Power
 
 ## Các hướng dẫn hiện có
 
-[Tra cứu lệnh nhanh](quick-reference.md) tập hợp những lệnh thường dùng trong quá trình phát triển. [Hướng dẫn tích hợp PowerShell](integration-guide.md) giải thích cách cấu hình và chạy tập lệnh trên Windows. [Hướng dẫn cấu trúc tệp](file-structure.md) giúp tìm các thư mục và tệp quan trọng trong repository.
+[Tra cứu lệnh nhanh](QUICK_REFERENCE.md) tập hợp những lệnh thường dùng trong quá trình phát triển. [Hướng dẫn tích hợp PowerShell](INTEGRATION_GUIDE.md) giải thích cách cấu hình và chạy tập lệnh trên Windows. [Hướng dẫn cấu trúc tệp](FILE_STRUCTURE.md) giúp tìm các thư mục và tệp quan trọng trong repository.
 
 ## Bắt đầu trên Windows
 
@@ -16,4 +16,4 @@ Repository có các tập lệnh PowerShell để khởi chạy, dừng, khởi 
 
 ## Liên kết liên quan
 
-[Hướng dẫn phát triển](../../development/), [Yêu cầu môi trường](../../getting-started/requirements.md), [Thiết lập môi trường](../../getting-started/setup.md) và [Danh mục hướng dẫn nền tảng](../README.md) cung cấp thêm thông tin.
+[Hướng dẫn phát triển](../../development/), [Yêu cầu môi trường](../../getting-started/REQUIREMENTS.md), [Thiết lập môi trường](../../getting-started/SETUP.md) và [Danh mục hướng dẫn nền tảng](../README.md) cung cấp thêm thông tin.
