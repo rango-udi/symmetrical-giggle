@@ -69,7 +69,7 @@ Yêu cầu GET tại đường dẫn gốc trả về số lượng bản tin đ
 
 POST `/replay` yêu cầu cung cấp `eventId` đã xem qua thao tác peek. Backend xác minh envelope, queue nguồn, số lần phát lại và đối chiếu toàn bộ payload với trạng thái message hiện tại. Khi trạng thái đã thay đổi, message đã bị xóa hoặc queue nguồn thuộc instance khác, thao tác phát lại bị từ chối và bản tin vẫn được giữ trong DLQ. Mỗi bản tin có giới hạn ba lần phát lại thủ công. Khi hợp lệ, Backend gửi đến queue gốc của instance, chờ publisher confirm rồi mới xác nhận bản tin đã được xử lý khỏi DLQ.
 
-Cơ chế này hỗ trợ phát lại có kiểm soát cho queue của instance vẫn còn hoạt động. Queue instance là exclusive và tự xóa khi kết nối chủ sở hữu kết thúc; do đó bản tin thuộc instance đã dừng cần được xử lý bằng REST reconciliation thay vì chuyển tùy tiện sang instance khác. Số lượng bản tin trong DLQ có thể được dùng để xây dựng cảnh báo bên ngoài; API hiện cung cấp số lượng tại thời điểm truy vấn, chưa cung cấp dashboard hoặc hệ thống cảnh báo chủ động.
+Cơ chế này hỗ trợ phát lại có kiểm soát cho queue của instance vẫn còn hoạt động. Queue instance là exclusive và tự xóa khi kết nối chủ sở hữu kết thúc; do đó bản tin thuộc instance đã dừng cần được xử lý bằng REST reconciliation thay vì chuyển tùy tiện sang instance khác. Số lượng bản tin trong DLQ có thể được dùng để xây dựng cảnh báo bên ngoài; API hiện cung cấp số lượng tại thời điểm truy vấn, chưa cung cấp dashboard hoặc hệ thống cảnh báo chủ động. Cấu trúc request, response và mã HTTP được mô tả trong [API vận hành Realtime](../api/operations-api.md).
 
 ## Vòng đời kết nối trên Android
 
