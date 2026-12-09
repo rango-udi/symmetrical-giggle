@@ -75,7 +75,14 @@ Các biến bảo mật gồm `JWT_SECRET`, `JWT_ACCESS_TOKEN_TTL_SECONDS` và `
 | `APP_REALTIME_OUTBOX_POLL_INTERVAL` | `PT1S` | Khoảng nghỉ giữa các lần polling outbox, theo định dạng ISO-8601 Duration |
 | `APP_REALTIME_OUTBOX_ROUTING_KEY` | `message.lifecycle` | Routing key gửi đến fan-out exchange; fan-out không lọc theo routing key |
 
-Outbox được ghi cùng transaction với thay đổi tin nhắn. RabbitMQ publisher confirm được bật khi broker integration hoạt động. Sự kiện được phát theo at-least-once; client cần loại trùng bằng event ID. Bản ghi đã phát hành được giữ bảy ngày. Queue của mỗi Backend instance là queue tạm thời, do đó Android vẫn phải đối chiếu lịch sử qua REST sau khi kết nối lại.
+Outbox được ghi cùng transaction với thay đổi tin nhắn. RabbitMQ publisher confirm được bật khi broker integration hoạt động. Sự kiện được phát theo at-least-once; Android đối chiếu tin nhắn theo message ID và client message ID, còn cơ chế lưu dấu event ID riêng chưa được triển khai. Bản ghi đã phát hành được giữ bảy ngày. Queue của mỗi Backend instance là queue tạm thời, do đó Android vẫn phải đối chiếu lịch sử qua REST sau khi kết nối lại.
+
+| Biến | Giá trị | Ý nghĩa |
+|---|---|---|
+| `APP_REALTIME_DLQ_OPERATIONS_ENABLED` | `false` | Bật API theo dõi, xem metadata và phát lại sự kiện trong DLQ |
+| `APP_REALTIME_DLQ_OPERATIONS_TOKEN` | Rỗng | Khóa vận hành riêng, bắt buộc khi bật API DLQ |
+
+API vận hành dùng thêm JWT access token và tiêu đề `X-Operations-Token`. Chỉ bật trong môi trường được bảo vệ, tạo khóa ngẫu nhiên riêng và lưu trong hệ thống quản lý bí mật. API xem số lượng message và metadata; thao tác phát lại bị giới hạn ba lần cho mỗi delivery, chỉ gửi đến queue gốc còn hoạt động và yêu cầu payload khớp trạng thái message hiện tại. Khi instance gốc đã dừng hoặc trạng thái message thay đổi, cần dùng REST reconciliation.
 
 ## Dịch vụ tích hợp
 
