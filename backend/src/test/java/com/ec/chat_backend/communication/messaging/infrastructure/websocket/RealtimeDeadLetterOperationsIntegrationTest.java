@@ -112,6 +112,8 @@ class RealtimeDeadLetterOperationsIntegrationTest {
                     MessageRealtimePayload.from(currentMessage));
             when(objectMapper.readValue(any(byte[].class), eq(MessageRealtimeEvent.class)))
                     .thenReturn(event);
+            when(objectMapper.readValue(any(String.class), eq(MessageRealtimeEvent.class)))
+                    .thenReturn(event);
             when(messageRepository.findById("message-operations-1"))
                     .thenReturn(Optional.of(currentMessage));
 
