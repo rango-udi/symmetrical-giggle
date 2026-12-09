@@ -20,7 +20,7 @@ Backend được chia thành miền Danh tính, Quan hệ xã hội, Giao tiếp
 
 ## Cách tổ chức mã nguồn
 
-Mã nguồn Backend được tổ chức theo miền nghiệp vụ và lớp trách nhiệm. Các lớp trình bày, ứng dụng, miền nghiệp vụ và hạ tầng đảm nhiệm những phần việc riêng trong quá trình xử lý yêu cầu. Chi tiết về trách nhiệm của từng lớp được trình bày trong [Kiến trúc phân lớp Backend](LAYERED_ARCHITECTURE.md).
+Mã nguồn Backend được tổ chức theo miền nghiệp vụ và lớp trách nhiệm. Các lớp trình bày, ứng dụng, miền nghiệp vụ và hạ tầng đảm nhiệm các trách nhiệm đã được phân định trong quá trình xử lý yêu cầu. Chi tiết về trách nhiệm của từng lớp được trình bày trong [Kiến trúc phân lớp Backend](LAYERED_ARCHITECTURE.md).
 
 Android được tổ chức theo các nhóm chức năng và thành phần giao diện, trạng thái, điều hướng cùng giao tiếp dữ liệu. Vị trí các ứng dụng và thư mục cấp cao được mô tả trong [Cấu trúc repository](PROJECT_STRUCTURE.md).
 
