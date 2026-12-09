@@ -23,6 +23,7 @@ import com.ec.chat_backend.communication.messaging.infrastructure.websocket.Real
 import com.ec.chat_backend.communication.messaging.infrastructure.websocket.RealtimeBrokerEventListener;
 import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.GetResponse;
+import com.rabbitmq.client.LongString;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
@@ -388,12 +389,19 @@ publisher.convertAndSend(RealtimeBrokerConfig.EXCHANGE_NAME, "", "{\"eventId\":\
             RabbitTemplate recoveredTemplate = new RabbitTemplate(recoveredFactory);
             assertEquals(1, awaitQueueDepth(recoveredTemplate, deadLetterQueue.getName(), 1));
 
-            Object retainedEvent = recoveredTemplate.receiveAndConvert(
-                    deadLetterQueue.getName(), 5_000);
-            assertNotNull(retainedEvent);
-            String retainedPayload = retainedEvent instanceof byte[] bytes
-                    ? new String(bytes, StandardCharsets.UTF_8)
-                    : retainedEvent.toString();
+            String retainedPayload = recoveredTemplate.execute(channel -> {
+                GetResponse retainedDelivery = channel.basicGet(deadLetterQueue.getName(), false);
+                assertNotNull(retainedDelivery);
+                Object originalQueueHeader =
+                        retainedDelivery.getProps().getHeaders().get("x-first-death-queue");
+                String originalQueueName = originalQueueHeader instanceof LongString longString
+                        ? new String(longString.getBytes(), StandardCharsets.UTF_8)
+                        : String.valueOf(originalQueueHeader);
+                assertEquals(originalInstanceQueue.getName(), originalQueueName);
+                String body = new String(retainedDelivery.getBody(), StandardCharsets.UTF_8);
+                channel.basicAck(retainedDelivery.getEnvelope().getDeliveryTag(), false);
+                return body;
+            });
             assertEquals(payload, retainedPayload);
             recoveredTemplate.convertAndSend(
                     "", recreatedInstanceQueue.getName(), retainedPayload);
