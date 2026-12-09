@@ -155,9 +155,7 @@ class RealtimeDeadLetterOperationsIntegrationTest {
                     });
             rabbitTemplate.convertAndSend(exchange.getName(), "", serializedEvent);
             assertTrue(firstDeliveryRejected.await(5, TimeUnit.SECONDS));
-            Integer retainedDeliveryCount = rabbitTemplate.execute(channel ->
-                    channel.queueDeclarePassive(deadLetterQueue.getName()).getMessageCount());
-            assertEquals(1, retainedDeliveryCount);
+            assertEquals(1, awaitQueueDepth(rabbitTemplate, deadLetterQueue.getName(), 1));
 
             RealtimeDeadLetterOperationsService operationsService =
                     new RealtimeDeadLetterOperationsService(
@@ -194,9 +192,7 @@ class RealtimeDeadLetterOperationsIntegrationTest {
             assertNotNull(replayedProperties.get());
             assertEquals(1, replayedProperties.get().getHeaders().get("x-replay-count"));
 
-            Integer deadLetterCount = rabbitTemplate.execute(channel ->
-                    channel.queueDeclarePassive(deadLetterQueue.getName()).getMessageCount());
-            assertEquals(0, deadLetterCount);
+            assertEquals(0, awaitQueueDepth(rabbitTemplate, deadLetterQueue.getName(), 0));
         } finally {
             if (consumerChannel != null && consumerChannel.isOpen()) {
                 consumerChannel.close();
@@ -207,4 +203,29 @@ class RealtimeDeadLetterOperationsIntegrationTest {
             connectionFactory.destroy();
         }
     }
+
+    /**
+     * Waits for the broker to expose the expected ready-message count.
+     *
+     * @param rabbitTemplate template connected to the test broker
+     * @param queueName queue whose ready-message count is observed
+     * @param expectedCount expected number of ready messages
+     * @return the final ready-message count
+     * @throws InterruptedException when the test thread is interrupted
+     */
+    private int awaitQueueDepth(RabbitTemplate rabbitTemplate, String queueName, int expectedCount)
+            throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        int currentCount = -1;
+        while (System.nanoTime() < deadline) {
+            currentCount = rabbitTemplate.execute(channel ->
+                    channel.queueDeclarePassive(queueName).getMessageCount());
+            if (currentCount == expectedCount) {
+                return currentCount;
+            }
+            TimeUnit.MILLISECONDS.sleep(25);
+        }
+        return currentCount;
+    }
+
 }
