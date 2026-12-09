@@ -82,7 +82,7 @@ Outbox được ghi cùng transaction với thay đổi tin nhắn. RabbitMQ pub
 | `APP_REALTIME_DLQ_OPERATIONS_ENABLED` | `false` | Bật API theo dõi, xem metadata và phát lại sự kiện trong DLQ |
 | `APP_REALTIME_DLQ_OPERATIONS_TOKEN` | Rỗng | Khóa vận hành riêng, bắt buộc khi bật API DLQ |
 
-API vận hành dùng thêm JWT access token và tiêu đề `X-Operations-Token`. Chỉ bật trong môi trường được bảo vệ, tạo khóa ngẫu nhiên riêng và lưu trong hệ thống quản lý bí mật. API xem số lượng message và metadata; thao tác phát lại bị giới hạn ba lần cho mỗi delivery, chỉ gửi đến queue gốc còn hoạt động và yêu cầu payload khớp trạng thái message hiện tại. Khi instance gốc đã dừng hoặc trạng thái message thay đổi, cần dùng REST reconciliation.
+API vận hành dùng thêm JWT access token và tiêu đề `X-Operations-Token`. Khóa vận hành cần có ít nhất 32 byte UTF-8, được tạo ngẫu nhiên riêng cho từng môi trường và lưu trong hệ thống quản lý bí mật. Chỉ bật API trong môi trường được bảo vệ. API xem số lượng message và metadata; thao tác phát lại bị giới hạn ba lần cho mỗi delivery, chỉ gửi đến queue gốc còn hoạt động và yêu cầu payload khớp trạng thái message hiện tại. Khi instance gốc đã dừng hoặc trạng thái message thay đổi, cần dùng REST reconciliation.
 
 ## Dịch vụ tích hợp
 
