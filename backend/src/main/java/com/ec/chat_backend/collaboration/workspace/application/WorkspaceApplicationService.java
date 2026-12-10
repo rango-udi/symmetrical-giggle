@@ -290,6 +290,9 @@ public class WorkspaceApplicationService {
     @Transactional
     public void banMember(String workspaceId, String actorId, String targetUserId, String reason, Instant expiresAt) {
         authorization.requirePermission(workspaceId, actorId, WorkspacePermission.BAN_MEMBERS);
+        if (actorId.equals(targetUserId)) {
+            throw new BadRequestException("CANNOT_BAN_SELF", "An account cannot ban itself.");
+        }
         if (authorization.ownerId(workspaceId).equals(targetUserId)) {
             throw new ForbiddenException("WORKSPACE_OWNER_PROTECTED", "The workspace owner cannot be banned.");
         }
