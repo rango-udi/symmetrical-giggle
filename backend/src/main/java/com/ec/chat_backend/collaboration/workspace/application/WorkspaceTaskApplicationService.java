@@ -326,6 +326,7 @@ public class WorkspaceTaskApplicationService {
     }
 
     private void requireTaskManager(String workspaceId, String actorId, String taskId) {
+        authorization.requireMember(workspaceId, actorId);
         Map<String, Object> task = requireTask(workspaceId, taskId);
         if (!authorization.hasPermission(workspaceId, actorId, WorkspacePermission.MANAGE_TASKS)
                 && !actorId.equals(task.get("createdById"))) {
