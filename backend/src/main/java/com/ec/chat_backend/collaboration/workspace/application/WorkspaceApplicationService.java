@@ -247,6 +247,23 @@ public class WorkspaceApplicationService {
         return membership(workspaceId, targetUserId);
     }
 
+
+    @Transactional
+    public void rejectMember(String workspaceId, String actorId, String targetUserId) {
+        authorization.requirePermission(workspaceId, actorId, WorkspacePermission.APPROVE_MEMBERS);
+        int changed = jdbc.update("""
+                UPDATE workspace_members SET status = 'LEFT', updated_at = now()
+                WHERE workspace_id = ? AND user_id = ? AND status = 'PENDING'
+                """, workspaceId, targetUserId);
+        if (changed == 0) {
+            throw new ConflictException("MEMBERSHIP_NOT_PENDING", "The membership is not awaiting approval.");
+        }
+        notifications.createNotification(targetUserId, NotificationType.WORKSPACE_MEMBER_REJECTED,
+                "Workspace membership declined", "Your request to join the workspace was declined.",
+                null, Map.of("workspaceId", workspaceId));
+        audit(workspaceId, actorId, "MEMBER_REJECTED", targetUserId, "Membership request declined");
+    }
+
     @Transactional
     public void removeMember(String workspaceId, String actorId, String targetUserId) {
         if (!actorId.equals(targetUserId)) {
@@ -416,6 +433,32 @@ public class WorkspaceApplicationService {
                   AND (b.expires_at IS NULL OR b.expires_at > now())
                 ORDER BY b.created_at DESC
                 """, workspaceId);
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> listInviteLinks(String workspaceId, String actorId) {
+        authorization.requirePermission(workspaceId, actorId, WorkspacePermission.MANAGE_INVITES);
+        return jdbc.queryForList("""
+                SELECT id, max_uses AS "maxUses", use_count AS "useCount",
+                       expires_at AS "expiresAt", require_approval AS "requireApproval",
+                       revoked_at AS "revokedAt", created_at AS "createdAt"
+                FROM workspace_invite_links WHERE workspace_id = ?
+                ORDER BY created_at DESC
+                """, workspaceId);
+    }
+
+    @Transactional
+    public void revokeInviteLink(String workspaceId, String actorId, String inviteId) {
+        authorization.requirePermission(workspaceId, actorId, WorkspacePermission.MANAGE_INVITES);
+        int changed = jdbc.update("""
+                UPDATE workspace_invite_links SET revoked_at = now()
+                WHERE workspace_id = ? AND id = ? AND revoked_at IS NULL
+                """, workspaceId, inviteId);
+        if (changed == 0) {
+            throw new NotFoundException("WORKSPACE_INVITE_NOT_FOUND", "Active workspace invite link was not found.");
+        }
+        audit(workspaceId, actorId, "INVITE_LINK_REVOKED", inviteId, "Invite link revoked");
     }
 
     @Transactional(readOnly = true)
