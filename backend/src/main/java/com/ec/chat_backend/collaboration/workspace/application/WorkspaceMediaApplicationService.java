@@ -1,6 +1,6 @@
 package com.ec.chat_backend.collaboration.workspace.application;
 
-import com.ec.chat_backend.api.error.ForbiddenException;
+import com.ec.chat_backend.api.error.BadRequestException;
 import com.ec.chat_backend.api.error.NotFoundException;
 import com.ec.chat_backend.collaboration.workspace.domain.model.WorkspacePermission;
 import java.util.List;
@@ -31,14 +31,14 @@ public class WorkspaceMediaApplicationService {
             String name, String storageKey, String mediaType, long fileSize) {
         String normalizedKind = kind == null ? "" : kind.trim().toUpperCase();
         if (!List.of("AVATAR", "COVER", "CHAT_WALLPAPER", "STICKER").contains(normalizedKind)) {
-            throw new IllegalArgumentException("Unsupported workspace media kind.");
+            throw new BadRequestException("UNSUPPORTED_WORKSPACE_MEDIA_KIND", "Unsupported workspace media kind.");
         }
         authorization.requirePermission(workspaceId, actorId,
                 "STICKER".equals(normalizedKind)
                         ? WorkspacePermission.MANAGE_STICKERS
                         : WorkspacePermission.MANAGE_WORKSPACE);
         if ("STICKER".equals(normalizedKind) && (name == null || name.isBlank())) {
-            throw new IllegalArgumentException("A sticker name is required.");
+            throw new BadRequestException("STICKER_NAME_REQUIRED", "A sticker name is required.");
         }
         String assetId = newId();
         jdbc.update("""
