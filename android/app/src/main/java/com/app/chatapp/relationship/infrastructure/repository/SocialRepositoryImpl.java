@@ -6,9 +6,11 @@ import com.app.chatapp.relationship.domain.model.UserSearchResult;
 import com.app.chatapp.relationship.domain.model.RelationshipStatusUpdate;
 import com.app.chatapp.relationship.domain.repository.SocialRepository;
 import com.app.chatapp.relationship.infrastructure.network.SocialService;
+import com.app.chatapp.relationship.infrastructure.network.dto.BlockUserRequestDto;
 import com.app.chatapp.relationship.infrastructure.network.dto.FriendDto;
 import com.app.chatapp.relationship.infrastructure.network.dto.FriendRequestDto;
 import com.app.chatapp.relationship.infrastructure.network.dto.FriendRequestsPageResponseDto;
+import com.app.chatapp.relationship.infrastructure.network.dto.MuteUserRequestDto;
 import com.app.chatapp.relationship.infrastructure.network.dto.FriendsPageResponseDto;
 import com.app.chatapp.relationship.infrastructure.network.dto.RelationshipStatusDto;
 import com.app.chatapp.relationship.infrastructure.network.dto.SendFriendRequestDto;
@@ -292,6 +294,50 @@ public class SocialRepositoryImpl implements SocialRepository {
                 else cb.onError(new Exception(message + " (HTTP " + r.code() + ")"));
             }
             @Override public void onFailure(Call<Void> c, Throwable t) { cb.onError(t); }
+        });
+    }
+
+    @Override
+    public void blockUser(String userId, String reason, Callback<Void> callback) {
+        executeVoidCall(
+                socialService.blockUser(new BlockUserRequestDto(userId, reason)),
+                "API error blocking user",
+                callback);
+    }
+
+    @Override
+    public void unblockUser(String userId, Callback<Void> callback) {
+        executeVoidCall(socialService.unblockUser(userId), "API error unblocking user", callback);
+    }
+
+    @Override
+    public void muteUser(String userId, String mutedUntil, Callback<Void> callback) {
+        executeVoidCall(
+                socialService.muteUser(new MuteUserRequestDto(userId, null, mutedUntil)),
+                "API error muting user",
+                callback);
+    }
+
+    @Override
+    public void unmuteUser(String userId, Callback<Void> callback) {
+        executeVoidCall(socialService.unmuteUser(userId), "API error unmuting user", callback);
+    }
+
+    private void executeVoidCall(Call<Void> call, String errorMessage, Callback<Void> callback) {
+        call.enqueue(new retrofit2.Callback<Void>() {
+            @Override
+            public void onResponse(Call<Void> request, Response<Void> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess(null, 0);
+                } else {
+                    callback.onError(new Exception(errorMessage + " (HTTP " + response.code() + ")"));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Void> request, Throwable error) {
+                callback.onError(error);
+            }
         });
     }
 }
