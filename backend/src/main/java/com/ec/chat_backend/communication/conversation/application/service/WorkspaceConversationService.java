@@ -7,6 +7,7 @@ import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRo
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
 import java.util.Optional;
+import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,6 +50,19 @@ public class WorkspaceConversationService {
         }
         participantRepository.save(new ConversationParticipant(
                 conversationId, userId, ParticipantRole.MEMBER));
+    }
+
+    @Transactional
+    public void updateWorkspaceMetadata(
+            String conversationId, String name, String description, String avatarUrl, String wallpaperUrl) {
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new IllegalArgumentException("Workspace conversation was not found."));
+        conversation.setName(name);
+        conversation.setDescription(description);
+        conversation.setAvatarUrl(avatarUrl);
+        conversation.setWallpaperUrl(wallpaperUrl);
+        conversation.setUpdatedAt(Instant.now());
+        conversationRepository.save(conversation);
     }
 
     @Transactional
