@@ -36,7 +36,7 @@ public class NotificationRepositoryAdapter implements NotificationRepository {
 
     @Override
     public long countUnreadByRecipientId(String recipientId) {
-        return jpaRepository.countByRecipientIdAndIsReadFalse(recipientId);
+        return jpaRepository.countUnreadByRecipientId(recipientId);
     }
 
     @Override
