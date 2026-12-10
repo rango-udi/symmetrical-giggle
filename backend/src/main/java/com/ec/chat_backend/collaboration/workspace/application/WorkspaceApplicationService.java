@@ -517,6 +517,21 @@ public class WorkspaceApplicationService {
         if (Boolean.TRUE.equals(role.get("systemRole"))) {
             throw new ForbiddenException("SYSTEM_ROLE_PROTECTED", "System roles cannot be deleted.");
         }
+        String defaultMemberRoleId = jdbc.queryForObject("""
+                SELECT id FROM workspace_roles WHERE workspace_id = ? AND name = 'Member'
+                """, String.class, workspaceId);
+        jdbc.update("""
+                INSERT INTO workspace_member_roles (workspace_id, user_id, role_id)
+                SELECT mr.workspace_id, mr.user_id, ?
+                FROM workspace_member_roles mr
+                WHERE mr.workspace_id = ? AND mr.role_id = ?
+                  AND NOT EXISTS (
+                      SELECT 1 FROM workspace_member_roles other
+                      WHERE other.workspace_id = mr.workspace_id
+                        AND other.user_id = mr.user_id AND other.role_id <> ?
+                  )
+                ON CONFLICT DO NOTHING
+                """, defaultMemberRoleId, workspaceId, roleId, roleId);
         jdbc.update("DELETE FROM workspace_roles WHERE id = ? AND workspace_id = ?", roleId, workspaceId);
         audit(workspaceId, actorId, "ROLE_DELETED", roleId, role.get("name").toString());
     }
@@ -541,6 +556,14 @@ public class WorkspaceApplicationService {
         Map<String, Object> role = roleForWorkspace(workspaceId, roleId);
         if ("Owner".equals(role.get("name"))) {
             throw new ForbiddenException("OWNER_ROLE_PROTECTED", "The owner role cannot be removed.");
+        }
+        Integer assignedRoleCount = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM workspace_member_roles
+                WHERE workspace_id = ? AND user_id = ?
+                """, Integer.class, workspaceId, targetUserId);
+        if (assignedRoleCount != null && assignedRoleCount <= 1) {
+            throw new ConflictException("WORKSPACE_MEMBER_REQUIRES_ROLE",
+                    "A member must retain at least one workspace role.");
         }
         jdbc.update("""
                 DELETE FROM workspace_member_roles
