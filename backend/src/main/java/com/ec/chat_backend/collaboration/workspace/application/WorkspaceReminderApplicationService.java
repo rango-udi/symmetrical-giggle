@@ -70,6 +70,7 @@ public class WorkspaceReminderApplicationService {
 
     @Transactional
     public void deleteReminder(String workspaceId, String actorId, String reminderId) {
+        authorization.requireMember(workspaceId, actorId);
         Map<String, Object> reminder = reminder(reminderId, workspaceId);
         if (!authorization.hasPermission(workspaceId, actorId, WorkspacePermission.MANAGE_REMINDERS)
                 && !actorId.equals(reminder.get("createdById"))) {
@@ -97,8 +98,8 @@ public class WorkspaceReminderApplicationService {
                     SELECT id FROM workspace_reminders
                     WHERE status = 'PENDING' AND remind_at <= now()
                     ORDER BY remind_at
-                    FOR UPDATE SKIP LOCKED
                     LIMIT 50
+                    FOR UPDATE SKIP LOCKED
                 )
                 UPDATE workspace_reminders r
                 SET status = 'SENT', sent_at = now()
@@ -124,7 +125,11 @@ public class WorkspaceReminderApplicationService {
 
     private Set<String> resolveRecipients(String workspaceId, String targetType, String targetId) {
         if ("USER".equals(targetType)) {
-            return Set.of(targetId);
+            Integer active = jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM workspace_members
+                    WHERE workspace_id = ? AND user_id = ? AND status = 'ACTIVE'
+                    """, Integer.class, workspaceId, targetId);
+            return active != null && active > 0 ? Set.of(targetId) : Set.of();
         }
         if ("ROLE".equals(targetType)) {
             return new LinkedHashSet<>(jdbc.queryForList("""
