@@ -8,7 +8,7 @@ Nhóm [Tài liệu kỹ thuật](technical/README.md) giải thích cách hệ t
 
 ## Ứng dụng Flutter
 
-[Tài liệu kỹ thuật Flutter](flutter/FLUTTER_DESIGN.md) mô tả cấu trúc ứng dụng Dart, cấu hình, build và kiểm thử.
+[Tài liệu kỹ thuật Flutter](flutter/FLUTTER_DESIGN.md) mô tả cấu trúc ứng dụng Dart, cấu hình, build, kiểm thử và quy trình nghiệm thu giao diện bằng ảnh chụp runtime trên mobile và desktop.
 
 ## Tài liệu chức năng và nghiệp vụ
 

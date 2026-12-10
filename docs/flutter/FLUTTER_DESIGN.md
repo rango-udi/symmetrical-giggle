@@ -37,3 +37,22 @@ flutter build apk
 ```
 
 GitHub Actions kiểm tra dependency resolution, phân tích Dart và kiểm thử Flutter khi có thay đổi trong `flutter/**` hoặc workflow Flutter CI. Kiểm thử trên thiết bị, tích hợp Backend, ký ứng dụng và phát hành lên cửa hàng cần được xác nhận trong quy trình tương ứng.
+
+
+## Quy trình phát triển giao diện và nghiệm thu
+
+Mỗi giao diện Flutter được nghiệm thu trên hai kích thước đích: mobile và desktop. Mobile được chạy trên thiết bị thật hoặc Android Emulator. Desktop được chạy từ ứng dụng Flutter trên một desktop runner được hỗ trợ hoặc từ Flutter Web trong trình duyệt desktop nếu đó là nền tảng đã được lựa chọn và cấu hình cho sản phẩm. Trước khi bắt đầu phát triển giao diện, cần xác định target desktop, cách khởi chạy và môi trường kiểm chứng tương ứng.
+
+Khi hoàn thành một màn hình hoặc một thay đổi giao diện có ảnh hưởng đến bố cục, phải chụp ảnh từ ứng dụng đang chạy thực tế trên cả mobile và desktop. Ảnh phải thể hiện giao diện đã render trong runtime; mockup, bản thiết kế tĩnh, ảnh dựng bằng công cụ đồ họa hoặc ảnh minh họa không thay thế bằng chứng này. Nếu một trạng thái là một phần của tiêu chí nghiệm thu, cần chụp thêm trạng thái đó, chẳng hạn tải dữ liệu, danh sách rỗng, dữ liệu thực, lỗi và trạng thái tương tác.
+
+Ảnh nghiệm thu được lưu cùng Hồ sơ diễn tiến, không ghi đè bằng chứng của revision trước. Cấu trúc lưu trữ:
+
+```text
+docs/records/evidence/flutter/<feature>/<screen>/<commit-sha>/
+  mobile.png
+  desktop.png
+```
+
+Hồ sơ nghiệm thu phải liên kết trực tiếp đến từng ảnh và ghi commit SHA, thời điểm chụp kèm múi giờ, target runtime, hệ điều hành, thiết bị hoặc emulator, kích thước viewport và trạng thái giao diện được chụp. Dữ liệu hiển thị trong ảnh phải là dữ liệu kiểm thử, không chứa token, thông tin xác thực hoặc dữ liệu cá nhân không cần thiết.
+
+Một giao diện chỉ được xem là hoàn tất khi ảnh mobile và desktop đã được lưu, cả hai bố cục được kiểm tra không tràn hoặc che khuất nội dung, các trạng thái tương tác thuộc phạm vi đã được kiểm tra, và unit test, widget test hoặc integration test phù hợp đã đạt. Nếu một target chưa thể chạy, ghi rõ điều kiện còn thiếu trong Hồ sơ diễn tiến và không đánh dấu nghiệm thu giao diện hoàn tất.
