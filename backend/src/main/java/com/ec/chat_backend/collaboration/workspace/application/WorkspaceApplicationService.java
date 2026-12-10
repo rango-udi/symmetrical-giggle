@@ -92,6 +92,8 @@ public class WorkspaceApplicationService {
                 withoutOwnerOnlyPermissions(), actorId);
         createSystemRole(workspaceId, "Member", "#99AAB5", 10, MEMBER_PERMISSIONS, actorId);
         assignRoleRow(workspaceId, actorId, ownerRole);
+        conversationService.updateWorkspaceMetadata(chat.getId(), request.name(), request.description(),
+                request.avatarUrl(), request.chatWallpaperUrl());
         audit(workspaceId, actorId, "WORKSPACE_CREATED", workspaceId, request.name());
         return getWorkspace(workspaceId, actorId);
     }
@@ -153,6 +155,13 @@ public class WorkspaceApplicationService {
                 blankToNull(request.name()), request.description(), request.avatarUrl(),
                 request.coverUrl(), request.rules(), request.contactInfo(), request.chatWallpaperUrl(),
                 request.requireMemberApproval(), workspaceId);
+        Map<String, Object> updatedWorkspace = workspaceRow(workspaceId);
+        conversationService.updateWorkspaceMetadata(
+                (String) updatedWorkspace.get("conversationId"),
+                (String) updatedWorkspace.get("name"),
+                (String) updatedWorkspace.get("description"),
+                (String) updatedWorkspace.get("avatarUrl"),
+                (String) updatedWorkspace.get("chatWallpaperUrl"));
         audit(workspaceId, actorId, "WORKSPACE_SETTINGS_UPDATED", workspaceId, "Workspace settings updated");
         return getWorkspace(workspaceId, actorId);
     }
@@ -192,6 +201,17 @@ public class WorkspaceApplicationService {
             throw new NotFoundException("ACCOUNT_NOT_FOUND", "Target account was not found.");
         }
         ensureNotBanned(workspaceId, targetUserId);
+        try {
+            String existingStatus = jdbc.queryForObject("""
+                    SELECT status FROM workspace_members WHERE workspace_id = ? AND user_id = ?
+                    """, String.class, workspaceId, targetUserId);
+            if ("ACTIVE".equals(existingStatus) || "PENDING".equals(existingStatus)) {
+                throw new ConflictException("WORKSPACE_MEMBERSHIP_EXISTS",
+                        "The account is already an active member or has a pending membership.");
+            }
+        } catch (EmptyResultDataAccessException ignored) {
+            // A first-time member has no existing membership row.
+        }
         Map<String, Object> workspace = workspaceRow(workspaceId);
         boolean approvalRequired = Boolean.TRUE.equals(workspace.get("requireMemberApproval"));
         String status = approvalRequired ? "PENDING" : "ACTIVE";
@@ -345,14 +365,11 @@ public class WorkspaceApplicationService {
                            require_approval AS "requireApproval"
                     FROM workspace_invite_links
                     WHERE token_hash = ? AND revoked_at IS NULL
+                      AND (expires_at IS NULL OR expires_at > now())
                     FOR UPDATE
                     """, sha256(token));
         } catch (EmptyResultDataAccessException exception) {
             throw new NotFoundException("WORKSPACE_INVITE_NOT_FOUND", "Invite link was not found.");
-        }
-        Object expiry = invite.get("expiresAt");
-        if (expiry instanceof Timestamp timestamp && !timestamp.toInstant().isAfter(Instant.now())) {
-            throw new ConflictException("WORKSPACE_INVITE_EXPIRED", "Invite link has expired.");
         }
         int uses = ((Number) invite.get("useCount")).intValue();
         int maxUses = ((Number) invite.get("maxUses")).intValue();
@@ -372,6 +389,23 @@ public class WorkspaceApplicationService {
         }
         audit(workspaceId, actorId, "INVITE_LINK_REDEEMED", (String) invite.get("id"), status);
         return membership(workspaceId, actorId);
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> listBans(String workspaceId, String actorId) {
+        authorization.requirePermission(workspaceId, actorId, WorkspacePermission.BAN_MEMBERS);
+        return jdbc.queryForList("""
+                SELECT b.user_id AS "userId", u.display_name AS "displayName",
+                       b.banned_by_id AS "bannedById", b.reason,
+                       b.expires_at AS "expiresAt", b.created_at AS "createdAt",
+                       b.revoked_at AS "revokedAt"
+                FROM workspace_bans b
+                JOIN user_accounts u ON u.id = b.user_id
+                WHERE b.workspace_id = ? AND b.revoked_at IS NULL
+                  AND (b.expires_at IS NULL OR b.expires_at > now())
+                ORDER BY b.created_at DESC
+                """, workspaceId);
     }
 
     @Transactional(readOnly = true)
