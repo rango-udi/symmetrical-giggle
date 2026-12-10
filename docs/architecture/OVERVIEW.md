@@ -16,7 +16,7 @@ Backend cung cấp API, xác thực, xử lý quy tắc nghiệp vụ, lưu tr�
 
 ## Các miền nghiệp vụ
 
-Backend được chia thành miền Danh tính, Quan hệ xã hội, Giao tiếp và Tương tác. Mỗi miền tập trung vào một nhóm năng lực của sản phẩm và phối hợp với các miền khác thông qua những hợp đồng ứng dụng có phạm vi rõ ràng. Chi tiết trách nhiệm và mối quan hệ giữa các miền được trình bày trong [Các miền nghiệp vụ](BOUNDED_CONTEXTS.md).
+Backend được chia thành miền Danh tính, Quan hệ xã hội, Giao tiếp, Tương tác và Không gian cộng tác (Workspace). Workspace quản lý thành viên, role, permission, chat, task, poll, reminder và tài nguyên tùy biến; miền Giao tiếp cung cấp hội thoại loại WORKSPACE và đồng bộ thành viên. Mỗi miền tập trung vào một nhóm năng lực của sản phẩm và phối hợp với các miền khác thông qua những hợp đồng ứng dụng có phạm vi rõ ràng. Chi tiết trách nhiệm và mối quan hệ giữa các miền được trình bày trong [Các miền nghiệp vụ](BOUNDED_CONTEXTS.md).
 
 ## Cách tổ chức mã nguồn
 
