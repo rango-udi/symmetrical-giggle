@@ -51,7 +51,7 @@ class NotificationOwnershipE2ETest {
             }
 
             @Override
-            public void handleError(ClientHttpResponse response) {
+            public void handleError(URI url, HttpMethod method, ClientHttpResponse response) {
                 // E2E assertions inspect non-2xx status codes directly.
             }
         });
