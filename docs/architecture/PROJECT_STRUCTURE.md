@@ -7,6 +7,9 @@ symmetrical-giggle/
 ├── .github/workflows/  # Quy trình kiểm tra CI
 ├── android/            # Ứng dụng Android Native
 ├── backend/            # Ứng dụng Spring Boot, dữ liệu và migration
+│   └── src/main/java/com/ec/chat_backend/
+│       ├── collaboration/workspace/ # Bounded Context Workspace
+│       └── communication/           # Hội thoại, tin nhắn và chat Workspace
 ├── flutter/            # Ứng dụng Flutter độc lập
 ├── docs/               # Tài liệu nền tảng và Hồ sơ diễn tiến
 ├── maintenance/        # Quy trình và hướng dẫn bảo trì
