@@ -2,6 +2,7 @@ package com.ec.chat_backend;
 
 import com.ec.chat_backend.identity.user.application.service.UserAccountApplicationService;
 import java.time.Instant;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -51,7 +52,7 @@ class WorkspaceE2ETest {
             }
 
             @Override
-            public void handleError(ClientHttpResponse response) {
+            public void handleError(URI url, HttpMethod method, ClientHttpResponse response) {
                 // E2E assertions inspect non-2xx status codes directly.
             }
         });
