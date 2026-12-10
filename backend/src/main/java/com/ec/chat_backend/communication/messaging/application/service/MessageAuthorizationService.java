@@ -76,7 +76,30 @@ public class MessageAuthorizationService {
         if (!conversation.isCurrentlyParticipant(userId)) {
             throw new IllegalStateException("Active conversation membership is required");
         }
+        if (conversation.getType() == ConversationType.WORKSPACE
+                && workspaceAuthorizationService != null
+                && !workspaceAuthorizationService.hasPermissionForConversation(
+                        conversationId, userId, WorkspacePermission.VIEW_WORKSPACE)) {
+            throw new IllegalStateException("Workspace VIEW_WORKSPACE permission is required");
+        }
         return conversation;
+    }
+
+
+    /**
+     * Verifies the additional permission required to send into a workspace chat.
+     * @param conversationId conversation identifier
+     * @param userId authenticated sender
+     */
+    @Transactional(readOnly = true)
+    public void requireCanSendMessage(String conversationId, String userId) {
+        Conversation conversation = requireActiveParticipant(conversationId, userId);
+        if (conversation.getType() == ConversationType.WORKSPACE
+                && workspaceAuthorizationService != null
+                && !workspaceAuthorizationService.hasPermissionForConversation(
+                        conversationId, userId, WorkspacePermission.SEND_MESSAGES)) {
+            throw new IllegalStateException("Workspace SEND_MESSAGES permission is required");
+        }
     }
 
     /**
