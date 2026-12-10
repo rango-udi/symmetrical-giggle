@@ -85,7 +85,8 @@ class NotificationOwnershipE2ETest {
         assertEquals(204, verification.getStatusCode().value());
         ResponseEntity<Map> login = restTemplate.postForEntity(
                 "/api/v1/auth/login",
-                Map.of("email", email, "password", password, "deviceId", "notification-e2e"), Map.class);
+                Map.of("email", email, "password", password, "deviceId", "notification-e2e",
+                        "deviceInfo", "JUnit", "ip", "127.0.0.1"), Map.class);
         assertEquals(200, login.getStatusCode().value());
         return new TestUser(userId, (String) login.getBody().get("accessToken"));
     }
