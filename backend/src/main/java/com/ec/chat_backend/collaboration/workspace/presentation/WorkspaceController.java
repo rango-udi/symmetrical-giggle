@@ -71,6 +71,14 @@ public class WorkspaceController {
         return ResponseEntity.ok(service.approveMember(workspaceId, jwt.getSubject(), userId));
     }
 
+    @PostMapping("/{workspaceId}/members/{userId}/reject")
+    public ResponseEntity<Void> rejectMember(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable String workspaceId,
+            @PathVariable String userId) {
+        service.rejectMember(workspaceId, jwt.getSubject(), userId);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{workspaceId}/members/{userId}")
     public ResponseEntity<Void> removeMember(
             @AuthenticationPrincipal Jwt jwt, @PathVariable String workspaceId,
@@ -109,6 +117,20 @@ public class WorkspaceController {
             @Valid @RequestBody CreateInviteLinkRequest request) {
         return ResponseEntity.status(201).body(
                 service.createInviteLink(workspaceId, jwt.getSubject(), request));
+    }
+
+    @GetMapping("/{workspaceId}/invites")
+    public ResponseEntity<List<Map<String, Object>>> listInviteLinks(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable String workspaceId) {
+        return ResponseEntity.ok(service.listInviteLinks(workspaceId, jwt.getSubject()));
+    }
+
+    @DeleteMapping("/{workspaceId}/invites/{inviteId}")
+    public ResponseEntity<Void> revokeInviteLink(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable String workspaceId,
+            @PathVariable String inviteId) {
+        service.revokeInviteLink(workspaceId, jwt.getSubject(), inviteId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/join/{token}")
