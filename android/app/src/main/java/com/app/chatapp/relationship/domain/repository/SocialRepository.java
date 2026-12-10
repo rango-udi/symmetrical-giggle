@@ -39,4 +39,8 @@ public interface SocialRepository {
     void searchUsers(String query, int page, int size, Callback<List<UserSearchResult>> callback);
     
     void sendFriendRequest(String userId, String message, Callback<Void> callback);
+    void blockUser(String userId, String reason, Callback<Void> callback);
+    void unblockUser(String userId, Callback<Void> callback);
+    void muteUser(String userId, String mutedUntil, Callback<Void> callback);
+    void unmuteUser(String userId, Callback<Void> callback);
 }
