@@ -70,6 +70,19 @@ public class WorkspaceAuthorizationService {
         }
     }
 
+
+    public boolean hasPermissionForConversation(
+            String conversationId, String userId, WorkspacePermission permission) {
+        try {
+            String workspaceId = jdbc.queryForObject(
+                    "SELECT id FROM workspaces WHERE conversation_id = ?",
+                    String.class, conversationId);
+            return hasPermission(workspaceId, userId, permission);
+        } catch (EmptyResultDataAccessException exception) {
+            return false;
+        }
+    }
+
     public String ownerId(String workspaceId) {
         try {
             return jdbc.queryForObject(
