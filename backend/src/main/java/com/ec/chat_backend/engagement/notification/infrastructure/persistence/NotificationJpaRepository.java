@@ -10,7 +10,8 @@ import java.util.List;
 /** Spring Data repository for notification persistence operations. */
 public interface NotificationJpaRepository extends JpaRepository<NotificationEntity, String> {
     List<NotificationEntity> findByRecipientIdOrderByCreatedAtDesc(String recipientId, Pageable pageable);
-    long countByRecipientIdAndIsReadFalse(String recipientId);
+    @Query("SELECT COUNT(n) FROM NotificationEntity n WHERE n.recipientId = :recipientId AND n.isRead = false")
+    long countUnreadByRecipientId(@Param("recipientId") String recipientId);
 
     /** Atomically scopes the read-state update to the authenticated recipient. */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
