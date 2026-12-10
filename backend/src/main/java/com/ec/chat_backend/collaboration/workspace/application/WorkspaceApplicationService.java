@@ -378,6 +378,16 @@ public class WorkspaceApplicationService {
         }
         String workspaceId = (String) invite.get("workspaceId");
         ensureNotBanned(workspaceId, actorId);
+        try {
+            String existingStatus = jdbc.queryForObject("""
+                    SELECT status FROM workspace_members WHERE workspace_id = ? AND user_id = ?
+                    """, String.class, workspaceId, actorId);
+            if ("ACTIVE".equals(existingStatus) || "PENDING".equals(existingStatus)) {
+                return membership(workspaceId, actorId);
+            }
+        } catch (EmptyResultDataAccessException ignored) {
+            // A first-time join has no existing membership row.
+        }
         String status = Boolean.TRUE.equals(invite.get("requireApproval")) ? "PENDING" : "ACTIVE";
         upsertMembership(workspaceId, actorId, null, status);
         assignDefaultMemberRole(workspaceId, actorId);
@@ -485,7 +495,10 @@ public class WorkspaceApplicationService {
     @Transactional
     public void removeRole(String workspaceId, String actorId, String targetUserId, String roleId) {
         authorization.requirePermission(workspaceId, actorId, WorkspacePermission.ASSIGN_ROLES);
-        roleForWorkspace(workspaceId, roleId);
+        Map<String, Object> role = roleForWorkspace(workspaceId, roleId);
+        if ("Owner".equals(role.get("name"))) {
+            throw new ForbiddenException("OWNER_ROLE_PROTECTED", "The owner role cannot be removed.");
+        }
         jdbc.update("""
                 DELETE FROM workspace_member_roles
                 WHERE workspace_id = ? AND user_id = ? AND role_id = ?
