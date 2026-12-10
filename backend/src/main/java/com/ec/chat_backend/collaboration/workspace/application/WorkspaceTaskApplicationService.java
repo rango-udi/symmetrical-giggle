@@ -90,7 +90,12 @@ public class WorkspaceTaskApplicationService {
     public Map<String, Object> updateTask(
             String workspaceId, String actorId, String taskId, UpdateTaskRequest request) {
         requireTaskManager(workspaceId, actorId, taskId);
-        validateDates(request.startsAt(), request.dueAt());
+        Map<String, Object> currentTask = requireTask(workspaceId, taskId);
+        Instant effectiveStart = request.startsAt() != null
+                ? request.startsAt() : toInstant(currentTask.get("startsAt"));
+        Instant effectiveDue = request.dueAt() != null
+                ? request.dueAt() : toInstant(currentTask.get("dueAt"));
+        validateDates(effectiveStart, effectiveDue);
         String status = normalizeChoice(request.status(), Set.of(
                 "OPEN", "IN_PROGRESS", "BLOCKED", "COMPLETED", "CANCELLED"), "task status");
         String priority = normalizeChoice(request.priority(), Set.of(
@@ -376,6 +381,20 @@ public class WorkspaceTaskApplicationService {
                     "Unsupported " + field + ".");
         }
         return normalized;
+    }
+
+
+    private Instant toInstant(Object value) {
+        if (value instanceof Timestamp timestamp) {
+            return timestamp.toInstant();
+        }
+        if (value instanceof java.time.OffsetDateTime offsetDateTime) {
+            return offsetDateTime.toInstant();
+        }
+        if (value instanceof Instant instant) {
+            return instant;
+        }
+        return null;
     }
 
     private Timestamp timestamp(Instant value) {
