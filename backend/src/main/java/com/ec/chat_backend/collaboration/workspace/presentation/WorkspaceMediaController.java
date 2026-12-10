@@ -10,6 +10,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import java.util.Iterator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,9 +30,9 @@ public class WorkspaceMediaController {
     private final WorkspaceMediaApplicationService mediaService;
 
     public WorkspaceMediaController(
-            @Value("${app.storage.workspace-directory:uploads/workspaces}") Path uploadDirectory,
+            @Value("${app.storage.workspace-directory:uploads/workspaces}") String uploadDirectory,
             WorkspaceMediaApplicationService mediaService) throws IOException {
-        this.uploadDirectory = uploadDirectory.toAbsolutePath().normalize();
+        this.uploadDirectory = Path.of(uploadDirectory).toAbsolutePath().normalize();
         this.mediaService = mediaService;
         Files.createDirectories(this.uploadDirectory);
     }
@@ -68,9 +71,7 @@ public class WorkspaceMediaController {
             Files.copy(input, destination);
         }
         try {
-            if (ImageIO.read(destination.toFile()) == null) {
-                throw new BadRequestException("INVALID_WORKSPACE_IMAGE", "Uploaded file is not a supported image.");
-            }
+            validateImage(destination, extension);
             Map<String, Object> stored = mediaService.registerAsset(
                     workspaceId, jwt.getSubject(), kind, name, storageKey, mediaType, file.getSize());
             Map<String, Object> response = new LinkedHashMap<>();
@@ -116,6 +117,43 @@ public class WorkspaceMediaController {
         String storageKey = mediaService.deleteSticker(workspaceId, jwt.getSubject(), stickerId);
         Files.deleteIfExists(resolvePath(workspaceId, storageKey));
         return ResponseEntity.noContent().build();
+    }
+
+
+    private void validateImage(Path imagePath, String expectedExtension) throws IOException {
+        try (ImageInputStream imageStream = ImageIO.createImageInputStream(imagePath.toFile())) {
+            if (imageStream == null) {
+                throw new BadRequestException("INVALID_WORKSPACE_IMAGE", "Uploaded file is not a supported image.");
+            }
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(imageStream);
+            if (!readers.hasNext()) {
+                throw new BadRequestException("INVALID_WORKSPACE_IMAGE", "Uploaded file is not a supported image.");
+            }
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(imageStream, true, true);
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                if (width <= 0 || height <= 0 || width > 8192 || height > 8192
+                        || (long) width * height > 40_000_000L) {
+                    throw new BadRequestException("WORKSPACE_IMAGE_DIMENSIONS_EXCEEDED",
+                            "Workspace image dimensions exceed the supported limit.");
+                }
+                String actualFormat = reader.getFormatName().toLowerCase(java.util.Locale.ROOT);
+                boolean matches = switch (expectedExtension) {
+                    case "jpg" -> "jpeg".equals(actualFormat) || "jpg".equals(actualFormat);
+                    case "png" -> "png".equals(actualFormat);
+                    case "gif" -> "gif".equals(actualFormat);
+                    default -> false;
+                };
+                if (!matches) {
+                    throw new BadRequestException("WORKSPACE_IMAGE_TYPE_MISMATCH",
+                            "The uploaded image content does not match its declared media type.");
+                }
+            } finally {
+                reader.dispose();
+            }
+        }
     }
 
     private String extensionFor(String mediaType) {
