@@ -3,6 +3,7 @@ package com.ec.chat_backend;
 import com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService;
 import com.ec.chat_backend.engagement.notification.domain.model.NotificationType;
 import com.ec.chat_backend.identity.user.application.service.UserAccountApplicationService;
+import java.net.URI;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
