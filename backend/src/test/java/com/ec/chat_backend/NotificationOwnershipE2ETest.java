@@ -66,12 +66,13 @@ class NotificationOwnershipE2ETest {
         notificationApplicationService.createNotification(owner.userId(), NotificationType.NEW_MESSAGE,
                 "Owned notification", "This notification belongs to the owner.", null, Map.of());
         String firstId = notificationApplicationService.getNotifications(owner.userId(), 0, 10).get(0).getId();
+        assertEquals(1L, unreadCount(owner.accessToken()), "New notification must be unread before cross-account mutation");
 
         ResponseEntity<Void> foreignRead = restTemplate.exchange(
                 "/api/v1/notifications/" + firstId + "/read", HttpMethod.POST,
                 authenticated(other.accessToken()), Void.class);
         assertEquals(404, foreignRead.getStatusCode().value());
-        assertEquals(1L, unreadCount(owner.accessToken()));
+        assertEquals(1L, unreadCount(owner.accessToken()), "Cross-account read must not change the owner's unread count");
 
         ResponseEntity<Void> ownerRead = restTemplate.exchange(
                 "/api/v1/notifications/" + firstId + "/read", HttpMethod.POST,
