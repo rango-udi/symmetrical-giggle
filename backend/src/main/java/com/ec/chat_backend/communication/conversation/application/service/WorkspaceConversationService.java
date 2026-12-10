@@ -7,6 +7,7 @@ import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRo
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
 import java.util.Optional;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,12 +17,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorkspaceConversationService {
     private final ConversationRepository conversationRepository;
     private final ConversationParticipantRepository participantRepository;
+    private final EntityManager entityManager;
 
     public WorkspaceConversationService(
             ConversationRepository conversationRepository,
-            ConversationParticipantRepository participantRepository) {
+            ConversationParticipantRepository participantRepository,
+            EntityManager entityManager) {
         this.conversationRepository = conversationRepository;
         this.participantRepository = participantRepository;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -30,9 +34,11 @@ public class WorkspaceConversationService {
         Conversation conversation = new Conversation(
                 ConversationType.WORKSPACE, name, description, avatarUrl, ownerId);
         Conversation saved = conversationRepository.save(conversation);
+        entityManager.flush();
         ConversationParticipant owner = new ConversationParticipant(
                 saved.getId(), ownerId, ParticipantRole.ADMIN);
         participantRepository.save(owner);
+        entityManager.flush();
         saved.addParticipant(owner);
         return saved;
     }
