@@ -63,22 +63,25 @@ class NotificationOwnershipE2ETest {
         TestUser owner = registerAndLogin("Notification Owner");
         TestUser other = registerAndLogin("Other Account");
 
+        long unreadBeforeCreate = unreadCount(owner.accessToken());
         notificationApplicationService.createNotification(owner.userId(), NotificationType.NEW_MESSAGE,
                 "Owned notification", "This notification belongs to the owner.", null, Map.of());
         String firstId = notificationApplicationService.getNotifications(owner.userId(), 0, 10).get(0).getId();
-        assertEquals(1L, unreadCount(owner.accessToken()), "New notification must be unread before cross-account mutation");
+        assertEquals(unreadBeforeCreate + 1, unreadCount(owner.accessToken()),
+                "New notification must increment only the owner's unread count");
 
         ResponseEntity<Void> foreignRead = restTemplate.exchange(
                 "/api/v1/notifications/" + firstId + "/read", HttpMethod.POST,
                 authenticated(other.accessToken()), Void.class);
         assertEquals(404, foreignRead.getStatusCode().value());
-        assertEquals(1L, unreadCount(owner.accessToken()), "Cross-account read must not change the owner's unread count");
+        assertEquals(unreadBeforeCreate + 1, unreadCount(owner.accessToken()),
+                "Cross-account read must not change the owner's unread count");
 
         ResponseEntity<Void> ownerRead = restTemplate.exchange(
                 "/api/v1/notifications/" + firstId + "/read", HttpMethod.POST,
                 authenticated(owner.accessToken()), Void.class);
         assertEquals(204, ownerRead.getStatusCode().value());
-        assertEquals(0L, unreadCount(owner.accessToken()));
+        assertEquals(unreadBeforeCreate, unreadCount(owner.accessToken()));
 
         notificationApplicationService.createNotification(owner.userId(), NotificationType.NEW_MESSAGE,
                 "Second notification", "This notification also belongs to the owner.", null, Map.of());
