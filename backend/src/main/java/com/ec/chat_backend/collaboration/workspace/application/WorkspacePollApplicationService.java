@@ -34,7 +34,7 @@ public class WorkspacePollApplicationService {
     @Transactional
     public Map<String, Object> createPoll(String workspaceId, String actorId, CreatePollRequest request) {
         authorization.requirePermission(workspaceId, actorId, WorkspacePermission.CREATE_POLLS);
-        if (request.options().size() < 2 || new LinkedHashSet<>(request.options()).size() < 2) {
+        if (request.options().size() < 2 || request.options().stream().map(String::trim).distinct().count() < 2) {
             throw new BadRequestException("INVALID_POLL_OPTIONS", "A poll requires at least two distinct options.");
         }
         if (request.closesAt() != null && !request.closesAt().isAfter(Instant.now())) {
@@ -70,7 +70,7 @@ public class WorkspacePollApplicationService {
                 ORDER BY created_at DESC
                 """, workspaceId);
         for (Map<String, Object> poll : polls) {
-            poll.put("options", options((String) poll.get("id"), Boolean.TRUE.equals(poll.get("anonymous"))));
+            poll.put("options", options((String) poll.get("id"), Boolean.TRUE.equals(poll.get("anonymous")), actorId));
             poll.put("totalVotes", totalVotes((String) poll.get("id")));
         }
         return polls;
@@ -82,7 +82,8 @@ public class WorkspacePollApplicationService {
         authorization.requirePermission(workspaceId, actorId, WorkspacePermission.VOTE_POLLS);
         Map<String, Object> poll = requirePoll(workspaceId, pollId);
         Object closeValue = poll.get("closesAt");
-        if (closeValue instanceof Timestamp closeTime && !closeTime.toInstant().isAfter(Instant.now())) {
+        if (poll.get("closedAt") != null
+                || (closeValue instanceof Timestamp closeTime && !closeTime.toInstant().isAfter(Instant.now()))) {
             throw new ConflictException("POLL_CLOSED", "This poll is closed.");
         }
         boolean multipleChoice = Boolean.TRUE.equals(poll.get("multipleChoice"));
@@ -135,7 +136,7 @@ public class WorkspacePollApplicationService {
     private Map<String, Object> pollDetail(String workspaceId, String actorId, String pollId) {
         authorization.requireMember(workspaceId, actorId);
         Map<String, Object> poll = requirePoll(workspaceId, pollId);
-        poll.put("options", options(pollId, Boolean.TRUE.equals(poll.get("anonymous"))));
+        poll.put("options", options(pollId, Boolean.TRUE.equals(poll.get("anonymous")), actorId));
         poll.put("totalVotes", totalVotes(pollId));
         poll.put("closed", poll.get("closedAt") != null
                 || (poll.get("closesAt") instanceof Timestamp t && !t.toInstant().isAfter(Instant.now())));
@@ -156,18 +157,18 @@ public class WorkspacePollApplicationService {
         }
     }
 
-    private List<Map<String, Object>> options(String pollId, boolean anonymous) {
+    private List<Map<String, Object>> options(String pollId, boolean anonymous, String actorId) {
         List<Map<String, Object>> result = jdbc.queryForList("""
                 SELECT o.id, o.option_text AS "text", o.position,
-                       COUNT(v.id) AS votes
+                       COUNT(v.id) AS votes,
+                       COUNT(v.id) FILTER (WHERE v.voter_id = ?) > 0 AS "votedByMe"
                 FROM workspace_poll_options o
                 LEFT JOIN workspace_poll_votes v ON v.option_id = o.id
                 WHERE o.poll_id = ?
                 GROUP BY o.id, o.option_text, o.position
                 ORDER BY o.position
-                """, pollId);
+                """, actorId, pollId);
         for (Map<String, Object> option : result) {
-            option.put("votedByMe", false);
             if (!anonymous) {
                 option.put("voterIds", jdbc.queryForList(
                         "SELECT voter_id FROM workspace_poll_votes WHERE option_id = ? ORDER BY created_at",
