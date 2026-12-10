@@ -8,13 +8,16 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.DefaultUriBuilderFactory;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,7 +35,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Import(com.ec.chat_backend.identity.integration.TestEmailConfiguration.class)
 class WorkspaceE2ETest {
     @Autowired private UserAccountApplicationService userAccountApplicationService;
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private RestTemplate restTemplate;
+
+    @BeforeEach
+    void configureHttpClient() {
+        restTemplate = new RestTemplate();
+        restTemplate.setUriTemplateHandler(new DefaultUriBuilderFactory("http://localhost:" + port));
+    }
 
     @Test
     void workspaceLifecycleSupportsRolesTasksPollsRemindersAndApprovalLinks() {
