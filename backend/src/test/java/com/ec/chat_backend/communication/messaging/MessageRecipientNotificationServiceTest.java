@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
+import com.ec.chat_backend.collaboration.workspace.application.WorkspaceMentionService;
 import com.ec.chat_backend.communication.conversation.domain.model.ConversationParticipant;
 import com.ec.chat_backend.communication.conversation.domain.model.ConversationType;
 import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole;
@@ -22,6 +23,7 @@ import com.ec.chat_backend.engagement.notification.domain.model.NotificationType
 import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +44,9 @@ class MessageRecipientNotificationServiceTest {
     /** Mock notification application service. */
     private NotificationApplicationService notificationApplicationService;
 
+    /** Mock resolver for workspace role and all-member mentions. */
+    private WorkspaceMentionService workspaceMentionService;
+
     /** Service under test. */
     private MessageRecipientNotificationService service;
 
@@ -54,11 +59,14 @@ class MessageRecipientNotificationServiceTest {
         participantRepository = mock(ConversationParticipantRepository.class);
         userAccountRepository = mock(UserAccountRepository.class);
         notificationApplicationService = mock(NotificationApplicationService.class);
+        workspaceMentionService = mock(WorkspaceMentionService.class);
+        when(workspaceMentionService.resolveRecipients(any(), any(), any())).thenReturn(Set.of());
         service = new MessageRecipientNotificationService(
                 deliveryStatusRepository,
                 participantRepository,
                 userAccountRepository,
-                notificationApplicationService);
+                notificationApplicationService,
+                workspaceMentionService);
     }
 
     /**
