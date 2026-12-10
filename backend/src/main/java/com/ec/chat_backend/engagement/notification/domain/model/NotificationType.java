@@ -50,6 +50,8 @@ public enum NotificationType {
     WORKSPACE_INVITATION,
     /** A pending workspace membership has been approved. */
     WORKSPACE_MEMBER_APPROVAL,
+    /** A workspace membership request has been declined. */
+    WORKSPACE_MEMBER_REJECTED,
     /** The recipient has been assigned a workspace task. */
     WORKSPACE_TASK_ASSIGNED,
     /** A scheduled workspace reminder is due. */
