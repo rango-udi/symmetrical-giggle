@@ -72,6 +72,7 @@ public class WorkspacePollApplicationService {
         for (Map<String, Object> poll : polls) {
             poll.put("options", options((String) poll.get("id"), Boolean.TRUE.equals(poll.get("anonymous")), actorId));
             poll.put("totalVotes", totalVotes((String) poll.get("id")));
+            poll.put("closed", isPollClosed((String) poll.get("id")));
         }
         return polls;
     }
@@ -81,9 +82,7 @@ public class WorkspacePollApplicationService {
             String workspaceId, String actorId, String pollId, VoteRequest request) {
         authorization.requirePermission(workspaceId, actorId, WorkspacePermission.VOTE_POLLS);
         Map<String, Object> poll = requirePoll(workspaceId, pollId);
-        Object closeValue = poll.get("closesAt");
-        if (poll.get("closedAt") != null
-                || (closeValue instanceof Timestamp closeTime && !closeTime.toInstant().isAfter(Instant.now()))) {
+        if (isPollClosed(pollId)) {
             throw new ConflictException("POLL_CLOSED", "This poll is closed.");
         }
         boolean multipleChoice = Boolean.TRUE.equals(poll.get("multipleChoice"));
@@ -119,6 +118,7 @@ public class WorkspacePollApplicationService {
 
     @Transactional
     public Map<String, Object> closePoll(String workspaceId, String actorId, String pollId) {
+        authorization.requireMember(workspaceId, actorId);
         Map<String, Object> poll = requirePoll(workspaceId, pollId);
         if (!authorization.hasPermission(workspaceId, actorId, WorkspacePermission.MANAGE_POLLS)
                 && !actorId.equals(poll.get("createdById"))) {
@@ -138,8 +138,7 @@ public class WorkspacePollApplicationService {
         Map<String, Object> poll = requirePoll(workspaceId, pollId);
         poll.put("options", options(pollId, Boolean.TRUE.equals(poll.get("anonymous")), actorId));
         poll.put("totalVotes", totalVotes(pollId));
-        poll.put("closed", poll.get("closedAt") != null
-                || (poll.get("closesAt") instanceof Timestamp t && !t.toInstant().isAfter(Instant.now())));
+        poll.put("closed", isPollClosed(pollId));
         return poll;
     }
 
@@ -176,6 +175,15 @@ public class WorkspacePollApplicationService {
             }
         }
         return result;
+    }
+
+
+    private boolean isPollClosed(String pollId) {
+        Boolean closed = jdbc.queryForObject("""
+                SELECT closed_at IS NOT NULL OR (closes_at IS NOT NULL AND closes_at <= now())
+                FROM workspace_polls WHERE id = ?
+                """, Boolean.class, pollId);
+        return Boolean.TRUE.equals(closed);
     }
 
     private int totalVotes(String pollId) {
