@@ -6,6 +6,7 @@ import com.ec.chat_backend.collaboration.workspace.domain.model.WorkspacePermiss
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.ec.chat_backend.communication.conversation.application.service.WorkspaceConversationService;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -16,10 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorkspaceMediaApplicationService {
     private final JdbcTemplate jdbc;
     private final WorkspaceAuthorizationService authorization;
+    private final WorkspaceConversationService conversationService;
 
-    public WorkspaceMediaApplicationService(JdbcTemplate jdbc, WorkspaceAuthorizationService authorization) {
+    public WorkspaceMediaApplicationService(JdbcTemplate jdbc, WorkspaceAuthorizationService authorization,
+            WorkspaceConversationService conversationService) {
         this.jdbc = jdbc;
         this.authorization = authorization;
+        this.conversationService = conversationService;
     }
 
     @Transactional
@@ -56,6 +60,17 @@ public class WorkspaceMediaApplicationService {
                     VALUES (?, ?, ?, ?, ?, now())
                     """, newId(), workspaceId, name.trim(), assetId, actorId);
         }
+        Map<String, Object> workspace = jdbc.queryForMap("""
+                SELECT conversation_id AS "conversationId", name, description,
+                       avatar_url AS "avatarUrl", chat_wallpaper_url AS "chatWallpaperUrl"
+                FROM workspaces WHERE id = ?
+                """, workspaceId);
+        conversationService.updateWorkspaceMetadata(
+                (String) workspace.get("conversationId"),
+                (String) workspace.get("name"),
+                (String) workspace.get("description"),
+                (String) workspace.get("avatarUrl"),
+                (String) workspace.get("chatWallpaperUrl"));
         return asset(assetId, workspaceId, actorId);
     }
 
