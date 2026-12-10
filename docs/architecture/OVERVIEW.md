@@ -6,13 +6,13 @@
 
 ## Hình dạng hệ thống
 
-Repository gồm một ứng dụng Backend sử dụng Spring Boot và một ứng dụng Android gốc. Backend được triển khai như một ứng dụng duy nhất. Mã nguồn được chia theo năng lực nghiệp vụ và lớp trách nhiệm, giúp các phần của hệ thống có phạm vi rõ ràng trong khi vẫn dùng chung tiến trình và cơ sở dữ liệu.
+Repository gồm một ứng dụng Backend sử dụng Spring Boot, một ứng dụng Android Native và một ứng dụng Flutter độc lập. Backend được triển khai như một ứng dụng duy nhất. Mã nguồn được chia theo năng lực nghiệp vụ và lớp trách nhiệm, giúp các phần của hệ thống có phạm vi rõ ràng trong khi vẫn dùng chung tiến trình và cơ sở dữ liệu.
 
-Phần giao diện Web đã được loại khỏi phạm vi repository. Cấu trúc hiện hành tập trung vào Backend Spring Boot, ứng dụng Android gốc và các thư mục hỗ trợ phát triển, tài liệu, bảo trì.
+Phần giao diện Web đã được loại khỏi phạm vi repository. Cấu trúc hiện hành tập trung vào Backend Spring Boot, hai ứng dụng di động độc lập Android Native và Flutter cùng các thư mục hỗ trợ phát triển, tài liệu và bảo trì.
 
 ## Trách nhiệm của các ứng dụng
 
-Backend cung cấp API, xác thực, xử lý quy tắc nghiệp vụ, lưu trữ dữ liệu và phát sự kiện cho các ứng dụng kết nối. Android cung cấp giao diện di động, quản lý trạng thái hiển thị và thực hiện các thao tác của người dùng thông qua Backend.
+Backend cung cấp API, xác thực, xử lý quy tắc nghiệp vụ, lưu trữ dữ liệu và phát sự kiện cho các ứng dụng kết nối. Android Native và Flutter cung cấp hai giao diện di động độc lập, quản lý trạng thái hiển thị và thực hiện các thao tác của người dùng thông qua Backend.
 
 ## Các miền nghiệp vụ
 
