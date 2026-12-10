@@ -72,7 +72,7 @@ class WorkspaceE2ETest {
                         "contactInfo", "product@example.com",
                         "requireMemberApproval", false)),
                 Map.class);
-        assertEquals(201, created.getStatusCode().value());
+        assertEquals(201, created.getStatusCode().value(), String.valueOf(created.getBody()));
         String workspaceId = (String) created.getBody().get("id");
         assertNotNull(created.getBody().get("conversationId"));
 
