@@ -1,6 +1,8 @@
 package com.ec.chat_backend.communication.messaging.application.service;
 
 import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
+import com.ec.chat_backend.communication.conversation.domain.model.ConversationType;
+import com.ec.chat_backend.collaboration.workspace.application.WorkspaceMentionService;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.model.MessageDeliveryStatus;
@@ -9,6 +11,7 @@ import com.ec.chat_backend.engagement.notification.application.service.Notificat
 import com.ec.chat_backend.engagement.notification.domain.model.NotificationType;
 import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +38,9 @@ public class MessageRecipientNotificationService {
     /** Application service used to persist recipient notifications. */
     private final NotificationApplicationService notificationApplicationService;
 
+    /** Workspace-specific mention resolver enforcing role and all-member mention permissions. */
+    private final WorkspaceMentionService workspaceMentionService;
+
     /**
      * Creates the recipient notification coordinator.
      *
@@ -47,11 +53,13 @@ public class MessageRecipientNotificationService {
             MessageDeliveryStatusRepository deliveryStatusRepository,
             ConversationParticipantRepository participantRepository,
             UserAccountRepository userAccountRepository,
-            NotificationApplicationService notificationApplicationService) {
+            NotificationApplicationService notificationApplicationService,
+            WorkspaceMentionService workspaceMentionService) {
         this.deliveryStatusRepository = deliveryStatusRepository;
         this.participantRepository = participantRepository;
         this.userAccountRepository = userAccountRepository;
         this.notificationApplicationService = notificationApplicationService;
+        this.workspaceMentionService = workspaceMentionService;
     }
 
     /**
@@ -78,6 +86,9 @@ public class MessageRecipientNotificationService {
         var senderAccount = userAccountRepository.findById(senderId).orElse(null);
         String senderName = senderAccount != null ? senderAccount.getDisplayName() : "Someone";
 
+        Set<String> workspaceMentionRecipients = conversation.getType() == ConversationType.WORKSPACE
+                ? workspaceMentionService.resolveRecipients(conversation.getId(), senderId, content)
+                : Set.of();
         var activeParticipants = participantRepository.findActiveByConversationId(
                 conversation.getId());
         for (var participant : activeParticipants) {
@@ -93,8 +104,10 @@ public class MessageRecipientNotificationService {
             if (originalMessage != null && recipientId.equals(originalMessage.getSenderId())) {
                 notificationType = NotificationType.REPLY_RECEIVED;
                 notificationTitle = senderName + " replied to your message";
-            } else if (content != null && content.contains("@" + recipientId)) {
-                notificationType = NotificationType.MENTION;
+            } else if (workspaceMentionRecipients.contains(recipientId)
+                    || (content != null && content.contains("@" + recipientId))) {
+                notificationType = conversation.getType() == ConversationType.WORKSPACE
+                        ? NotificationType.WORKSPACE_MENTION : NotificationType.MENTION;
                 notificationTitle = senderName + " mentioned you";
             }
 
