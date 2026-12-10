@@ -68,8 +68,9 @@ public class WorkspaceApplicationService {
             throw new NotFoundException("ACCOUNT_NOT_FOUND", "Authenticated account was not found.");
         }
         String workspaceId = newId();
+        String workspaceName = request.name().trim();
         Conversation chat = conversationService.createWorkspaceConversation(
-                request.name(), request.description(), request.avatarUrl(), actorId);
+                workspaceName, request.description(), request.avatarUrl(), actorId);
         jdbc.update("""
                 INSERT INTO workspaces
                     (id, name, description, avatar_url, cover_url, rules, contact_info,
@@ -77,7 +78,7 @@ public class WorkspaceApplicationService {
                      created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), now())
                 """,
-                workspaceId, request.name().trim(), request.description(), request.avatarUrl(),
+                workspaceId, workspaceName, request.description(), request.avatarUrl(),
                 request.coverUrl(), request.rules(), request.contactInfo(), request.chatWallpaperUrl(),
                 actorId, chat.getId(), request.requireMemberApproval());
         jdbc.update("""
@@ -92,9 +93,9 @@ public class WorkspaceApplicationService {
                 withoutOwnerOnlyPermissions(), actorId);
         createSystemRole(workspaceId, "Member", "#99AAB5", 10, MEMBER_PERMISSIONS, actorId);
         assignRoleRow(workspaceId, actorId, ownerRole);
-        conversationService.updateWorkspaceMetadata(chat.getId(), request.name(), request.description(),
+        conversationService.updateWorkspaceMetadata(chat.getId(), workspaceName, request.description(),
                 request.avatarUrl(), request.chatWallpaperUrl());
-        audit(workspaceId, actorId, "WORKSPACE_CREATED", workspaceId, request.name());
+        audit(workspaceId, actorId, "WORKSPACE_CREATED", workspaceId, workspaceName);
         return getWorkspace(workspaceId, actorId);
     }
 
