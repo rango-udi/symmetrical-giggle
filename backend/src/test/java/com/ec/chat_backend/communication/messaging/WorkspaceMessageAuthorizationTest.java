@@ -59,6 +59,8 @@ class WorkspaceMessageAuthorizationTest {
         when(messageRepository.findById(MESSAGE_ID)).thenReturn(Optional.of(message));
         when(conversationRepository.findById(CONVERSATION_ID)).thenReturn(Optional.of(conversation));
         when(workspaceAuthorizationService.hasPermissionForConversation(
+                CONVERSATION_ID, ACTOR_ID, WorkspacePermission.VIEW_WORKSPACE)).thenReturn(true);
+        when(workspaceAuthorizationService.hasPermissionForConversation(
                 CONVERSATION_ID, ACTOR_ID, WorkspacePermission.MANAGE_MESSAGES)).thenReturn(true);
 
         Message authorized = service.requireMessageModificationAccess(
