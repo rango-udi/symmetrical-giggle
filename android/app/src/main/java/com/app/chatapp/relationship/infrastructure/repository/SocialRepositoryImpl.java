@@ -149,8 +149,12 @@ public class SocialRepositoryImpl implements SocialRepository {
                     RelationshipStatusUpdate update = new RelationshipStatusUpdate(
                             userId, 
                             response.body().requestStatus, 
-                            response.body().requestId, 
-                            response.body().isFriend);
+                            response.body().requestId,
+                            response.body().isFriend,
+                            response.body().blockedByCurrentUser,
+                            response.body().blockedByOtherUser,
+                            response.body().mutedByCurrentUser,
+                            response.body().mutedUntil);
                     callback.onSuccess(update, 0);
                 } else {
                     callback.onError(new Exception("API error fetching relationship status"));
@@ -271,6 +275,23 @@ public class SocialRepositoryImpl implements SocialRepository {
 
             @Override
             public void onFailure(Call<FriendRequestDto> call, Throwable t) { callback.onError(t); }
+        });
+    }
+    @Override public void blockUser(String id, String reason, Callback<Void> cb) {
+        execute(socialService.blockUser(new com.app.chatapp.relationship.infrastructure.network.dto.BlockUserRequestDto(id, reason)), "Block failed", cb);
+    }
+    @Override public void unblockUser(String id, Callback<Void> cb) { execute(socialService.unblockUser(id), "Unblock failed", cb); }
+    @Override public void muteUser(String id, String until, Callback<Void> cb) {
+        execute(socialService.muteUser(new com.app.chatapp.relationship.infrastructure.network.dto.MuteUserRequestDto(id, null, until)), "Mute failed", cb);
+    }
+    @Override public void unmuteUser(String id, Callback<Void> cb) { execute(socialService.unmuteUser(id), "Unmute failed", cb); }
+    private void execute(Call<Void> call, String message, Callback<Void> cb) {
+        call.enqueue(new retrofit2.Callback<Void>() {
+            @Override public void onResponse(Call<Void> c, Response<Void> r) {
+                if (r.isSuccessful()) cb.onSuccess(null, 0);
+                else cb.onError(new Exception(message + " (HTTP " + r.code() + ")"));
+            }
+            @Override public void onFailure(Call<Void> c, Throwable t) { cb.onError(t); }
         });
     }
 }
