@@ -185,10 +185,12 @@ public class UserProfileFragment extends Fragment {
     }
 
     private void showBlockConfirmation() {
-        if (userId == null || Boolean.TRUE.equals(viewModel.getBlockedByOtherUser().getValue())) {
+        boolean blockedByCurrent = Boolean.TRUE.equals(viewModel.getBlockedByCurrentUser().getValue());
+        boolean blockedByOther = Boolean.TRUE.equals(viewModel.getBlockedByOtherUser().getValue());
+        if (userId == null || (blockedByOther && !blockedByCurrent)) {
             return;
         }
-        boolean blocked = Boolean.TRUE.equals(viewModel.getBlockedByCurrentUser().getValue());
+        boolean blocked = blockedByCurrent;
         String displayName = tvName.getText().toString();
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(blocked ? R.string.social_unblock_title : R.string.social_block_title)
@@ -276,9 +278,9 @@ public class UserProfileFragment extends Fragment {
         boolean blockedByOther = Boolean.TRUE.equals(viewModel.getBlockedByOtherUser().getValue());
         boolean muted = Boolean.TRUE.equals(viewModel.getMutedByCurrentUser().getValue());
 
-        btnBlock.setText(blockedByOther ? R.string.social_blocked_by_user
-                : blockedByCurrent ? R.string.social_unblock_user : R.string.social_block_user);
-        btnBlock.setEnabled(loaded && !busy && !blockedByOther);
+        btnBlock.setText(blockedByCurrent ? R.string.social_unblock_user
+                : blockedByOther ? R.string.social_blocked_by_user : R.string.social_block_user);
+        btnBlock.setEnabled(loaded && !busy && (blockedByCurrent || !blockedByOther));
         btnMute.setText(muted ? R.string.social_unmute_user : R.string.social_mute_user);
         btnMute.setEnabled(loaded && !busy);
     }
