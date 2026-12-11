@@ -49,9 +49,9 @@ Tạo platform scaffold bằng Flutter SDK từ thư mục `flutter/` với `flu
 
 Mỗi giao diện Flutter được nghiệm thu trên hai kích thước đích: mobile và desktop. Mobile được chạy trên thiết bị thật hoặc Android Emulator. Desktop được chạy từ ứng dụng Flutter trên desktop target đã được chọn và cấu hình trong repository: runner native được hỗ trợ hoặc Flutter Web trong trình duyệt desktop. Trước khi bắt đầu phát triển giao diện, cần xác định target desktop, cách khởi chạy và môi trường kiểm chứng tương ứng.
 
-Khi hoàn thành một màn hình hoặc một thay đổi giao diện có ảnh hưởng đến bố cục, phải chụp ảnh từ ứng dụng đang chạy thực tế trên cả mobile và desktop. Ảnh phải thể hiện giao diện đã render trong runtime; mockup, bản thiết kế tĩnh, ảnh dựng bằng công cụ đồ họa hoặc ảnh minh họa không thay thế bằng chứng này. Nếu một trạng thái là một phần của tiêu chí nghiệm thu, cần chụp thêm trạng thái đó, chẳng hạn tải dữ liệu, danh sách rỗng, dữ liệu thực, lỗi và trạng thái tương tác.
+Khi hoàn thành một màn hình hoặc một thay đổi giao diện có ảnh hưởng đến bố cục, phải chụp ảnh từ ứng dụng đang chạy thực tế trên cả mobile và desktop. Bằng chứng hợp lệ là ảnh chụp giao diện đã render trong runtime; mockup, bản thiết kế tĩnh, ảnh dựng bằng công cụ đồ họa và ảnh minh họa chỉ phục vụ tham khảo. Nếu một trạng thái là một phần của tiêu chí nghiệm thu, cần chụp thêm trạng thái đó, chẳng hạn tải dữ liệu, danh sách rỗng, dữ liệu thực, lỗi và trạng thái tương tác.
 
-Ảnh nghiệm thu được lưu cùng Hồ sơ diễn tiến, không ghi đè bằng chứng của revision trước. Cấu trúc lưu trữ:
+Ảnh nghiệm thu được lưu cùng Hồ sơ diễn tiến; mỗi revision có bộ ảnh bất biến và đường dẫn riêng. Cấu trúc lưu trữ:
 
 ```text
 docs/records/checklists/evidence/flutter/<feature>/<screen>/<commit-sha>/
@@ -59,6 +59,6 @@ docs/records/checklists/evidence/flutter/<feature>/<screen>/<commit-sha>/
   desktop.png
 ```
 
-Mỗi lần nghiệm thu giao diện phải tạo một Hồ sơ danh sách kiểm tra trong `docs/records/checklists/`. Hồ sơ đó liên kết trực tiếp đến từng ảnh và ghi commit SHA, thời điểm chụp kèm múi giờ, target runtime, hệ điều hành, thiết bị hoặc emulator, kích thước viewport và trạng thái giao diện được chụp. Dữ liệu hiển thị trong ảnh phải là dữ liệu kiểm thử, không chứa token, thông tin xác thực hoặc dữ liệu cá nhân không cần thiết.
+Mỗi lần nghiệm thu giao diện phải tạo một Hồ sơ danh sách kiểm tra trong `docs/records/checklists/` theo [Mẫu nghiệm thu giao diện Flutter](../records/checklists/FLUTTER_UI_ACCEPTANCE_TEMPLATE.md). Hồ sơ đó liên kết trực tiếp đến từng ảnh và ghi commit SHA, thời điểm chụp kèm múi giờ, target runtime, hệ điều hành, thiết bị hoặc emulator, kích thước viewport và trạng thái giao diện được chụp. Chỉ sử dụng dữ liệu kiểm thử; loại trừ token, thông tin xác thực và dữ liệu cá nhân không cần thiết khỏi ảnh.
 
-Một giao diện chỉ được xem là hoàn tất khi ảnh mobile và desktop đã được lưu, cả hai bố cục được kiểm tra không tràn hoặc che khuất nội dung, các trạng thái tương tác thuộc phạm vi đã được kiểm tra, và unit test, widget test hoặc integration test phù hợp đã đạt. Nếu một target chưa thể chạy, ghi rõ điều kiện còn thiếu trong Hồ sơ diễn tiến và không đánh dấu nghiệm thu giao diện hoàn tất.
+Một giao diện chỉ được xem là hoàn tất khi ảnh mobile và desktop đã được lưu, cả hai bố cục được kiểm tra không tràn hoặc che khuất nội dung, các trạng thái tương tác thuộc phạm vi đã được kiểm tra, và unit test, widget test hoặc integration test phù hợp đã đạt. Chỉ đánh dấu nghiệm thu giao diện hoàn tất sau khi cả hai target chạy được; mọi điều kiện còn thiếu phải được ghi rõ trong Hồ sơ diễn tiến.
