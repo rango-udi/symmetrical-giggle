@@ -33,7 +33,7 @@ public class WorkspaceConversationService {
         ConversationParticipant owner = new ConversationParticipant(
                 saved.getId(), ownerId, ParticipantRole.ADMIN);
         participantRepository.save(owner);
-        entityManager.flush();
+
         saved.addParticipant(owner);
         return saved;
     }
