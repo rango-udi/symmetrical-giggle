@@ -39,8 +39,10 @@ docs/records/checklists/evidence/flutter/<feature>/<screen>/<commit-sha>/
   desktop.png
 ```
 
-- **Ảnh mobile:** [mobile.png](evidence/flutter/<feature>/<screen>/<commit-sha>/mobile.png)
-- **Ảnh desktop:** [desktop.png](evidence/flutter/<feature>/<screen>/<commit-sha>/desktop.png)
+- **Ảnh mobile:** `evidence/flutter/<feature>/<screen>/<commit-sha>/mobile.png`
+- **Ảnh desktop:** `evidence/flutter/<feature>/<screen>/<commit-sha>/desktop.png`
+
+Khi sao chép mẫu vào hồ sơ nghiệm thu thực tế, thay các đường dẫn trên bằng liên kết Markdown đến ảnh đã được commit.
 
 Nếu trạng thái khác là tiêu chí nghiệm thu, thêm một cặp ảnh mobile/desktop cho trạng thái đó và ghi rõ trạng thái trong tên tệp, ví dụ `mobile-loading.png` và `desktop-loading.png`.
 
