@@ -39,9 +39,15 @@ flutter build apk
 GitHub Actions kiểm tra dependency resolution, phân tích Dart và kiểm thử Flutter khi có thay đổi trong `flutter/**` hoặc workflow Flutter CI. Kiểm thử trên thiết bị, tích hợp Backend, ký ứng dụng và phát hành lên cửa hàng cần được xác nhận trong quy trình tương ứng.
 
 
+## Nền tảng chạy giao diện
+
+Ứng dụng Flutter là client độc lập, được phát triển song song với Android Native. Giao diện phải thích ứng với bố cục mobile và desktop. Trước khi triển khai màn hình sản phẩm đầu tiên, repository cần có ít nhất một desktop target có thể chạy thực tế. Target có thể là Flutter Web trong trình duyệt desktop hoặc runner native cho Windows, macOS hay Linux. Lựa chọn target phải được ghi nhận trong thay đổi nền tảng và được duy trì nhất quán trong quy trình nghiệm thu.
+
+Tạo platform scaffold bằng Flutter SDK từ thư mục `flutter/` với `flutter create --platforms=<target> .`, trong đó `<target>` là `web`, `windows`, `macos` hoặc `linux`. Chỉ tạo runner phù hợp với hệ điều hành và môi trường build được hỗ trợ. Các tệp platform scaffold cần được commit cùng cấu hình build và kiểm thử tương ứng. Xác nhận target xuất hiện trong `flutter devices` và có thể khởi chạy bằng `flutter run -d <device-id>` trước khi bắt đầu nghiệm thu giao diện.
+
 ## Quy trình phát triển giao diện và nghiệm thu
 
-Mỗi giao diện Flutter được nghiệm thu trên hai kích thước đích: mobile và desktop. Mobile được chạy trên thiết bị thật hoặc Android Emulator. Desktop được chạy từ ứng dụng Flutter trên một desktop runner được hỗ trợ hoặc từ Flutter Web trong trình duyệt desktop nếu đó là nền tảng đã được lựa chọn và cấu hình cho sản phẩm. Trước khi bắt đầu phát triển giao diện, cần xác định target desktop, cách khởi chạy và môi trường kiểm chứng tương ứng.
+Mỗi giao diện Flutter được nghiệm thu trên hai kích thước đích: mobile và desktop. Mobile được chạy trên thiết bị thật hoặc Android Emulator. Desktop được chạy từ ứng dụng Flutter trên desktop target đã được chọn và cấu hình trong repository: runner native được hỗ trợ hoặc Flutter Web trong trình duyệt desktop. Trước khi bắt đầu phát triển giao diện, cần xác định target desktop, cách khởi chạy và môi trường kiểm chứng tương ứng.
 
 Khi hoàn thành một màn hình hoặc một thay đổi giao diện có ảnh hưởng đến bố cục, phải chụp ảnh từ ứng dụng đang chạy thực tế trên cả mobile và desktop. Ảnh phải thể hiện giao diện đã render trong runtime; mockup, bản thiết kế tĩnh, ảnh dựng bằng công cụ đồ họa hoặc ảnh minh họa không thay thế bằng chứng này. Nếu một trạng thái là một phần của tiêu chí nghiệm thu, cần chụp thêm trạng thái đó, chẳng hạn tải dữ liệu, danh sách rỗng, dữ liệu thực, lỗi và trạng thái tương tác.
 
