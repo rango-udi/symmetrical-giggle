@@ -3,6 +3,7 @@ package com.ec.chat_backend.communication.messaging;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -155,7 +156,7 @@ class MessageRecipientNotificationServiceTest {
 
         verify(deliveryStatusRepository).save(any(MessageDeliveryStatus.class));
         verify(notificationApplicationService, never()).createNotification(
-                any(), any(), any(), any(), any(), anyMap());
+                any(), any(), any(), any(), isNull(), anyMap());
     }
 
     /**

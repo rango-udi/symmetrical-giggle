@@ -10,10 +10,11 @@ import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 
+/** Verifies block, mute, and relationship-status behavior through the public HTTP API. */
 public class BlockingE2ETest extends ApiTestBase {
 
     @Test
-    public void blockPreventsFriendRequest() {
+    public void blockAndMuteStateIsReportedFromEachAccountDirection() {
         String emailA = TestUtils.randomEmail("blockA");
         String emailB = TestUtils.randomEmail("blockB");
         String password = "P@ssw0rd!23";
@@ -25,15 +26,53 @@ public class BlockingE2ETest extends ApiTestBase {
         Map loginB = TestUtils.loginUser(emailB, password);
         String tokenA = (String) loginA.get("accessToken");
         String tokenB = (String) loginB.get("accessToken");
-
-        // B blocks A using the account identifier returned during registration.
         String aId = (String) regA.get("userAccountId");
-        given().auth().oauth2(tokenB).contentType(ContentType.JSON).body(Map.of("blockedId", aId, "reason", "Nope")).when().post("/api/v1/social/blocks").then().statusCode(200);
-
-        // A attempts to send a friend request to B after the block.
         String bId = (String) regB.get("userAccountId");
-        given().auth().oauth2(tokenA).contentType(ContentType.JSON).body(Map.of("receiverId", bId, "message", "Please"))
+
+        given().auth().oauth2(tokenB).contentType(ContentType.JSON)
+                .body(Map.of("blockedId", aId, "reason", "Nope"))
+                .when().post("/api/v1/social/blocks")
+                .then().statusCode(200);
+
+        Map statusForA = relationshipStatus(tokenA, bId);
+        Assertions.assertEquals(Boolean.FALSE, statusForA.get("blockedByCurrentUser"));
+        Assertions.assertEquals(Boolean.TRUE, statusForA.get("blockedByOtherUser"));
+
+        Map statusForB = relationshipStatus(tokenB, aId);
+        Assertions.assertEquals(Boolean.TRUE, statusForB.get("blockedByCurrentUser"));
+        Assertions.assertEquals(Boolean.FALSE, statusForB.get("blockedByOtherUser"));
+
+        given().auth().oauth2(tokenA).contentType(ContentType.JSON)
+                .body(Map.of("mutedId", bId, "reason", "Quiet period"))
+                .when().post("/api/v1/social/mutes")
+                .then().statusCode(200);
+
+        statusForA = relationshipStatus(tokenA, bId);
+        Assertions.assertEquals(Boolean.TRUE, statusForA.get("mutedByCurrentUser"));
+        Assertions.assertNull(statusForA.get("mutedUntil"));
+
+        given().auth().oauth2(tokenA).contentType(ContentType.JSON)
+                .body(Map.of("receiverId", bId, "message", "Please"))
                 .when().post("/api/v1/social/friend-requests")
                 .then().statusCode(409);
+
+        given().auth().oauth2(tokenA)
+                .when().delete("/api/v1/social/mutes/" + bId)
+                .then().statusCode(204);
+        Assertions.assertEquals(Boolean.FALSE,
+                relationshipStatus(tokenA, bId).get("mutedByCurrentUser"));
+
+        given().auth().oauth2(tokenB)
+                .when().delete("/api/v1/social/blocks/" + aId)
+                .then().statusCode(204);
+        statusForA = relationshipStatus(tokenA, bId);
+        Assertions.assertEquals(Boolean.FALSE, statusForA.get("blockedByOtherUser"));
+    }
+
+    private Map relationshipStatus(String accessToken, String otherUserId) {
+        return given().auth().oauth2(accessToken)
+                .when().get("/api/v1/social/friend-requests/status/" + otherUserId)
+                .then().statusCode(200)
+                .extract().as(Map.class);
     }
 }
