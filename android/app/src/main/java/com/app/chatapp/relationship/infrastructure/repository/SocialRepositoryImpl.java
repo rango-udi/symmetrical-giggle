@@ -276,24 +276,6 @@ public class SocialRepositoryImpl implements SocialRepository {
             public void onFailure(Call<FriendRequestDto> call, Throwable t) { callback.onError(t); }
         });
     }
-    @Override public void blockUser(String id, String reason, Callback<Void> cb) {
-        execute(socialService.blockUser(new com.app.chatapp.relationship.infrastructure.network.dto.BlockUserRequestDto(id, reason)), "Block failed", cb);
-    }
-    @Override public void unblockUser(String id, Callback<Void> cb) { execute(socialService.unblockUser(id), "Unblock failed", cb); }
-    @Override public void muteUser(String id, String until, Callback<Void> cb) {
-        execute(socialService.muteUser(new com.app.chatapp.relationship.infrastructure.network.dto.MuteUserRequestDto(id, null, until)), "Mute failed", cb);
-    }
-    @Override public void unmuteUser(String id, Callback<Void> cb) { execute(socialService.unmuteUser(id), "Unmute failed", cb); }
-    private void execute(Call<Void> call, String message, Callback<Void> cb) {
-        call.enqueue(new retrofit2.Callback<Void>() {
-            @Override public void onResponse(Call<Void> c, Response<Void> r) {
-                if (r.isSuccessful()) cb.onSuccess(null, 0);
-                else cb.onError(new Exception(message + " (HTTP " + r.code() + ")"));
-            }
-            @Override public void onFailure(Call<Void> c, Throwable t) { cb.onError(t); }
-        });
-    }
-
     @Override
     public void blockUser(String userId, String reason, Callback<Void> callback) {
         executeVoidCall(
