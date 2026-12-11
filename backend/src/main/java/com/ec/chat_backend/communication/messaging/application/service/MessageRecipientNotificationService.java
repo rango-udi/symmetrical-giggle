@@ -44,6 +44,7 @@ public class MessageRecipientNotificationService {
      * @param participantRepository persistence port for active conversation membership
      * @param userAccountRepository persistence port for sender account details
      * @param notificationApplicationService application service for notification creation
+     * @param mutingService service that checks recipient-owned mute relationships
      */
     public MessageRecipientNotificationService(
             MessageDeliveryStatusRepository deliveryStatusRepository,
