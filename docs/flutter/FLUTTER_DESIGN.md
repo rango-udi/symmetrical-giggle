@@ -48,11 +48,11 @@ Khi hoàn thành một màn hình hoặc một thay đổi giao diện có ảnh
 Ảnh nghiệm thu được lưu cùng Hồ sơ diễn tiến, không ghi đè bằng chứng của revision trước. Cấu trúc lưu trữ:
 
 ```text
-docs/records/evidence/flutter/<feature>/<screen>/<commit-sha>/
+docs/records/checklists/evidence/flutter/<feature>/<screen>/<commit-sha>/
   mobile.png
   desktop.png
 ```
 
-Hồ sơ nghiệm thu phải liên kết trực tiếp đến từng ảnh và ghi commit SHA, thời điểm chụp kèm múi giờ, target runtime, hệ điều hành, thiết bị hoặc emulator, kích thước viewport và trạng thái giao diện được chụp. Dữ liệu hiển thị trong ảnh phải là dữ liệu kiểm thử, không chứa token, thông tin xác thực hoặc dữ liệu cá nhân không cần thiết.
+Mỗi lần nghiệm thu giao diện phải tạo một Hồ sơ danh sách kiểm tra trong `docs/records/checklists/`. Hồ sơ đó liên kết trực tiếp đến từng ảnh và ghi commit SHA, thời điểm chụp kèm múi giờ, target runtime, hệ điều hành, thiết bị hoặc emulator, kích thước viewport và trạng thái giao diện được chụp. Dữ liệu hiển thị trong ảnh phải là dữ liệu kiểm thử, không chứa token, thông tin xác thực hoặc dữ liệu cá nhân không cần thiết.
 
 Một giao diện chỉ được xem là hoàn tất khi ảnh mobile và desktop đã được lưu, cả hai bố cục được kiểm tra không tràn hoặc che khuất nội dung, các trạng thái tương tác thuộc phạm vi đã được kiểm tra, và unit test, widget test hoặc integration test phù hợp đã đạt. Nếu một target chưa thể chạy, ghi rõ điều kiện còn thiếu trong Hồ sơ diễn tiến và không đánh dấu nghiệm thu giao diện hoàn tất.
