@@ -64,7 +64,7 @@ Yêu cầu chặn chứa mã tài khoản bị chặn và lý do tùy chọn. Qu
 | POST | `/api/v1/social/mutes` | Tắt tiếng một tài khoản |
 | DELETE | `/api/v1/social/mutes/{mutedId}` | Bỏ tắt tiếng tài khoản |
 
-Yêu cầu tắt tiếng có thể chứa mã tài khoản đích, lý do và thời điểm hết hạn. Quan hệ tắt tiếng được quản lý độc lập với quan hệ chặn.
+Yêu cầu tắt tiếng có thể chứa mã tài khoản đích, lý do và thời điểm hết hạn. Quan hệ tắt tiếng được quản lý độc lập với quan hệ chặn. Khi người nhận tắt tiếng người gửi, Backend vẫn lưu trạng thái giao tin nhắn nhưng không tạo thông báo tin nhắn cho người nhận đó; nội dung tin nhắn vẫn được lưu và hiển thị trong hội thoại.
 
 ## Mã phản hồi
 

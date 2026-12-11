@@ -49,7 +49,7 @@ Tạo platform scaffold bằng Flutter SDK từ thư mục `flutter/` với `flu
 
 Mỗi giao diện Flutter được nghiệm thu trên hai kích thước đích: mobile và desktop. Mobile được chạy trên thiết bị thật hoặc Android Emulator. Desktop được chạy từ ứng dụng Flutter trên desktop target đã được chọn và cấu hình trong repository: runner native được hỗ trợ hoặc Flutter Web trong trình duyệt desktop. Trước khi bắt đầu phát triển giao diện, cần xác định target desktop, cách khởi chạy và môi trường kiểm chứng tương ứng.
 
-Khi hoàn thành một màn hình hoặc một thay đổi giao diện có ảnh hưởng đến bố cục, phải chụp ảnh từ ứng dụng đang chạy thực tế trên cả mobile và desktop. Bằng chứng hợp lệ là ảnh chụp giao diện đã render trong runtime; mockup, bản thiết kế tĩnh, ảnh dựng bằng công cụ đồ họa và ảnh minh họa chỉ phục vụ tham khảo. Nếu một trạng thái là một phần của tiêu chí nghiệm thu, cần chụp thêm trạng thái đó, chẳng hạn tải dữ liệu, danh sách rỗng, dữ liệu thực, lỗi và trạng thái tương tác.
+Khi hoàn thành một màn hình hoặc bất kỳ thay đổi giao diện nào thuộc phạm vi nghiệm thu, phải chụp ảnh từ ứng dụng đang chạy thực tế trên cả mobile và desktop. Bằng chứng hợp lệ là ảnh chụp giao diện đã render trong runtime; mockup, bản thiết kế tĩnh, ảnh dựng bằng công cụ đồ họa và ảnh minh họa chỉ phục vụ tham khảo. Nếu một trạng thái là một phần của tiêu chí nghiệm thu, cần chụp thêm trạng thái đó, chẳng hạn tải dữ liệu, danh sách rỗng, dữ liệu thực, lỗi và trạng thái tương tác.
 
 Ảnh nghiệm thu được lưu cùng Hồ sơ diễn tiến; mỗi revision có bộ ảnh bất biến và đường dẫn riêng. Cấu trúc lưu trữ:
 

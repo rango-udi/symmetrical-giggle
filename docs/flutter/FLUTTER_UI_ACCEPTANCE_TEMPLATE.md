@@ -1,6 +1,6 @@
 # Mẫu nghiệm thu giao diện Flutter
 
-Sao chép mẫu này thành một hồ sơ trong `docs/records/checklists/` cho từng màn hình hoặc thay đổi bố cục được nghiệm thu. Giữ nguyên liên kết ảnh và metadata sau khi hồ sơ được hợp nhất.
+Sao chép mẫu này thành một hồ sơ trong `docs/records/checklists/` cho từng màn hình hoặc thay đổi giao diện thuộc phạm vi nghiệm thu. Giữ nguyên liên kết ảnh và metadata sau khi hồ sơ được hợp nhất.
 
 ## Thông tin phạm vi
 
