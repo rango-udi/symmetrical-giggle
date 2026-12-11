@@ -7,30 +7,28 @@ import com.ec.chat_backend.collaboration.workspace.domain.model.WorkspacePermiss
 import com.ec.chat_backend.collaboration.workspace.presentation.WorkspaceRequests.CreateReminderRequest;
 import com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService;
 import com.ec.chat_backend.engagement.notification.domain.model.NotificationType;
-import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.ec.chat_backend.collaboration.workspace.domain.repository.WorkspaceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Manages scheduled workspace reminders and their notification delivery. */
 @Service
 public class WorkspaceReminderApplicationService {
-    private final JdbcTemplate jdbc;
+    private final WorkspaceRepository repository;
     private final WorkspaceAuthorizationService authorization;
     private final NotificationApplicationService notifications;
 
     public WorkspaceReminderApplicationService(
-            JdbcTemplate jdbc,
+            WorkspaceRepository repository,
             WorkspaceAuthorizationService authorization,
             NotificationApplicationService notifications) {
-        this.jdbc = jdbc;
+        this.repository = repository;
         this.authorization = authorization;
         this.notifications = notifications;
     }
@@ -45,13 +43,8 @@ public class WorkspaceReminderApplicationService {
         String targetType = normalizeTargetType(request.targetType());
         validateTarget(workspaceId, targetType, request.targetId());
         String reminderId = newId();
-        jdbc.update("""
-                INSERT INTO workspace_reminders
-                    (id, workspace_id, title, message, remind_at, target_type, target_id,
-                     created_by_id, status, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', now())
-                """, reminderId, workspaceId, request.title().trim(), request.message(),
-                Timestamp.from(request.remindAt()), targetType, request.targetId(), actorId);
+        repository.insertReminder(reminderId, workspaceId, request.title().trim(), request.message(),
+                request.remindAt(), targetType, request.targetId(), actorId);
         audit(workspaceId, actorId, "REMINDER_CREATED", reminderId, request.title());
         return reminder(reminderId, workspaceId);
     }
@@ -59,13 +52,7 @@ public class WorkspaceReminderApplicationService {
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listReminders(String workspaceId, String actorId) {
         authorization.requirePermission(workspaceId, actorId, WorkspacePermission.VIEW_WORKSPACE);
-        return jdbc.queryForList("""
-                SELECT id, title, message, remind_at AS "remindAt",
-                       target_type AS "targetType", target_id AS "targetId",
-                       status, created_by_id AS "createdById", sent_at AS "sentAt"
-                FROM workspace_reminders WHERE workspace_id = ?
-                ORDER BY remind_at
-                """, workspaceId);
+        return repository.findReminders(workspaceId);
     }
 
     @Transactional
@@ -77,10 +64,7 @@ public class WorkspaceReminderApplicationService {
             throw new ForbiddenException("REMINDER_MANAGEMENT_DENIED",
                     "Only the reminder creator or a reminder manager can cancel it.");
         }
-        int changed = jdbc.update("""
-                UPDATE workspace_reminders SET status = 'CANCELLED'
-                WHERE id = ? AND workspace_id = ? AND status = 'PENDING'
-                """, reminderId, workspaceId);
+        int changed = repository.cancelPendingReminder(workspaceId, reminderId);
         if (changed == 0) {
             throw new NotFoundException("PENDING_REMINDER_NOT_FOUND", "Pending workspace reminder was not found.");
         }
@@ -93,21 +77,7 @@ public class WorkspaceReminderApplicationService {
      */
     @Transactional
     public int dispatchDueReminders() {
-        List<Map<String, Object>> due = jdbc.queryForList("""
-                WITH due AS (
-                    SELECT id FROM workspace_reminders
-                    WHERE status = 'PENDING' AND remind_at <= now()
-                    ORDER BY remind_at
-                    LIMIT 50
-                    FOR UPDATE SKIP LOCKED
-                )
-                UPDATE workspace_reminders r
-                SET status = 'SENT', sent_at = now()
-                FROM due
-                WHERE r.id = due.id
-                RETURNING r.id, r.workspace_id AS "workspaceId", r.title, r.message,
-                          r.target_type AS "targetType", r.target_id AS "targetId"
-                """);
+        List<Map<String, Object>> due = repository.claimDueReminders(50);
         for (Map<String, Object> reminder : due) {
             String workspaceId = (String) reminder.get("workspaceId");
             Set<String> recipients = resolveRecipients(workspaceId,
@@ -125,25 +95,12 @@ public class WorkspaceReminderApplicationService {
 
     private Set<String> resolveRecipients(String workspaceId, String targetType, String targetId) {
         if ("USER".equals(targetType)) {
-            Integer active = jdbc.queryForObject("""
-                    SELECT COUNT(*) FROM workspace_members
-                    WHERE workspace_id = ? AND user_id = ? AND status = 'ACTIVE'
-                    """, Integer.class, workspaceId, targetId);
-            return active != null && active > 0 ? Set.of(targetId) : Set.of();
+            return repository.activeMemberExists(workspaceId, targetId) ? Set.of(targetId) : Set.of();
         }
         if ("ROLE".equals(targetType)) {
-            return new LinkedHashSet<>(jdbc.queryForList("""
-                    SELECT DISTINCT m.user_id
-                    FROM workspace_members m
-                    JOIN workspace_member_roles mr
-                      ON mr.workspace_id = m.workspace_id AND mr.user_id = m.user_id
-                    WHERE m.workspace_id = ? AND m.status = 'ACTIVE' AND mr.role_id = ?
-                    """, String.class, workspaceId, targetId));
+            return new LinkedHashSet<>(repository.findReminderRecipientsByRole(workspaceId, targetId));
         }
-        return new LinkedHashSet<>(jdbc.queryForList("""
-                SELECT user_id FROM workspace_members
-                WHERE workspace_id = ? AND status = 'ACTIVE'
-                """, String.class, workspaceId));
+        return new LinkedHashSet<>(repository.findActiveMemberIds(workspaceId));
     }
 
     private void validateTarget(String workspaceId, String type, String targetId) {
@@ -153,11 +110,7 @@ public class WorkspaceReminderApplicationService {
             }
             return;
         }
-        String sql = "USER".equals(type)
-                ? "SELECT COUNT(*) FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'ACTIVE'"
-                : "SELECT COUNT(*) FROM workspace_roles WHERE workspace_id = ? AND id = ?";
-        Integer count = jdbc.queryForObject(sql, Integer.class, workspaceId, targetId);
-        if (count == null || count == 0) {
+        if (!repository.reminderTargetExists(workspaceId, type, targetId)) {
             throw new NotFoundException("REMINDER_TARGET_NOT_FOUND", "Reminder target was not found in this workspace.");
         }
     }
@@ -171,23 +124,13 @@ public class WorkspaceReminderApplicationService {
     }
 
     private Map<String, Object> reminder(String id, String workspaceId) {
-        try {
-            return jdbc.queryForMap("""
-                    SELECT id, workspace_id AS "workspaceId", title, message,
-                           remind_at AS "remindAt", target_type AS "targetType",
-                           target_id AS "targetId", status, created_by_id AS "createdById"
-                    FROM workspace_reminders WHERE workspace_id = ? AND id = ?
-                    """, workspaceId, id);
-        } catch (EmptyResultDataAccessException exception) {
-            throw new NotFoundException("WORKSPACE_REMINDER_NOT_FOUND", "Workspace reminder was not found.");
-        }
+        return repository.findReminder(workspaceId, id)
+                .orElseThrow(() -> new NotFoundException(
+                        "WORKSPACE_REMINDER_NOT_FOUND", "Workspace reminder was not found()));
     }
 
     private void audit(String workspaceId, String actorId, String action, String targetId, String details) {
-        jdbc.update("""
-                INSERT INTO workspace_audit_events (id, workspace_id, actor_id, action, target_id, details, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, now())
-                """, newId(), workspaceId, actorId, action, targetId, details);
+        repository.insertAuditEvent(workspaceId, actorId, action, targetId, details);
     }
 
     private String newId() {
