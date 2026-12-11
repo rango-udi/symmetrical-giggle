@@ -117,7 +117,7 @@ public class WorkspacePollApplicationService {
     private Map<String, Object> requirePoll(String workspaceId, String pollId) {
         return repository.findPoll(workspaceId, pollId)
                 .orElseThrow(() -> new NotFoundException(
-                        "WORKSPACE_POLL_NOT_FOUND", "Workspace poll was not found()));
+                        "WORKSPACE_POLL_NOT_FOUND", "Workspace poll was not found."));
     }
 
     private List<Map<String, Object>> options(String pollId, boolean anonymous, String actorId) {

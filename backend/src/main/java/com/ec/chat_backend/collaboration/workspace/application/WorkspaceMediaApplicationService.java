@@ -81,7 +81,7 @@ public class WorkspaceMediaApplicationService {
         authorization.requireMember(workspaceId, actorId);
         return repository.findMediaAsset(workspaceId, assetId)
                 .orElseThrow(() -> new NotFoundException(
-                        "WORKSPACE_MEDIA_NOT_FOUND", "Workspace media asset was not found()));
+                        "WORKSPACE_MEDIA_NOT_FOUND", "Workspace media asset was not found."));
     }
 
     private String newId() {

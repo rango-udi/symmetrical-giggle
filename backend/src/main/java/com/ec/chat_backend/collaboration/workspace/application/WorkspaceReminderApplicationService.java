@@ -126,7 +126,7 @@ public class WorkspaceReminderApplicationService {
     private Map<String, Object> reminder(String id, String workspaceId) {
         return repository.findReminder(workspaceId, id)
                 .orElseThrow(() -> new NotFoundException(
-                        "WORKSPACE_REMINDER_NOT_FOUND", "Workspace reminder was not found()));
+                        "WORKSPACE_REMINDER_NOT_FOUND", "Workspace reminder was not found."));
     }
 
     private void audit(String workspaceId, String actorId, String action, String targetId, String details) {
