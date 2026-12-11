@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static io.restassured.RestAssured.given;
 
 /** Verifies block, mute, and relationship-status behavior through the public HTTP API. */
 public class BlockingE2ETest extends ApiTestBase {
@@ -70,9 +69,8 @@ public class BlockingE2ETest extends ApiTestBase {
     }
 
     private Map relationshipStatus(String accessToken, String otherUserId) {
-        return given().auth().oauth2(accessToken)
-                .when().get("/api/v1/social/friend-requests/status/" + otherUserId)
-                .then().statusCode(200)
-                .extract().as(Map.class);
+        return TestUtils.getJson(
+                "/api/v1/social/friend-requests/status/" + otherUserId,
+                accessToken);
     }
 }
