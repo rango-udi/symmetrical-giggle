@@ -17,9 +17,6 @@ import com.app.chatapp.relationship.infrastructure.network.dto.SendFriendRequest
 import com.app.chatapp.relationship.infrastructure.network.dto.UserSearchPageResponseDto;
 import com.app.chatapp.relationship.infrastructure.network.dto.UserSearchResultDto;
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
