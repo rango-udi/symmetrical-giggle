@@ -219,7 +219,7 @@ public class WorkspaceTaskApplicationService {
     private Map<String, Object> requireTask(String workspaceId, String taskId) {
         return repository.findTask(workspaceId, taskId)
                 .orElseThrow(() -> new NotFoundException(
-                        "WORKSPACE_TASK_NOT_FOUND", "Workspace task was not found()));
+                        "WORKSPACE_TASK_NOT_FOUND", "Workspace task was not found."));
     }
 
     private List<Map<String, Object>> assignees(String taskId) {

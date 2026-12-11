@@ -19,7 +19,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -419,22 +418,15 @@ public class WorkspaceApplicationService {
     }
 
     private Map<String, Object> workspaceRow(String workspaceId) {
-        try {
-            return repository.findWorkspace(workspaceId)
-                    .orElseThrow(() -> new NotFoundException("WORKSPACE_NOT_FOUND", "Workspace was not found()));
-        } catch (RuntimeException exception) {
-            throw exception;
-        }
+        return repository.findWorkspace(workspaceId)
+                .orElseThrow(() -> new NotFoundException(
+                        "WORKSPACE_NOT_FOUND", "Workspace was not found."));
     }
 
     private Map<String, Object> membership(String workspaceId, String userId) {
-        try {
-            return repository.findMembership(workspaceId, userId)
-                    .orElseThrow(() -> new NotFoundException(
-                            "WORKSPACE_MEMBER_NOT_FOUND", "Workspace membership was not found()));
-        } catch (RuntimeException exception) {
-            throw exception;
-        }
+        return repository.findMembership(workspaceId, userId)
+                .orElseThrow(() -> new NotFoundException(
+                        "WORKSPACE_MEMBER_NOT_FOUND", "Workspace membership was not found."));
     }
 
     private void upsertMembership(String workspaceId, String userId, String invitedById, String status) {
@@ -483,13 +475,9 @@ public class WorkspaceApplicationService {
     }
 
     private Map<String, Object> roleForWorkspace(String workspaceId, String roleId) {
-        try {
-            return repository.findRoleForWorkspace(workspaceId, roleId)
-                    .orElseThrow(() -> new NotFoundException(
-                            "WORKSPACE_ROLE_NOT_FOUND", "Workspace role was not found()));
-        } catch (RuntimeException exception) {
-            throw exception;
-        }
+        return repository.findRoleForWorkspace(workspaceId, roleId)
+                .orElseThrow(() -> new NotFoundException(
+                        "WORKSPACE_ROLE_NOT_FOUND", "Workspace role was not found."));
     }
 
     private Map<String, Object> role(String roleId) {
