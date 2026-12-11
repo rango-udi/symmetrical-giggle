@@ -285,9 +285,19 @@ public class UserProfileFragment extends Fragment {
 
     private void updateActionButtons() {
         UserProfile profile = viewModel.getProfile().getValue();
-        boolean isUnavailable = profile != null && profile.getStatus() != null && 
-                !"ACTIVE".equals(profile.getStatus()) && !"DELETION_SCHEDULED".equals(profile.getStatus());
-        
+        if (profile == null) {
+            cardUnavailable.setVisibility(View.GONE);
+            btnConnect.setVisibility(View.GONE);
+            btnCancelRequest.setVisibility(View.GONE);
+            btnUnfriend.setVisibility(View.GONE);
+            btnMessage.setEnabled(false);
+            updateModerationButtons();
+            return;
+        }
+        boolean isUnavailable = profile.getStatus() != null
+                && !"ACTIVE".equals(profile.getStatus())
+                && !"DELETION_SCHEDULED".equals(profile.getStatus());
+
         cardUnavailable.setVisibility(isUnavailable ? View.VISIBLE : View.GONE);
 
         if (isUnavailable) {
