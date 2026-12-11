@@ -6,6 +6,14 @@ Workspace là không gian cộng tác độc lập với hội thoại nhóm. M�
 
 Bounded Context được đặt tại backend package collaboration/workspace. Giao tiếp giữa Workspace và miền Conversation được điều phối qua WorkspaceConversationService. NotificationApplicationService là hợp đồng gửi thông báo cho các luồng Workspace.
 
+## Ranh giới persistence
+
+Application services Workspace chỉ điều phối nghiệp vụ và giao dịch; không phụ thuộc trực tiếp vào `JdbcTemplate`, câu lệnh SQL hoặc API JDBC. Hợp đồng `domain/repository/WorkspaceRepository` định nghĩa các thao tác lưu trữ và truy vấn cần thiết cho Workspace. `infrastructure/repository/WorkspaceRepositoryAdapter` triển khai hợp đồng bằng JDBC, chịu trách nhiệm câu lệnh SQL, ánh xạ kết quả truy vấn, xử lý trường hợp không có hàng và các chi tiết khóa dữ liệu.
+
+Các thao tác cần tính nguyên tử như đổi invite link lấy membership, claim reminder và cập nhật task được gọi trong ranh giới `@Transactional` của application service. Cơ chế `FOR UPDATE` và `FOR UPDATE SKIP LOCKED` nằm trong adapter; application layer không cần biết cơ chế cơ sở dữ liệu được sử dụng.
+
+Đồng bộ hội thoại Workspace đi qua `ConversationRepository` và `ConversationParticipantRepository` của bounded context Conversation. `ConversationRepositoryAdapter` bảo đảm hàng hội thoại cha được ghi trước khi adapter thành viên tạo tham chiếu participant. Application service không truy cập `EntityManager` hoặc gọi flush trực tiếp.
+
 ## Aggregate và dữ liệu
 
 | Aggregate / entity | Trách nhiệm |
