@@ -57,15 +57,11 @@ public class BlockingE2ETest extends ApiTestBase {
                 .when().post("/api/v1/social/friend-requests")
                 .then().statusCode(409);
 
-        given().auth().oauth2(tokenA)
-                .when().delete("/api/v1/social/mutes/" + bId)
-                .then().statusCode(204);
+        TestUtils.delete("/api/v1/social/mutes/" + bId, tokenA, 204);
         Assertions.assertEquals(Boolean.FALSE,
                 relationshipStatus(tokenA, bId).get("mutedByCurrentUser"));
 
-        given().auth().oauth2(tokenB)
-                .when().delete("/api/v1/social/blocks/" + aId)
-                .then().statusCode(204);
+        TestUtils.delete("/api/v1/social/blocks/" + aId, tokenB, 204);
         statusForA = relationshipStatus(tokenA, bId);
         Assertions.assertEquals(Boolean.FALSE, statusForA.get("blockedByOtherUser"));
     }
