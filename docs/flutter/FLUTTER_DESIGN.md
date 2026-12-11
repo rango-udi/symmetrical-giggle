@@ -59,6 +59,6 @@ docs/records/checklists/evidence/flutter/<feature>/<screen>/<commit-sha>/
   desktop.png
 ```
 
-Mỗi lần nghiệm thu giao diện phải tạo một Hồ sơ danh sách kiểm tra trong `docs/records/checklists/` theo [Mẫu nghiệm thu giao diện Flutter](../records/checklists/FLUTTER_UI_ACCEPTANCE_TEMPLATE.md). Hồ sơ đó liên kết trực tiếp đến từng ảnh và ghi commit SHA, thời điểm chụp kèm múi giờ, target runtime, hệ điều hành, thiết bị hoặc emulator, kích thước viewport và trạng thái giao diện được chụp. Chỉ sử dụng dữ liệu kiểm thử; loại trừ token, thông tin xác thực và dữ liệu cá nhân không cần thiết khỏi ảnh.
+Mỗi lần nghiệm thu giao diện phải tạo một Hồ sơ danh sách kiểm tra trong `docs/records/checklists/` theo [Mẫu nghiệm thu giao diện Flutter](FLUTTER_UI_ACCEPTANCE_TEMPLATE.md). Hồ sơ đó liên kết trực tiếp đến từng ảnh và ghi commit SHA, thời điểm chụp kèm múi giờ, target runtime, hệ điều hành, thiết bị hoặc emulator, kích thước viewport và trạng thái giao diện được chụp. Chỉ sử dụng dữ liệu kiểm thử; loại trừ token, thông tin xác thực và dữ liệu cá nhân không cần thiết khỏi ảnh.
 
 Một giao diện chỉ được xem là hoàn tất khi ảnh mobile và desktop đã được lưu, cả hai bố cục được kiểm tra không tràn hoặc che khuất nội dung, các trạng thái tương tác thuộc phạm vi đã được kiểm tra, và unit test, widget test hoặc integration test phù hợp đã đạt. Chỉ đánh dấu nghiệm thu giao diện hoàn tất sau khi cả hai target chạy được; mọi điều kiện còn thiếu phải được ghi rõ trong Hồ sơ diễn tiến.
