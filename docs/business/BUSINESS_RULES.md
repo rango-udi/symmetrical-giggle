@@ -8,7 +8,7 @@ Việc đăng ký, xác minh email, đăng nhập, làm mới phiên và khôi p
 
 ## Quan hệ xã hội
 
-Lời mời kết bạn thể hiện mong muốn thiết lập quan hệ giữa hai tài khoản. Người nhận có thể chấp nhận hoặc từ chối lời mời đang chờ xử lý. Người gửi có thể hủy lời mời của mình khi quan hệ chưa được xác lập. Một tài khoản có thể quản lý những người khác thông qua các thao tác chặn hoặc tắt tiếng theo phạm vi chức năng được cung cấp. Khi một trong hai tài khoản chặn tài khoản còn lại, hai bên không thể tạo lời mời kết bạn mới hoặc chấp nhận lời mời đang chờ giữa họ. Gỡ chặn chỉ xóa quan hệ chặn do tài khoản hiện tại tạo.
+Lời mời kết bạn thể hiện mong muốn thiết lập quan hệ giữa hai tài khoản. Người nhận có thể chấp nhận hoặc từ chối lời mời đang chờ xử lý. Người gửi có thể hủy lời mời của mình khi quan hệ chưa được xác lập. Một tài khoản có thể quản lý người khác thông qua thao tác chặn hoặc tắt tiếng. Quan hệ chặn có hướng từ tài khoản thực hiện đến tài khoản đích. Khi một trong hai tài khoản chặn tài khoản còn lại, hai bên không thể tạo lời mời kết bạn mới hoặc chấp nhận lời mời đang chờ giữa họ. Gỡ chặn chỉ xóa quan hệ do tài khoản hiện tại tạo; thao tác chặn không xóa quan hệ bạn bè hoặc hội thoại đã tồn tại. Tắt tiếng có thể có thời hạn hoặc kéo dài đến khi tài khoản thực hiện bỏ tắt tiếng. Khi người nhận đã tắt tiếng người gửi, hệ thống vẫn lưu trạng thái gửi tin nhắn nhưng không tạo thông báo tin nhắn cho người nhận đó.
 
 ## Hội thoại và thành viên
 
@@ -27,7 +27,6 @@ Trạng thái gửi, đã nhận và đã đọc phản ánh tiến trình xử 
 Thông báo giúp người dùng nhận biết hoạt động có liên quan đến tài khoản của họ. Trạng thái hiện diện phản ánh thông tin kết nối được hệ thống ghi nhận tại thời điểm xử lý. Các chức năng này bổ trợ cho quy trình giao tiếp và cần sử dụng cùng danh tính, quyền truy cập và phạm vi hội thoại tương ứng.
 
 Các quy tắc trong tài liệu này được mô tả ở mức nghiệp vụ. Cách hệ thống kiểm tra quyền, lưu trữ dữ liệu và trao đổi sự kiện được trình bày trong nhóm [tài liệu kỹ thuật](../technical/README.md).
-
 
 ## Workspace và membership
 
