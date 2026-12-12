@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Tập trung hướng dẫn Android và môi trường phát triển 1.0.4.1](1.0.4.1_12122026_android-development-guides.md): tạo thư mục guide/, chuyển các tài liệu hướng dẫn với đường dẫn tương thích, bổ sung Android Studio/Emulator/localhost/APK/ngrok/Firebase và chuẩn hóa API base URL Android dựa trên main 1.0.4.0.
+
 - [Hoàn thiện Bounded Context Workspace Backend và ranh giới persistence 1.0.4.0](1.0.4.0_11122026_workspace-backend-bounded-context.md): hợp nhất PR#25, bổ sung repository port/infrastructure adapter, xử lý BOLA/IDOR notification và kiểm chứng Backend, E2E, Documentation CI trên Public repository.
 
 - [Đồng bộ nghiệp vụ chặn/tắt tiếng Android và quy chuẩn nghiệm thu Flutter 1.0.3.0](1.0.3.0_11122026_android-block-mute-and-flutter-ui-acceptance.md): hoàn thiện P1 Android Block/Mute, kiểm thử mute-aware notification, bổ sung desktop target prerequisites và quy chuẩn ảnh nghiệm thu Flutter mobile/desktop; PR#26 đã hợp nhất.
