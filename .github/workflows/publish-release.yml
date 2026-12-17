@@ -91,7 +91,7 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const sha = "${{ steps.release.outputs.target_sha }}";
-            const required = ["Documentation CI", "Flutter CI"];
+            const required = ["Backend CI", "Backend E2E CI", "Documentation CI", "Flutter CI"];
 
             for (let attempt = 0; attempt < 120; attempt += 1) {
               const { data } = await github.rest.actions.listWorkflowRunsForRepo({
@@ -195,21 +195,28 @@ jobs:
               throw new Error("Created tag " + tagName + " does not point to the expected commit.");
             }
 
+            const fs = require("fs");
+            const releaseRecord = fs.readFileSync("${{ steps.release.outputs.record }}", "utf8");
+            const extractSection = (heading) => {
+              const marker = "## " + heading;
+              const start = releaseRecord.indexOf(marker);
+              if (start < 0) return "";
+              const contentStart = releaseRecord.indexOf("\n", start) + 1;
+              const next = releaseRecord.indexOf("\n## ", contentStart);
+              return releaseRecord.slice(contentStart, next < 0 ? undefined : next).trim();
+            };
             const body = [
               "## Phạm vi phát hành " + version,
               "",
-              "- Backend WatchDog ghi response HTTP vào JSONL với redaction dữ liệu nhạy cảm, bounded body capture và SHA-256.",
-              "- Hỗ trợ binary metadata, size/time rotation, retention cap, cleanup threshold và instance-specific log files.",
-              "- Backend toolchain: Java 27, Gradle 9.9.4, Spring Boot 4.2.0 và springdoc-openapi 3.3.0.",
-              "- Cập nhật Backend CI, Backend E2E CI và tài liệu cài đặt/vận hành.",
+              extractSection("Mô tả nội dung"),
               "",
               "## Kiểm chứng",
               "",
-              "Documentation CI và Flutter CI đã thành công trên đúng release revision; cả hai workflow được kích hoạt bởi contributor rango-udi.",
+              "Backend CI, Backend E2E CI, Documentation CI và Flutter CI đã thành công trên đúng release revision. Workflow cùng các CI run đều được kích hoạt bởi contributor rango-udi.",
               "",
               "## Giới hạn đã biết",
               "",
-              "Production load testing và filesystem acceptance trên hạ tầng triển khai chưa thuộc phạm vi đã xác minh."
+              extractSection("Vấn đề còn tồn tại và bước tiếp theo")
             ].join("\n");
 
             const { data: release } = await github.rest.repos.createRelease({

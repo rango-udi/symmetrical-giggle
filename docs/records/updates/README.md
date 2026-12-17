@@ -6,6 +6,9 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## WatchDog và Java 27
 
+- [Phát hành WatchDog credential redaction — 1.0.7.8](1.0.7.8_17122026_watchdog-redaction-release.md): phát hành kế tiếp sau PR #39; yêu cầu bốn CI trên exact release SHA và xác minh contributor rango-udi.
+
+
 - [Tăng cường redaction cho credential header và token field trong WatchDog — 1.0.7.7](1.0.7.7_17122026_watchdog-credential-redaction-hardening.md): bổ sung bảo vệ cho auth/session/ID/bearer token trong JSON body và response header, đồng bộ cấu hình và tài liệu vận hành.
 
 - [Xác nhận hậu hợp nhất quy trình recovery GitHub Release VDSpace — 1.0.7.6](1.0.7.6_17122026_post-merge-release-workflow-confirmation.md): PR #37 đã hợp nhất; Publish GitHub Release recovery xác minh đúng release record và immutable target, giữ nguyên metadata VDSpace 1.0.7.1.
