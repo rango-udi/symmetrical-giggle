@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## WatchDog và Java 27
 
+- [Xác nhận hậu hợp nhất hiệu chỉnh GitHub Release — 1.0.7.10](1.0.7.10_17122026_post-merge-release-recovery-confirmation.md): PR #41 đã hợp nhất; recovery đồng bộ ghi chú VDSpace 1.0.7.8, giữ nguyên immutable tag và target SHA.
+
 - [Hiệu chỉnh nội dung ghi chú GitHub Release — 1.0.7.9](1.0.7.9_17122026_release-notes-limitations.md): tách giới hạn sản phẩm khỏi bước tiếp theo của quy trình phát hành và hỗ trợ recovery đồng bộ ghi chú Release.
 
 - [Phát hành WatchDog credential redaction — 1.0.7.8](1.0.7.8_17122026_watchdog-redaction-release.md): phát hành kế tiếp sau PR #39; yêu cầu bốn CI trên exact release SHA và xác minh contributor rango-udi.
