@@ -76,7 +76,7 @@ APP_WATCHDOG_CLEANUP_THRESHOLD_PERCENT=80
 APP_WATCHDOG_ROTATION=12H
 APP_WATCHDOG_LOG_RESPONSE_BODY=true
 APP_WATCHDOG_MAX_BODY_BYTES=10485760
-APP_WATCHDOG_REDACT_FIELDS=password,passwordHash,accessToken,refreshToken,refreshTokenHash,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken
+APP_WATCHDOG_REDACT_FIELDS=password,passwordHash,accessToken,refreshToken,refreshTokenHash,authToken,sessionToken,idToken,bearerToken,firebaseIdToken,googleIdToken,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken
 ```
 
 Ý nghĩa các biến:

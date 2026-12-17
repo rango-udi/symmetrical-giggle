@@ -21,7 +21,7 @@ WatchDog chỉ áp dụng cho Backend tại `backend/src/main/java/com/ec/chat_b
 5. Mỗi event được append thành một dòng JSON độc lập. Khi đến hạn thời gian hoặc dung lượng, file hiện hành được đổi tên thành archive.
 6. Khi tổng dung lượng chạm ngưỡng retention, archive cũ nhất bị xóa trước. File hiện hành không bao giờ bị xóa trong cleanup. Cleanup chỉ nhận archive khớp đúng timestamp và hậu tố số do WatchDog tạo, không xóa file khác hoặc symlink.
 
-WatchDog không đọc request body, không ghi query string hoặc request Authorization/Cookie header. Response headers được ghi cùng event; các header nhạy cảm như Authorization, Set-Cookie, WWW-Authenticate, X-API-Key, CSRF token và Location được che. WatchDog không thay đổi status hoặc body trả về cho client. Nếu file logging gặp lỗi, HTTP response vẫn tiếp tục; lỗi được ghi qua SLF4J trên console.
+WatchDog không đọc request body, không ghi query string hoặc request Authorization/Cookie header. Response headers được ghi cùng event; các header nhạy cảm như Authorization, Set-Cookie, WWW-Authenticate, X-API-Key, CSRF token, X-Auth-Token, X-Access-Token, X-Refresh-Token, X-Session-Token, X-Id-Token, X-Bearer-Token, X-Firebase-Token, X-Google-Id-Token, X-Authentication-Token và Location được che. WatchDog không thay đổi status hoặc body trả về cho client. Nếu file logging gặp lỗi, HTTP response vẫn tiếp tục; lỗi được ghi qua SLF4J trên console.
 
 ## Cấu trúc một event
 
@@ -52,7 +52,7 @@ Một file JSONL có một JSON object trên mỗi dòng; không bọc nhiều e
 
 WatchDog chỉ lưu body nếu parse thành JSON object hoặc array hoàn chỉnh. Với text, XML, form hoặc JSON không hoàn chỉnh, chỉ lưu metadata/digest để tránh ghi bí mật thô. Các response khác như ảnh, attachment, archive hoặc binary stream chỉ ghi metadata và SHA-256. Response body được chuyển đến client nguyên vẹn, không phụ thuộc việc log body có bị cắt hay không. Không xuất bản file WatchDog dưới dạng CI artifact; kiểm thử dùng dữ liệu giả lập.
 
-Các field JSON nhạy cảm được so khớp không phân biệt hoa thường sau khi bỏ dấu gạch ngang và gạch dưới; giá trị được thay bằng `[REDACTED]`. Danh sách mặc định bao gồm password, password hash, access/refresh token, token, authorization, secret, private key, OTP, verification/reset token, API key, cookie, credential và Firebase token. Có thể bổ sung field qua `APP_WATCHDOG_REDACT_FIELDS`. Danh sách cấu hình chỉ bổ sung danh sách mặc định, không thể loại bỏ trường bảo mật bắt buộc. Body không phải JSON object/array hoặc JSON không parse được bị bỏ qua, thay vì lưu text thô.
+Các field JSON nhạy cảm được so khớp không phân biệt hoa thường sau khi bỏ dấu gạch ngang và gạch dưới; giá trị được thay bằng `[REDACTED]`. Danh sách mặc định bao gồm password và password hash; access, refresh, auth, session, ID và bearer token; Firebase ID token và Google ID token; authorization, secret, private key, OTP, verification/reset token, API key, cookie, credential và Firebase token. Có thể bổ sung field qua `APP_WATCHDOG_REDACT_FIELDS`. Danh sách cấu hình chỉ bổ sung danh sách mặc định, không thể loại bỏ trường bảo mật bắt buộc. Body không phải JSON object/array hoặc JSON không parse được bị bỏ qua, thay vì lưu text thô.
 
 Redaction không thể nhận diện mọi bí mật được nhúng trong câu văn tự do, URL hoặc field chưa khai báo. Response body có thể chứa email, thông tin hồ sơ, nội dung tin nhắn và dữ liệu người dùng. Vì vậy:
 

@@ -110,7 +110,7 @@ WatchDog chỉ chạy trong servlet pipeline của Backend. Nó ghi một JSON o
 | `APP_WATCHDOG_ROTATION` | `DAILY` | Enum: `6H`, `12H`, `24H`, `DAILY`, `WEEKLY`, `YEARLY`. Mốc thời gian tính theo UTC; tuần bắt đầu thứ Hai. `24H` dùng epoch interval 24 giờ, tương đương mốc ngày UTC. |
 | `APP_WATCHDOG_LOG_RESPONSE_BODY` | `true` | Boolean. `false` chỉ lưu metadata, kích thước và digest, không lưu body. `true` lưu JSON object/array đầy đủ sau redaction; body không có cấu trúc hoặc bị cắt chỉ lưu metadata. |
 | `APP_WATCHDOG_MAX_BODY_BYTES` | `10485760` | Số nguyên byte giữ trong response body sample. `0` không giới hạn. Nếu vượt ngưỡng, log bỏ body sample, đánh dấu `bodyTruncated=true`, nhưng `bodyBytes` và SHA-256 vẫn tính trên toàn bộ response. Response gửi cho client không bị cắt. |
-| `APP_WATCHDOG_REDACT_FIELDS` | Danh sách trường bảo mật mặc định | Danh sách tên field bổ sung phân cách bằng dấu phẩy; so khớp không phân biệt hoa thường và bỏ dấu gạch dưới/dấu gạch ngang. Field JSON trùng tên được thay bằng `[REDACTED]`; cấu hình bổ sung, không thay thế danh sách bảo mật mặc định. |
+| `APP_WATCHDOG_REDACT_FIELDS` | Danh sách trường bảo mật mặc định | Danh sách tên field bổ sung phân cách bằng dấu phẩy; so khớp không phân biệt hoa thường và bỏ dấu gạch dưới/dấu gạch ngang. Field JSON trùng tên được thay bằng `[REDACTED]`; danh sách tích hợp sẵn bao gồm password/hash, access/refresh/auth/session/ID/bearer token và các token Firebase/Google; cấu hình bổ sung, không thay thế danh sách bảo mật mặc định. Các response header xác thực như `X-Auth-Token`, `X-Access-Token`, `X-Refresh-Token`, `X-Session-Token`, `X-Id-Token`, `X-Bearer-Token`, `X-Firebase-Token` và `X-Authentication-Token` cũng được che. |
 
 Ví dụ cấu hình nhanh trong `backend/.env`:
 
@@ -125,7 +125,7 @@ APP_WATCHDOG_CLEANUP_THRESHOLD_PERCENT=80
 APP_WATCHDOG_ROTATION=12H
 APP_WATCHDOG_LOG_RESPONSE_BODY=true
 APP_WATCHDOG_MAX_BODY_BYTES=10485760
-APP_WATCHDOG_REDACT_FIELDS=password,passwordHash,accessToken,refreshToken,refreshTokenHash,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken
+APP_WATCHDOG_REDACT_FIELDS=password,passwordHash,accessToken,refreshToken,refreshTokenHash,authToken,sessionToken,idToken,bearerToken,firebaseIdToken,googleIdToken,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken
 ```
 
 Giá trị mẫu chỉ minh họa cú pháp. Cần tạo instance ID khác nhau cho các process chạy đồng thời và bảo đảm tài khoản Backend có quyền ghi vào thư mục. Xem [đặc tả kỹ thuật WatchDog](../docs/technical/WATCHDOG_LOGGING.md) để hiểu định dạng record, redaction, retention và [hướng dẫn vận hành WatchDog](WATCHDOG_OPERATIONS.md) để cài đặt, cập nhật, xem và xử lý sự cố.
