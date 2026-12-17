@@ -159,6 +159,30 @@ jobs:
               throw new Error("Existing tag " + tagName + " points elsewhere; immutable tag will not be moved.");
             }
 
+            const fs = require("fs");
+            const releaseRecord = fs.readFileSync("${{ steps.release.outputs.record }}", "utf8");
+            const extractSection = (heading) => {
+              const marker = "## " + heading;
+              const start = releaseRecord.indexOf(marker);
+              if (start < 0) return "";
+              const contentStart = releaseRecord.indexOf("\\n", start) + 1;
+              const next = releaseRecord.indexOf("\\n## ", contentStart);
+              return releaseRecord.slice(contentStart, next < 0 ? undefined : next).trim();
+            };
+            const body = [
+              "## Phạm vi phát hành " + version,
+              "",
+              extractSection("Mô tả nội dung"),
+              "",
+              "## Kiểm chứng",
+              "",
+              "Backend CI, Backend E2E CI, Documentation CI và Flutter CI đã thành công trên đúng release revision. Workflow cùng các CI run đều được kích hoạt bởi contributor rango-udi.",
+              "",
+              "## Giới hạn đã biết",
+              "",
+              "Production load testing và filesystem acceptance trên hạ tầng triển khai chưa thuộc phạm vi đã xác minh."
+            ].join("\\n");
+
             let existing = null;
             try {
               const { data } = await github.rest.repos.getReleaseByTag({ owner, repo, tag: tagName });
@@ -171,13 +195,13 @@ jobs:
               if (tagSha !== targetSha) {
                 throw new Error("Existing release tag does not match the immutable release revision.");
               }
-              if (existing.name !== releaseName) {
+              if (existing.name !== releaseName || existing.body !== body) {
                 const { data: updated } = await github.rest.repos.updateRelease({
-                  owner, repo, release_id: existing.id, name: releaseName
+                  owner, repo, release_id: existing.id, name: releaseName, body
                 });
-                core.info("Updated GitHub Release display name to " + updated.name + " without changing its tag, target, body, or assets.");
+                core.info("Reconciled GitHub Release display name and notes without changing its tag, target, or assets: " + updated.html_url);
               } else {
-                core.info("GitHub Release already has the expected display name: " + releaseName);
+                core.info("GitHub Release already has the expected display name and notes: " + releaseName);
               }
               core.setOutput("release_url", existing.html_url);
               core.info("Verified existing release on immutable revision: " + existing.html_url);
@@ -194,30 +218,6 @@ jobs:
             if (tagSha !== targetSha) {
               throw new Error("Created tag " + tagName + " does not point to the expected commit.");
             }
-
-            const fs = require("fs");
-            const releaseRecord = fs.readFileSync("${{ steps.release.outputs.record }}", "utf8");
-            const extractSection = (heading) => {
-              const marker = "## " + heading;
-              const start = releaseRecord.indexOf(marker);
-              if (start < 0) return "";
-              const contentStart = releaseRecord.indexOf("\n", start) + 1;
-              const next = releaseRecord.indexOf("\n## ", contentStart);
-              return releaseRecord.slice(contentStart, next < 0 ? undefined : next).trim();
-            };
-            const body = [
-              "## Phạm vi phát hành " + version,
-              "",
-              extractSection("Mô tả nội dung"),
-              "",
-              "## Kiểm chứng",
-              "",
-              "Backend CI, Backend E2E CI, Documentation CI và Flutter CI đã thành công trên đúng release revision. Workflow cùng các CI run đều được kích hoạt bởi contributor rango-udi.",
-              "",
-              "## Giới hạn đã biết",
-              "",
-              extractSection("Vấn đề còn tồn tại và bước tiếp theo")
-            ].join("\n");
 
             const { data: release } = await github.rest.repos.createRelease({
               owner, repo, tag_name: tagName, target_commitish: targetSha,
