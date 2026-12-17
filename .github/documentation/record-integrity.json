@@ -122,6 +122,8 @@
     "docs/records/updates/1.0.7.4_17122026_vdspace-release-display-name.md": "14cd28931f5266ed685ca1fb05fd0b7799eb526b",
     "docs/records/updates/1.0.7.5_17122026_vdspace-release-display-name-confirmation.md": "86891a3f951699fff29bc6c5e2d630ab55617fd0",
     "docs/records/updates/1.0.7.6_17122026_post-merge-release-workflow-confirmation.md": "2dbd6a7eaf642fa3dbb5e98b6acf2c01c856b04b",
-    "docs/records/updates/1.0.7.7_17122026_watchdog-credential-redaction-hardening.md": "4fedad6c5ea93176b1bda1f6f4e312761247635d"
+    "docs/records/updates/1.0.7.7_17122026_watchdog-credential-redaction-hardening.md": "4fedad6c5ea93176b1bda1f6f4e312761247635d",
+    "docs/records/updates/1.0.7.8_17122026_watchdog-redaction-release.md": "9649960fa3c4c788b8c95382da1d21647a49a628",
+    "docs/records/releases/1.0.7.8_17122026_watchdog-redaction-release.md": "81fe906abfe2c7122142455087107e6d5d881768"
   }
 }
