@@ -317,6 +317,15 @@ public class WatchDog {
                         "authenticationinfo",
                         "xapikey",
                         "xcsrftoken",
+                        "xauthtoken",
+                        "xaccesstoken",
+                        "xrefreshtoken",
+                        "xsessiontoken",
+                        "xidtoken",
+                        "xbearertoken",
+                        "xfirebasetoken",
+                        "xgoogleidtoken",
+                        "xauthenticationtoken",
                         "location")
                         .contains(normalized);
     }
