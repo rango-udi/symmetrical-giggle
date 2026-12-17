@@ -5,6 +5,7 @@ on:
     paths:
       - "**/*.md"
       - "scripts/check-documentation.py"
+      - "scripts/test-release-workflow.mjs"
       - "scripts/check-easter-egg.py"
       - ".github/documentation/easter-egg-integrity.json"
       - "maintenance/easter-egg/**"
@@ -16,6 +17,7 @@ on:
     paths:
       - "**/*.md"
       - "scripts/check-documentation.py"
+      - "scripts/test-release-workflow.mjs"
       - "scripts/check-easter-egg.py"
       - ".github/documentation/easter-egg-integrity.json"
       - "maintenance/easter-egg/**"
@@ -38,6 +40,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Validate release workflow section extraction
+        run: node scripts/test-release-workflow.mjs
       - name: Validate Markdown links and evolution records
         run: |
           python scripts/check-documentation.py --base "${{ github.event.pull_request.base.sha || github.event.before }}"

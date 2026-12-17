@@ -165,8 +165,8 @@ jobs:
               const marker = "## " + heading;
               const start = releaseRecord.indexOf(marker);
               if (start < 0) return "";
-              const contentStart = releaseRecord.indexOf("\\n", start) + 1;
-              const next = releaseRecord.indexOf("\\n## ", contentStart);
+              const contentStart = releaseRecord.indexOf("\n", start) + 1;
+              const next = releaseRecord.indexOf("\n## ", contentStart);
               return releaseRecord.slice(contentStart, next < 0 ? undefined : next).trim();
             };
             const body = [
@@ -181,7 +181,13 @@ jobs:
               "## Giới hạn đã biết",
               "",
               "Production load testing và filesystem acceptance trên hạ tầng triển khai chưa thuộc phạm vi đã xác minh."
-            ].join("\\n");
+            ].join("\n");
+            const knownLimitations = "Production load testing và filesystem acceptance trên hạ tầng triển khai chưa thuộc phạm vi đã xác minh.";
+            if (!body.includes("## Giới hạn đã biết\\n\\n" + knownLimitations) ||
+                body.includes("Chờ release PR review") ||
+                body.includes("Merge dưới contributor")) {
+              throw new Error("Generated release notes do not match the verified release scope and known limitations.");
+            }
 
             let existing = null;
             try {
