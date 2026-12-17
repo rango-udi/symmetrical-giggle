@@ -183,7 +183,7 @@ jobs:
               "Production load testing và filesystem acceptance trên hạ tầng triển khai chưa thuộc phạm vi đã xác minh."
             ].join("\n");
             const knownLimitations = "Production load testing và filesystem acceptance trên hạ tầng triển khai chưa thuộc phạm vi đã xác minh.";
-            if (!body.includes("## Giới hạn đã biết\\n\\n" + knownLimitations) ||
+            if (!body.includes("## Giới hạn đã biết\n\n" + knownLimitations) ||
                 body.includes("Chờ release PR review") ||
                 body.includes("Merge dưới contributor")) {
               throw new Error("Generated release notes do not match the verified release scope and known limitations.");
