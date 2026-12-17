@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -56,6 +57,67 @@ class WatchDogResponseLoggingFilterTest {
         assertFalse(log.contains("private-access"));
         assertFalse(log.contains("private-refresh"));
         assertTrue(log.contains("\"profile\""));
+    }
+
+    @Test
+    void redactsCredentialHeadersAndExpandedTokenFields() throws Exception {
+        WatchDogResponseLoggingFilter filter = new WatchDogResponseLoggingFilter(
+                new WatchDog(properties(), new ObjectMapper()));
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/auth/session");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        String responseBody = """
+                {
+                  "status": "ok",
+                  "authToken": "private-auth-token",
+                  "sessionToken": "private-session-token",
+                  "idToken": "private-id-token",
+                  "bearerToken": "private-bearer-token",
+                  "firebaseIdToken": "private-firebase-id-token",
+                  "googleIdToken": "private-google-id-token"
+                }
+                """;
+        Map<String, String> credentialHeaders = Map.of(
+                "X-Auth-Token", "private-header-auth",
+                "X-Access-Token", "private-header-access",
+                "X-Refresh-Token", "private-header-refresh",
+                "X-Session-Token", "private-header-session",
+                "X-Id-Token", "private-header-id",
+                "X-Bearer-Token", "private-header-bearer",
+                "X-Firebase-Token", "private-header-firebase",
+                "X-Authentication-Token", "private-header-authentication");
+
+        FilterChain chain = (servletRequest, servletResponse) -> {
+            HttpServletResponse typedResponse = (HttpServletResponse) servletResponse;
+            typedResponse.setContentType("application/json");
+            typedResponse.setCharacterEncoding("UTF-8");
+            typedResponse.setHeader("X-Trace-ID", "trace-safe-02");
+            credentialHeaders.forEach(typedResponse::setHeader);
+            typedResponse.getWriter().write(responseBody);
+        };
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals(responseBody, response.getContentAsString());
+        String log = Files.readString(temporaryDirectory.resolve("backend-watchdog-test-instance.jsonl"));
+        var event = new ObjectMapper().readTree(log);
+        var headers = event.path("responseHeaders");
+        credentialHeaders.forEach((name, value) -> {
+            assertEquals("[REDACTED]", headers.path(name).asText(), name);
+            assertFalse(log.contains(value), name);
+        });
+        var body = event.path("responseBody");
+        for (String field : List.of(
+                "authToken", "sessionToken", "idToken", "bearerToken", "firebaseIdToken", "googleIdToken")) {
+            assertEquals("[REDACTED]", body.path(field).asText(), field);
+        }
+        assertEquals("ok", body.path("status").asText());
+        assertEquals("trace-safe-02", headers.path("X-Trace-ID").asText());
+        assertFalse(log.contains("private-auth-token"));
+        assertFalse(log.contains("private-session-token"));
+        assertFalse(log.contains("private-id-token"));
+        assertFalse(log.contains("private-bearer-token"));
+        assertFalse(log.contains("private-firebase-id-token"));
+        assertFalse(log.contains("private-google-id-token"));
     }
 
     @Test

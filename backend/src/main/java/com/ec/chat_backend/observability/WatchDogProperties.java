@@ -47,7 +47,7 @@ public class WatchDogProperties {
 
     /** Comma-separated response field names that must be redacted before persistence. */
     static final String DEFAULT_REDACT_FIELDS =
-            "password,passwordHash,accessToken,refreshToken,refreshTokenHash,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken";
+            "password,passwordHash,accessToken,refreshToken,refreshTokenHash,authToken,sessionToken,idToken,bearerToken,firebaseIdToken,googleIdToken,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken";
 
     private String redactFields = DEFAULT_REDACT_FIELDS;
 

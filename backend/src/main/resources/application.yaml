@@ -87,7 +87,7 @@ app:
     rotation: ${APP_WATCHDOG_ROTATION:DAILY}
     log-response-body: ${APP_WATCHDOG_LOG_RESPONSE_BODY:true}
     max-body-bytes: ${APP_WATCHDOG_MAX_BODY_BYTES:10485760}
-    redact-fields: ${APP_WATCHDOG_REDACT_FIELDS:password,passwordHash,accessToken,refreshToken,refreshTokenHash,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken}
+    redact-fields: ${APP_WATCHDOG_REDACT_FIELDS:password,passwordHash,accessToken,refreshToken,refreshTokenHash,authToken,sessionToken,idToken,bearerToken,firebaseIdToken,googleIdToken,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken}
   security:
     jwt:
       secret-key: ${JWT_SECRET}
